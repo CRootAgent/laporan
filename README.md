@@ -9,8 +9,7 @@ Disusun sesuai panduan akademik dan petunjuk teknis proyek vokasi di **[ll.my.id
 ## 📌 Identitas Laporan
 
 - **Judul:** Rancang Bangun CRootAgent: Agen Kecerdasan Buatan Berbasis CLI Ultra-Ringan dengan Multi-API Session dan Orkestrasi Perkakas Pengembang Berbasis Rust
-- **Penyusun:** Ahmad Zakky Nurfauzan
-- **NPM:** 714250028
+- **Penyusun:** Ahmad Zakky Nurfauzan (NPM: 714250028) & Izat Ibrahimovic Irawan (NPM: 714250024)
 - **Program Studi:** Sarjana Terapan Teknik Informatika (D4TI)
 - **Institusi:** Universitas Logistik dan Bisnis Internasional (ULBI), Bandung
 - **Dosen Pembimbing:** Rolly Maulana Awangga, S.T., M.T., CAIP.
