@@ -1,68 +1,52 @@
-\subsection*{Lampiran 1: Tautan Repositori Proyek dan Rilis Biner}
-\addcontentsline{toc}{subsection}{Lampiran 1: Tautan Repositori Proyek dan Rilis Biner}
+\subsection*{A. Tautan Repositori Resmi Ekosistem Lontar v4.2}
 
-Seluruh kode sumber, artefak rilis biner, portal dokumentasi web, dan presentasi pada Proyek 2 ini dapat diakses secara publik pada repositori resmi:
-\begin{enumerate}
-    \item \textbf{Repositori Inti CRootAgent (Rust CLI):} \\
+Seluruh kode sumber, alur kerja CI/CD, portal dokumentasi web, aplikasi klien Android, materi presentasi, dan naskah LaTeX laporan Proyek II dapat diakses pada repositori GitHub resmi berikut:
+
+\begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
+    \item \textbf{Mesin Inti Lontar CLI (Rust, Modul A \& Modul B):} \\
     \url{https://github.com/CRootAgent/crootagent}
-    \item \textbf{Halaman Rilis GitHub Resmi (Biner Multi-OS):} \\
+    \item \textbf{Rilis Resmi Biner Multi-OS Lontar CLI v4.2:} \\
     \url{https://github.com/CRootAgent/crootagent/releases/latest}
-    \item \textbf{Portal Landing Page \& Dokumentasi Web (CrootJS):} \\
+    \item \textbf{Konsol Web Lontar (React + WebCrypto + QR Generator):} \\
+    \url{https://github.com/CRootAgent/lontar}
+    \item \textbf{Aplikasi Android Native (Kotlin Import-Only Client):} \\
+    \url{https://github.com/CRootAgent/crootagent-mobile}
+    \item \textbf{Portal Landing Page Resmi (CrootJS):} \\
     \url{https://crootagent.github.io}
-    \item \textbf{Repositori Laporan LaTeX:} \\
+    \item \textbf{Repositori Laporan Proyek II (LaTeX):} \\
     \url{https://github.com/CRootAgent/laporan}
-    \item \textbf{Materi Presentasi 3D (crootss):} \\
+    \item \textbf{Materi Presentasi 3D Spasial (\texttt{crootss}):} \\
     \url{https://github.com/CRootAgent/presentasi}
 \end{enumerate}
 
-\vspace{0.8cm}
-\subsection*{Lampiran 2: Log Eksekusi Rangkaian Uji Unit dan Integrasi Otomatis}
-\addcontentsline{toc}{subsection}{Lampiran 2: Log Eksekusi Rangkaian Uji Unit dan Integrasi Otomatis}
+\vspace{0.5cm}
+\subsection*{B. Daftar Artefak Rilis Multi-OS dan Alur Otomatisasi CI/CD}
 
-Cuplikan keluaran terminal pada saat menjalankan pengujian \texttt{cargo test}:
-\begin{verbatim}
-$ cargo test --verbose
-   Compiling crootagent v0.1.0 (/Users/zakky/.../crootagent)
-    Finished `test` profile [unoptimized + debuginfo] in 34.27s
+Alur kerja \texttt{.github/workflows/release.yml} dan \texttt{.github/workflows/coverage.yml} pada repositori \texttt{crootagent} mengompilasi empat arsitektur target serta menjalankan audit cakupan kode:
+\begin{itemize}[leftmargin=0.8cm,itemsep=2pt]
+    \item \texttt{lontar-linux-x86\_64.tar.gz} + checksum \texttt{.sha256} (Linux x86\_64)
+    \item \texttt{lontar-macos-arm64.tar.gz} + checksum \texttt{.sha256} (macOS Apple Silicon M-series)
+    \item \texttt{lontar-macos-x86\_64.tar.gz} + checksum \texttt{.sha256} (macOS Intel)
+    \item \texttt{lontar-windows-x86\_64.zip} + checksum \texttt{.sha256} (Windows x86\_64)
+    \item \texttt{lontar-v4.2.apk} / \texttt{lontar-v4.2-unsigned.apk} (Android SDK 26--34)
+    \item \texttt{lontar-code-coverage-report} (artefak LCOV, XML, dan HTML dari \texttt{cargo-llvm-cov} dan \texttt{cargo-tarpaulin})
+\end{itemize}
 
-Running tests/test_config.rs
-running 3 tests
-test test_default_config ... ok
-test test_config_toml_roundtrip ... ok
-test test_config_set_value ... ok
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; finished in 0.00s
+\vspace{0.5cm}
+\subsection*{C. Perintah Instalasi Otomatis Lontar CLI}
 
-Running tests/test_session.rs
-running 2 tests
-test test_chat_message_creation ... ok
-test test_session_serialization ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; finished in 0.00s
-
-Running tests/test_tools.rs
-running 5 tests
-test test_tool_registry ... ok
-test test_write_and_read_file ... ok
-test test_list_dir ... ok
-test test_edit_file ... ok
-test test_run_command ... ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; finished in 0.02s
-
-Doc-tests crootagent
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; finished in 0.00s
-\end{verbatim}
-
-\vspace{0.8cm}
-\subsection*{Lampiran 3: Skrip Instalasi Otomatis Multi-Platform}
-\addcontentsline{toc}{subsection}{Lampiran 3: Skrip Instalasi Otomatis Multi-Platform}
-
-Perintah instalasi instan untuk pengguna akhir:
-\begin{itemize}
+Pengguna akhir dapat memasang biner mandiri Lontar CLI secara instan melalui skrip satu baris berikut:
+\begin{itemize}[leftmargin=0.8cm,itemsep=2pt]
     \item \textbf{macOS dan Linux (Bash):}
-    \begin{verbatim}
-    curl -fsSL https://crootagent.github.io/install.sh | bash
-    \end{verbatim}
+    \begin{lstlisting}[numbers=none]
+curl -fsSL https://crootagent.github.io/install.sh | bash
+    \end{lstlisting}
     \item \textbf{Windows (PowerShell):}
-    \begin{verbatim}
-    irm https://crootagent.github.io/install.ps1 | iex
-    \end{verbatim}
+    \begin{lstlisting}[numbers=none]
+irm https://crootagent.github.io/install.ps1 | iex
+    \end{lstlisting}
+    \item \textbf{Kompilasi Sumber via Cargo (Rust Toolchain):}
+    \begin{lstlisting}[numbers=none]
+git clone https://github.com/CRootAgent/crootagent.git && cd crootagent && cargo install --path .
+    \end{lstlisting}
 \end{itemize}

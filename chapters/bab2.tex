@@ -1,51 +1,42 @@
-\subsection{Arsitektur Agen Cerdas dan Pola ReAct}
-Sistem agen cerdas berbasis model bahasa besar tidak sekadar berperan sebagai model generasi teks pasif, melainkan bertindak sebagai pengambil keputusan yang mampu berinteraksi dengan lingkungannya. Pola arsitektur \textbf{ReAct} (\textit{Reasoning and Acting}) yang diperkenalkan oleh \cite{yao2023react} menggabungkan jejak penalaran verbal (\textit{reasoning traces}) dengan tindakan konkret (\textit{actions}). 
+\subsection{Large Language Models dan Arsitektur Agen ReAct}
 
-Dalam siklus ReAct, agen menerima masukan dari pengguna dan menjalankan tahapan berulang:
-\begin{enumerate}
-    \item \textbf{Reason (Pemikiran):} Model mengevaluasi kondisi konteks percakapan saat ini dan merumuskan sub-tujuan logis.
-    \item \textbf{Act (Tindakan):} Model menerbitkan pemanggilan fungsi (\textit{tool calling}) dengan menyertakan nama perkakas dan argumen terstruktur dalam format JSON.
-    \item \textbf{Observe (Pengamatan):} Lingkungan eksekusi lokal menjalankan perkakas tersebut dan mengembalikan hasilnya (\textit{observation}) ke dalam konteks pesan model.
-\end{enumerate}
-Pendekatan ini terbukti mengurangi halusinasi secara drastis serta memungkinkan model menyelesaikan tugas rekayasa perangkat lunak multi-langkah seperti pencarian berkas, perbaikan bug, dan kompilasi \cite{schick2023toolformer}.
+\textit{Large Language Model} (LLM) modern tidak hanya berfungsi sebagai penghasil teks satu arah, melainkan mampu bertindak sebagai inti penalaran sistem perangkat lunak otonom (\textit{agentic AI}). Studi tinjauan sistematis oleh \cite{hou2024llm4se} menunjukkan bahwa integrasi LLM ke dalam alur rekayasa perangkat lunak secara langsung membantu pengembang melakukan analisis kode, pembuatan pengujian unit, serta diagnosis galat secara berulang.
 
-\subsection{Kajian Komparatif Kakas Agen CLI Pengembang}
-Tabel \ref{tab:sota} menyajikan perbandingan antara beberapa kakas agen coding CLI terkemuka di industri perangkat lunak dengan CRootAgent yang dikembangkan pada proyek ini.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Perbandingan State-of-the-Art Kakas Agen Coding CLI}
-\label{tab:sota}
-\begin{tabularx}{\textwidth}{l p{2.8cm} p{2.2cm} p{2.2cm} X}
-\toprule
-\textbf{Kakas Agen} & \textbf{Bahasa / Runtime} & \textbf{Multi-API Provider} & \textbf{Jejak Memori (RAM Idle)} & \textbf{Karakteristik Utama} \\
-\midrule
-Claude Code & Node.js / TypeScript & Tunggal (Anthropic) & $\sim$160 MB & Kuat pada integrasi Claude, distribusi via npm. \\
-OpenAI Codex CLI & Python / Node.js & Tunggal (OpenAI) & $\sim$180 MB & Berfokus pada model OpenAI, ketergantungan runtime. \\
-Google Antigravity & Node.js / Go Wrapper & Multi-Provider & $\sim$140 MB & Ekosistem ekstensi luas, beban startup terpengaruh Node. \\
-AWS Kiro & TypeScript & Multi-Provider & $\sim$150 MB & Steering file fleksibel, instalasi via npm. \\
-\textbf{CRootAgent} & \textbf{Rust (Native)} & \textbf{Multi-Provider} & \textbf{10,2 MB} & \textbf{Binary mandiri, zero runtime dependency, multi-API session, HITL safety.} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Karakteristik Bahasa Pemrograman Sistem Rust}
-Rust dipilih sebagai fondasi pengembangan CRootAgent karena keunggulan intrinsiknya dalam rekayasa perangkat lunak sistem:
-\begin{enumerate}
-    \item \textbf{Keamanan Memori Tanpa Garbage Collector:} Rust menerapkan sistem kepemilikan (\textit{ownership}) dan peminjaman (\textit{borrow checker}) yang memvalidasi integritas memori pada saat kompilasi. Karakteristik ini mengeliminasi celah kerentanan seperti \textit{dangling pointer}, \textit{double free}, dan \textit{data race} tanpa membebankan penalti jeda \textit{garbage collector} \cite{levy2020rust}.
-    \item \textbf{Jejak Memori Ringkas dan Efisiensi Daya:} Penelitian empiris oleh \cite{pereira2021energy} menunjukkan bahwa biner hasil kompilasi Rust menempati peringkat teratas dalam efisiensi energi dan kecepatan eksekusi, mendekati performa bahasa C/C++ namun dengan jaminan keamanan memori penuh.
-    \item \textbf{Ekosistem Asinkronus Modern:} Pustaka \texttt{tokio} dan \texttt{reqwest} pada Rust menyediakan mesin runtime I/O asinkronus berbasis \textit{epoll/kqueue} yang mampu menangani ratusan koneksi jaringan dengan konsumsi memori minimal.
+Agar LLM dapat berinteraksi dengan berkas lokal dan terminal secara andal tanpa menghasilkan keluaran fiktif, diperlukan kerangka penalaran terstruktur. Yao dkk. \cite{yao2023react} memperkenalkan paradigma \textbf{ReAct} (\textit{Reasoning and Acting}) yang memadukan jejak penalaran verbal model dengan pemanggilan aksi eksternal secara bergantian dalam sebuah siklus tertutup:
+\begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
+    \item \textbf{Reasoning:} Model mengevaluasi tujuan pengguna, riwayat percakapan, dan definisi perkakas yang tersedia untuk menentukan langkah berikutnya.
+    \item \textbf{Acting:} Model mengeluarkan pemanggilan perkakas terstruktur (\textit{tool calling}) berisi nama fungsi dan argumen JSON sebagaimana dikaji oleh Schick dkk. dalam arsitektur Toolformer \cite{schick2023toolformer}.
+    \item \textbf{Observation:} Aplikasi inang mengeksekusi perkakas secara terkendali, menangkap keluaran atau pesan galat, lalu menyuntikkannya kembali ke konteks percakapan untuk langkah penalaran berikutnya.
 \end{enumerate}
 
-\subsection{Prinsip Human-in-the-Loop (HITL) dan Explainable AI (xAI)}
-Dalam sistem AI agentic, pendelegasian wewenang penuh kepada model untuk mengeksekusi perintah sistem operasi tanpa pengawasan manusia membawa risiko keselamatan fatal (\textit{destructive actions}), seperti penghapusan berkas proyek secara tidak disengaja atau eksekusi perintah terminal yang berbahaya \cite{amershi2019human}. 
+Pada ekosistem Lontar, siklus ReAct diimplementasikan langsung di \texttt{Agent::step\_with\_attachments} dengan batas iterasi terukur (\texttt{max\_iterations = 25}), eksekusi paralel untuk perkakas baca-saja (\textit{read-only}), serta dukungan pemadatan riwayat otomatis (\textit{auto-compaction}) saat jumlah perkiraan token mendekati ambang batas jendela konteks model.
 
-Prinsip keselamatan yang diimplementasikan pada CRootAgent mengadopsi standar sistem agentic terapan:
-\begin{itemize}
-    \item \textbf{Human-in-the-Loop (HITL):} AI hanya bertindak sebagai pengusul tindakan (\textit{recommender}), sementara keputusan eksekusi berada di tangan manusia. Setiap perkakas yang berstatus destruktif (\texttt{write\_file}, \texttt{edit\_file}, dan \texttt{run\_command}) wajib memicu dialog konfirmasi interaktif \texttt{[y/N]} sebelum dieksekusi, kecuali bila pengguna secara sadar mengaktifkan flag bypass (\texttt{-y} / \texttt{--yes}).
-    \item \textbf{Explainable AI (xAI) dan Provenance:} Setiap respon yang dihasilkan menyertakan atribusi model nyata yang memproses (\textit{provider} dan nama model asli), serta mencetak argumen dan keluaran perkakas secara transparan pada antarmuka terminal.
-\end{itemize}
+\subsection{Retrieval-Augmented Generation dan Pemotongan Dokumen}
 
-\subsection{Konvensi CrootJS untuk Antarmuka Web}
-Untuk mendistribusikan berkas biner CRootAgent kepada pengguna, dibangun landing page web menggunakan konvensi **CrootJS** (\url{https://croot.js.org/docs/conventions}). Konvensi ini mewajibkan pemisahan berkas HTML, CSS, dan JavaScript secara independen, memuat modul langsung melalui CDN tanpa \textit{bundler} (\texttt{webpack}, \texttt{vite}), serta mengimpor modul fungsional kecil seperti \texttt{api.js} untuk panggilan asinkronus dan \texttt{useragent.js} untuk deteksi platform. Pendekatan ini selaras dengan prinsip kesederhanaan dan keandalan sistem.
+Model bahasa besar memiliki keterbatasan pengetahuan statis dan ukuran jendela konteks, sehingga rentan menghasilkan pernyataan keliru ketika ditanya mengenai isi buku teks, spesifikasi produk, atau dokumentasi lokal pengguna. Lewis dkk. \cite{lewis2020rag} memformulasikan teknik \textbf{Retrieval-Augmented Generation} (RAG) untuk membumikan jawaban model generatif menggunakan indeks dokumen rujukan non-parametrik.
+
+Dalam implementasi Lontar CLI, konsep RAG diterapkan melalui metode \textit{lexical-chunked grounding}: berkas masukan diekstraksi teks bersihnya, dinormalisasi dari karakter kontrol tak kasat mata, dipotong menjadi segmen bertumpuk (\textit{overlapping chunks}, baku 800 kata dengan tumpang tindih 100 kata agar kalimat lintas batas tidak terputus), lalu disimpan ke tabel \texttt{documents} dan \texttt{document\_chunks} di SQLite. Saat kueri masuk, skor relevansi dihitung berdasarkan frekuensi kemunculan kata kunci terbersihkan untuk menyisipkan blok \texttt{GROUNDED CONTEXT} beserta metadata sumber berkas dan nomor potongannya.
+
+\subsection{Bahasa Pemrograman Sistem Rust untuk Perangkat Lunak Berkinerja Tinggi}
+
+Pemilihan bahasa pemrograman sangat menentukan konsumsi energi, jejak memori, dan kecepatan inisialisasi sebuah kakas baris perintah. Penelitian empiris perbandingan efisiensi 27 bahasa pemrograman oleh Pereira dkk. \cite{pereira2021energy} membuktikan bahwa \textbf{Rust} menempati kelompok teratas dalam hal efisiensi energi, kecepatan eksekusi, dan penggunaan memori puncak dibandingkan bahasa terinterpretasi seperti Python atau lingkungan JavaScript V8.
+
+Menurut Klabnik dan Nichols \cite{klabnik2023rust} serta studi penerapan Rust pada perangkat lunak sistem oleh Levy dkk. \cite{levy2020rust}, keunggulan utama Rust bertumpu pada model kepemilikan (\textit{ownership}), peminjaman (\textit{borrowing}), dan pemeriksa masa hidup referensi pada waktu kompilasi. Mekanisme ini menjamin keamanan memori (\textit{memory safety}) tanpa membebankan jeda pengumpul sampah (\textit{garbage collector}) sekaligus memungkinkan kompilasi silang menjadi berkas biner statis tunggal (\textit{standalone binary}) untuk Linux, macOS, dan Windows. Pada arsitektur asinkronus, runtime \texttt{tokio} dan pustaka TLS murni \texttt{rustls} menjaga ukuran jejak memori Lontar tetap rendah di bawah 10~MB saat kondisi siaga.
+
+\subsection{Basis Data Tersemat SQLite dan Integritas Operasi CRUD}
+
+Untuk menyimpan metadata sesi, indeks dokumen, katalog penyedia model, catatan media, dan riwayat log pengujian secara lokal tanpa membebani pengguna dengan layanan server basis data terpisah, Lontar memanfaatkan mesin basis data relasional tersemat \textbf{SQLite}. Berdasarkan spesifikasi arsitektur yang dijabarkan oleh Hipp dkk. \cite{hipp2024sqlite}, SQLite menyimpan seluruh basis data ke dalam satu berkas tunggal lintas platform dengan dukungan transaksi atomik, konsisten, terisolasi, dan tahan lama (ACID).
+
+Sebagaimana dirumuskan dalam teori perancangan basis data relasional Silberschatz dkk. \cite{silberschatz2020db}, keutuhan data antar tabel dijaga melalui kunci primer (\textit{Primary Key}), kunci asing (\textit{Foreign Key}), dan aksi referensial penghapusan berantai (\texttt{ON DELETE CASCADE}). Penerapan operasi \textit{Create, Read, Update, Delete} (CRUD) pada SQLite di Lontar dilengkapi pemeriksaan skema inkremental (\texttt{PRAGMA table\_info}) guna memastikan kolom baru seperti \texttt{file\_hash} ditambahkan secara aman pada berkas basis data pengguna yang telah ada sebelumnya.
+
+\subsection{Kriptografi Autentik PBKDF2-HMAC-SHA256 dan AES-256-GCM}
+
+Sinkronisasi kunci API dari komputer ke peramban web dan aplikasi Android tanpa melalui server perantara menuntut enkripsi simetris yang terverifikasi secara matematis dan kompatibel di seluruh ekosistem (crate Rust, API standar WebCrypto browser, dan Java Crypto Extension pada Android). Standar \textbf{NIST SP 800-132} \cite{nist2010pbkdf2} mendefinisikan fungsi derivasi kunci berbasis kata sandi \textbf{PBKDF2} menggunakan fungsi hash iteratif HMAC-SHA256 dan garam acak (\textit{salt}) 128-bit untuk memperlambat serangan pencarian paksa (\textit{brute force}) terhadap PIN pendek.
+
+Kunci turunan 256-bit tersebut selanjutnya digunakan bersama algoritma enkripsi terautentikasi \textbf{AES-256-GCM} (\textit{Galois/Counter Mode}) mengacu pada rekomendasi \textbf{NIST SP 800-38D} \cite{nist2007gcm}. Mode GCM secara bersamaan menjamin kerahasiaan data (\textit{confidentiality}) dan keutuhan pesan beserta data asosiasi (\textit{integrity / AAD}) dalam satu operasi tag autentikasi 128-bit, sehingga setiap perubahan satu bit pada string paket \texttt{lontar1.} atau \texttt{lontar1z.} ataupun PIN yang salah langsung ditolak secara deterministik sebelum dekripsi diterapkan.
+
+\subsection{Pengujian Perangkat Lunak, Code Coverage, dan Human-in-the-Loop}
+
+Sommerville \cite{sommerville2016se} serta Khorikov \cite{khorikov2020unit} menegaskan bahwa pengujian perangkat lunak modern harus memverifikasi unit fungsional terisolasi (\textit{unit testing}) sekaligus alur antar komponen (\textit{integration testing}) menggunakan \textit{test doubles} untuk ketergantungan eksternal seperti titik akhir jaringan API. Pengukuran cakupan kode (\textit{Code Coverage}) mengukur proporsi baris, fungsi, dan wilayah instruksi kode sumber yang benar-benar tereksekusi selama rangkaian pengujian dijalankan, sehingga celah logika yang belum diuji dapat dipetakan secara kuantitatif \cite{awangga2024agentic}.
+
+Dari sisi keselamatan interaksi manusia dan kecerdasan buatan, Amershi dkk. \cite{amershi2019human} merumuskan pedoman interaksi Human-AI yang menekankan pentingnya transparansi tindakan, kendali penolakan oleh pengguna, dan kejelasan atribusi sistem. Prinsip tersebut diterapkan pada Lontar dalam bentuk pola \textbf{Human-in-the-Loop} (HITL), yakni memblokir operasi destruktif (\texttt{write\_file}, \texttt{edit\_file}, \texttt{run\_command}) hingga manusia meninjau pratinjau \textit{unified diff} perubahan berkas dan memberikan persetujuan eksplisit.

@@ -1,0 +1,78 @@
+Glosarium disusun mengikuti pengelompokan istilah umum (non teknis) dan istilah teknis berdasarkan lingkup bahasa pemrograman serta platform yang digunakan pada ekosistem Lontar versi 4.2.
+
+\begingroup
+\renewcommand{\arraystretch}{1.0}
+\subsection*{Glosarium Non Teknis (Daftar Istilah-Istilah Umum)}
+
+\begin{longtable}{c >{\RaggedRight\arraybackslash}p{4.0cm} >{\RaggedRight\arraybackslash}p{8.0cm}}
+\caption{Daftar Istilah Non Teknis pada Laporan Proyek II} \label{tab:glosarium-nonteknis} \\
+\toprule
+\textbf{No} & \textbf{Istilah} & \textbf{Keterangan} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\textbf{Tabel \thetable\ Daftar Istilah Non Teknis pada Laporan Proyek II (Lanjutan)}} \\
+\toprule
+\textbf{No} & \textbf{Istilah} & \textbf{Keterangan} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Lontar & Nama ekosistem asisten AI terpadu yang terinspirasi dari naskah daun lontar Nusantara sebagai media pelestarian pengetahuan dan rujukan belajar. \\
+2 & \textit{Agentic AI} & Sistem kecerdasan buatan yang tidak hanya menjawab teks, tetapi dapat merencanakan langkah, memanggil alat bantu, dan mengamati hasilnya. \\
+3 & BYOK & \textit{Bring Your Own Key}, model pemakaian aplikasi di mana pengguna memasok kunci API miliknya sendiri tanpa perantara langganan aplikasi. \\
+4 & \textit{Zero-Cost First} & Prinsip desain yang memprioritaskan penyedia dan model kecerdasan buatan bertingkat kuota gratis yang sah sebelum beralih ke layanan berbayar. \\
+5 & \textit{Human-in-the-Loop} (HITL) & Prinsip keselamatan yang mewajibkan persetujuan manusia sebelum sistem AI mengeksekusi tindakan yang mengubah berkas atau sistem operasi. \\
+6 & \textit{Grounding} & Teknik menambatkan jawaban model kecerdasan buatan langsung kepada isi berkas atau dokumen rujukan asli agar terhindar dari informasi karangan. \\
+7 & \textit{Code Coverage} & Ukuran persentase bagian kode program (baris, fungsi, atau cabang logika) yang terbukti tereksekusi saat rangkaian pengujian otomatis dijalankan. \\
+8 & PRD & \textit{Product Requirement Document}, dokumen perencanaan perangkat lunak yang merinci masalah, sasaran pengguna, fitur, dan kriteria penerimaan. \\
+\end{longtable}
+
+\vspace{0.1cm}
+\subsection*{Glosarium Teknis (Kelompokan Berdasarkan Bahasa atau Lingkup Tertentu)}
+
+\begin{longtable}{c >{\RaggedRight\arraybackslash}p{4.0cm} >{\RaggedRight\arraybackslash}p{8.0cm}}
+\caption{Daftar Istilah Teknis Ekosistem Lontar Berdasarkan Bahasa dan Lingkup} \label{tab:glosarium-teknis} \\
+\toprule
+\textbf{No} & \textbf{Istilah} & \textbf{Keterangan} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\textbf{Tabel \thetable\ Daftar Istilah Teknis Ekosistem Lontar (Lanjutan)}} \\
+\toprule
+\textbf{No} & \textbf{Istilah} & \textbf{Keterangan} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{c}{\cellcolor{gray!12}\textbf{Rust (Lontar CLI Core Engine)}} \\
+\midrule
+1 & \texttt{Ownership \& Borrow Checker} & Mekanisme pemeriksa kepemilikan memori waktu-kompilasi di Rust yang menjamin keamanan memori dan konkurensi tanpa \textit{garbage collector}. \\
+2 & \texttt{tokio} & Pustaka runtime asinkronus Rust untuk menjalankan I/O jaringan non-pemblokiran, tugas latar belakang (\texttt{tokio::spawn}), dan komunikasi antar-\textit{channel}. \\
+3 & \texttt{ratatui} & Pustaka perender antarmuka terminal (TUI) berbasis Rust yang menggambar bingkai layar, daftar modal, kotak input, dan penyorotan teks secara cepat. \\
+4 & \texttt{clap} & Pustaka \textit{parser} argumen baris perintah di Rust berbasis makro \texttt{\#[derive(Parser)]} untuk memetakan subperintah dan flag CLI. \\
+5 & \texttt{fs::rename} & Panggilan sistem berkas untuk memindahkan berkas sementara menjadi berkas tujuan secara atomik setelah isi lengkap selesai ditulis ke disk. \\
+6 & \texttt{flate2} & Crate kompresi Rust untuk mengompresi dan mendekompresi aliran data berformat \texttt{deflate-raw} pada muatan kode QR \texttt{lontar1z.}. \\
+7 & \texttt{lopdf} & Pustaka Rust untuk membaca struktur objek internal dokumen PDF serta mengekstrak konten teks per halaman. \\
+\midrule
+\multicolumn{3}{c}{\cellcolor{gray!12}\textbf{SQLite dan Manajemen Data Lokal}} \\
+\midrule
+8 & \texttt{rusqlite} & Antarmuka Rust berkinerja tinggi menuju mesin basis data relasional tersemat SQLite dengan bundel pustaka statis bawaan. \\
+9 & \texttt{PRAGMA foreign\_keys} & Pengaturan SQLite untuk menegakkan kendala integritas kunci asing agar baris anak tidak terlepas dari tabel induknya. \\
+10 & \texttt{ON DELETE CASCADE} & Aturan referensial SQL yang secara otomatis menghapus seluruh potongan teks atau dokumen milik suatu sesi ketika sesi induknya dihapus. \\
+11 & \texttt{INSERT OR IGNORE} & Perintah SQL untuk menyisipkan baris secara idempoten tanpa menimbulkan kesalahan duplikasi apabila kunci primer sudah tercatat. \\
+12 & \texttt{SHA-256} & Fungsi hash kriptografis 256-bit yang menghasilkan sidik jari unik 64 karakter heksadesimal untuk mendeteksi perubahan isi berkas. \\
+\midrule
+\multicolumn{3}{c}{\cellcolor{gray!12}\textbf{HTML, CSS, dan JavaScript (Lontar Web Console)}} \\
+\midrule
+13 & \texttt{WebCrypto SubtleCrypto} & Antarmuka kriptografi asli peramban untuk menurunkan kunci PBKDF2-HMAC-SHA256 serta menjalankan enkripsi dan dekripsi AES-256-GCM. \\
+14 & \texttt{CompressionStream} & Web API standar untuk mengompresi larik byte secara langsung di peramban menggunakan algoritma \texttt{deflate-raw} tanpa pustaka tambahan. \\
+15 & \texttt{SSE (Server-Sent Events)} & Protokol pengaliran respons token kata demi kata secara waktu nyata dari API penyedia LLM menuju antarmuka peramban dan CLI. \\
+16 & \texttt{CORS} & Kebijakan keamanan peramban yang membatasi permintaan jaringan langsung ke domain tertentu seperti API DeepSeek atau HTTP lokal. \\
+\midrule
+\multicolumn{3}{c}{\cellcolor{gray!12}\textbf{Kotlin dan Android Client}} \\
+\midrule
+17 & \texttt{EncryptedShared\allowbreak Preferences} & Penyimpanan kunci-nilai terenkripsi milik AndroidX Security berbasis Android Keystore untuk melindungi kredensial penyedia AI di ponsel. \\
+18 & \texttt{BiometricPrompt} & API sistem Android untuk memicu autentikasi sidik jari, wajah, atau kredensial kunci layar setiap kali pengguna membuka kembali aplikasi. \\
+19 & \texttt{ZXing Android Embedded} & Pustaka pemindai kode batang dan kode QR yang dikonfigurasi melalui \texttt{PortraitCaptureActivity} agar selalu berorientasi tegak potret. \\
+20 & \texttt{PBKDF2With\allowbreak HmacSHA256} & Implementasi derivasi kunci berbasis kata sandi di Java Crypto Extension Android untuk membuka paket terenkripsi \texttt{lontar1.} dan \texttt{lontar1z.}. \\
+\end{longtable}
+\endgroup

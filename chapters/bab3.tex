@@ -1,77 +1,390 @@
-\subsection{Metodologi Rekayasa Perangkat Lunak}
-Pengembangan sistem CRootAgent menerapkan metodologi rekayasa perangkat lunak iteratif yang berorientasi pada kualitas dan pengujian (\textit{test-driven approach}). Tahapan metodologi meliputi:
-\begin{enumerate}
-    \item \textbf{Analisis Kebutuhan:} Mengidentifikasi spesifikasi fungsional dan kriteria performa agen coding CLI.
-    \item \textbf{Perancangan Arsitektur:} Merancang pemisahan tanggung jawab antarmodul (\textit{Separation of Concerns}) menggunakan pola \textit{trait-based abstraction} khas Rust.
-    \item \textbf{Implementasi Fitur End-to-End:} Mengembangkan pustaka inti, antarmuka baris perintah, adaptor penyedia API, dan perkakas lokal.
-    \item \textbf{Verifikasi dan Pengujian:} Menyusun \textit{test suite} otomatis untuk uji unit dan integrasi, serta mengintegrasikannya ke pipeline CI/CD GitHub Actions.
-\end{enumerate}
+Proses bisnis ekosistem Lontar dimulai dari penyediaan kredensial penyedia AI gratis atau kustom (secara manual maupun pemindaian kode QR terenkripsi), dilanjutkan dengan ingesti berkas rujukan ke basis data lokal SQLite, hingga eksekusi siklus interaksi ReAct di terminal, web, atau Android. Pada setiap siklus, Lontar memadukan pengayaan konteks dokumen (\textit{grounding}), perutean multi-model dengan pengalihan otomatis saat terjadi galat batas laju (HTTP 429), penjagaan eksekusi perkakas melalui persetujuan manusia (\textit{Human-in-the-Loop}), serta pencatatan riwayat dan pengujian kode. Gambaran utuh alur interaksi pengguna dan proses bisnis tersebut ditunjukkan pada Gambar~\ref{fig:proses-bisnis}.
 
-\subsection{Arsitektur Sistem CRootAgent}
-Arsitektur CRootAgent dirancang modular dan terdiri atas enam lapisan utama:
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=0.8cm and 0.9cm,
+        box/.style={draw, rounded corners=4pt, minimum width=2.5cm, minimum height=0.95cm, align=center, font=\footnotesize},
+        io/.style={draw, trapezium, trapezium left angle=75, trapezium right angle=105, minimum width=2.2cm, minimum height=0.85cm, align=center, font=\footnotesize},
+        dec/.style={draw, diamond, aspect=2.1, inner sep=1pt, align=center, font=\footnotesize},
+        arr/.style={-{Stealth[length=2.2mm]}, thick}
+    ]
+        \node[io, fill=blue!6] (in) {Input Pengguna /\\Dokumen Rujukan};
+        \node[box, fill=gray!6, right=of in] (ctx) {Ekstraksi \&\\Grounding SQLite};
+        \node[box, fill=cyan!8, right=of ctx] (router) {Smart Multi-LLM\\Router \& Stream};
+        \node[dec, fill=orange!12, below=0.9cm of router] (toolcheck) {Ada Tool\\Destruktif?};
+        \node[box, fill=red!6, left=1.2cm of toolcheck] (hitl) {Diff Preview \&\\Konfirmasi HITL};
+        \node[box, fill=green!8, right=1.0cm of toolcheck] (out) {Respon / Artefak\\\& Log Sesi};
 
-\begin{enumerate}
-    \item \textbf{CLI Dispatcher (\texttt{cli.rs} \& \texttt{main.rs}):} Memanfaatkan pustaka \texttt{clap} untuk mem-parsing argumen terminal, flag global, serta subperintah (\texttt{run}, \texttt{chat}, \texttt{session}, \texttt{config}, dan \texttt{models}).
-    \item \textbf{Configuration Manager (\texttt{config.rs}):} Mengelola pembacaan dan penyimpanan konfigurasi pengguna dalam format TOML pada direktori konfigurasi standar (\texttt{\~{}/.config/crootagent/config.toml}), dengan prioritas penimpaan dinamis oleh \textit{environment variables}.
-    \item \textbf{Multi-Session Store (\texttt{session.rs}):} Menyimpan riwayat obrolan lengkap secara persisten dalam berkas JSON per sesi di \texttt{\~{}/.config/crootagent/sessions/}, mendukung pembuatan sesi baru, pemulihan sesi lama, dan ekspor ke dokumen Markdown.
-    \item \textbf{Provider Abstraction Layer (\texttt{provider/mod.rs}):} Mendefinisikan \textit{trait} \texttt{LlmProvider} yang diimplementasikan oleh modul konkrit untuk masing-masing penyedia:
-    \begin{itemize}
-        \item \texttt{openai.rs}: Menangani format protokol standar OpenAI yang kompatibel dengan OpenAI, Groq Cloud, dan Ollama lokal.
-        \item \texttt{anthropic.rs}: Menangani Messages API Anthropic dengan konversi blok \texttt{tool\_use} dan \texttt{tool\_result}.
-        \item \texttt{gemini.rs}: Menangani protokol Google Gemini \texttt{generateContent} dengan \texttt{functionDeclarations} dan \texttt{functionResponse}.
-    \end{itemize}
-    \item \textbf{Tool Execution Engine (\texttt{tools/mod.rs}):} Menyediakan registri perkakas (\texttt{ToolRegistry}) yang mengimplementasikan \textit{trait} \texttt{Tool}.
-    \item \textbf{Agent Execution Loop (\texttt{agent.rs}):} Mengorkestrasi siklus ReAct, memvalidasi apakah perkakas yang dipanggil berstatus destruktif, meminta konfirmasi HITL kepada pengguna, dan menyuntikkan hasil kembali ke konteks percakapan.
-\end{enumerate}
+        \draw[arr] (in) -- (ctx);
+        \draw[arr] (ctx) -- (router);
+        \draw[arr] (router) -- (toolcheck);
+        \draw[arr] (toolcheck) -- node[above, font=\scriptsize]{Ya} (hitl);
+        \draw[arr] (hitl.north) |- node[near start, left, font=\scriptsize]{Observasi} (router.west);
+        \draw[arr] (toolcheck) -- node[above, font=\scriptsize]{Tidak} (out);
+    \end{tikzpicture}}
+    \caption{Arsitektur Proses Bisnis dan Alur Kerja Utama Ekosistem Lontar}
+    \label{fig:proses-bisnis}
+\end{figure}
 
-\subsection{Spesifikasi Kebutuhan Sistem}
-Tabel \ref{tab:requirements} mendefinisikan kebutuhan fungsional (SKF) dan non-fungsional (SKNF) yang wajib dipenuhi oleh sistem.
+\subsection{Analisis}
+
+Tahap analisis bertujuan memetakan seluruh kapabilitas yang harus dipenuhi oleh sistem perangkat lunak Lontar CLI bersama komponen klien Web dan Android, baik dari aspek kebutuhan perilaku fungsional (termasuk pemetaan operasi CRUD SQLite) maupun batasan mutu non fungsional.
+
+\subsubsection{Analisis Fungsi Fungsional}
+
+Berdasarkan rumusan masalah dan lingkup modul kolaboratif Modul A serta Modul B, kebutuhan fungsi fungsional ekosistem Lontar diklasifikasikan ke dalam daftar pada Tabel~\ref{tab:fungsional}.
+
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{1.2cm} >{\RaggedRight\arraybackslash}p{2.9cm} >{\RaggedRight\arraybackslash}p{8.7cm}}
+\caption{Analisis Kebutuhan Fungsi Fungsional Ekosistem Lontar} \label{tab:fungsional} \\
+\toprule
+\textbf{Kode} & \textbf{Nama Fungsi} & \textbf{Deskripsi Kapabilitas Sistem} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\textbf{Tabel \thetable\ Analisis Kebutuhan Fungsi Fungsional Ekosistem Lontar (Lanjutan)}} \\
+\toprule
+\textbf{Kode} & \textbf{Nama Fungsi} & \textbf{Deskripsi Kapabilitas Sistem} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+F-01 & Antarmuka Terminal Ganda & Menyediakan mode penuh \textit{Ratatui TUI} bergaya OpenCode dengan kotak status \texttt{(Free · Rp0)}, mode \texttt{Build/Plan/Study}, REPL klasik \texttt{rustyline}, serta mode skrip \texttt{--json}/\texttt{--quiet}. \\
+F-02 & Manajemen Sesi Persisten & Membuat, memuat, menamai ulang (\texttt{rename}), menyematkan (\texttt{pin}), menghapus masal, dan mengekspor sesi percakapan ke berkas Markdown. \\
+F-03 & Ingesti Dokumen \& Validasi Hash & Mengekstrak berkas \texttt{.pdf} (berlabel \texttt{[Halaman N]}), \texttt{.docx}, \texttt{.md}, \texttt{.txt}, dan source code disertai penghitungan hash SHA-256 untuk mencegah duplikasi atau memicu pengindeksan ulang saat isi berubah. \\
+F-04 & Pemotongan \& Konteks & Memecah teks dokumen menjadi potongan bertumpuk (\textit{overlapping chunks}) di SQLite serta menyisipkan kutipan paling relevan ke prompt inferensi termasuk fallback mention \texttt{@doc}. \\
+F-05 & Generator Artefak Belajar & Menyediakan perintah \texttt{study-guide}, \texttt{prd}, dan \texttt{tasklist} (baik via subperintah CLI maupun inline TUI) yang menulis berkas fisik serta menyinkronkan checklist tugas. \\
+F-06 & Perutean Multi-LLM Gratis & Menghubungkan pengguna ke layanan awal \texttt{lontar-free}, 8 penyedia bawaan gratis, penyedia kustom kompatibel OpenAI, serta protokol Anthropic dan Gemini. \\
+F-07 & Failover Cerdas HTTP 429 & Mendeteksi kesalahan batas kuota/model dan otomatis mengalihkan kueri ke penyedia alternatif sehat dengan pelacakan status kesehatan di memori. \\
+F-08 & Perkakas Lokal \& Sandbox & Menyediakan 13 perkakas bawaan (\texttt{read\_file}, \texttt{write\_file}, \texttt{edit\_file}, \texttt{run\_command}, \texttt{list\_dir}, \texttt{grep\_search}, \texttt{find\_files}, \texttt{web\_search}, \texttt{web\_fetch}, utilitas media, \texttt{repo\_outline}) serta klien MCP stdio. \\
+F-09 & Penulisan Atomik \& HITL & Menulis berkas melalui berkas sementara seruangan dan menampilkan pratinjau \textit{unified diff} berwarna sebelum konfirmasi izin eksekusi. \\
+F-10 & Dukungan Multimodal & Memeriksa, menampilkan pratinjau ANSI \textit{half-block}, mengekstrak frame/audio video via \texttt{ffmpeg}, serta mengunggah lampiran gambar, audio, dan video ke model multimodal. \\
+F-11 & Pengujian \& Pencatatan Log & Menjalankan perintah \texttt{lontar test} atau \texttt{/test} untuk mengeksekusi \texttt{cargo test} dan menyimpan riwayat keluaran serta durasinya ke SQLite. \\
+F-12 & Diagnostik \& Cek Pembaruan & Memeriksa kelengkapan berkas konfigurasi, koneksi basis data, berkas instruksi \texttt{LONTAR.md}/\texttt{.lontarignore}, serta rilis GitHub terbaru lewat pengalihan HEAD bebas kuota API. \\
+F-13 & Sinkronisasi Terenkripsi QR & Mengekspor dan mengimpor paket konfigurasi API terenkripsi (\texttt{lontar1.} dan \texttt{lontar1z.}) menggunakan kode QR terminal, kartu HTML 260px, atau berkas \texttt{.lontar}. \\
+F-14 & Konsol Web CrootJS & Menyajikan antarmuka React/Vite dengan deteksi kompabilitas CORS peramban, rendering KaTeX/Mermaid, penyorotan kode, serta pembangkit QR kompresi browser. \\
+F-15 & Klien Android Import-Only & Menyajikan aplikasi Android Kotlin dengan pemindai QR potret, impor paket konfigurasi, penyimpanan terenkripsi, kunci biometrik saat aplikasi berpindah ke latar belakang, dan pencadangan sesi. \\
+\end{longtable}
+
+Untuk memenuhi ketentuan analisis operasi data CRUD terstruktur pada proyek perangkat lunak berbasis basis data lokal, pemetaan lengkap operasi \textit{Create, Read, Update, Delete} pada keenam entitas SQLite Lontar CLI disajikan pada Tabel~\ref{tab:crud-mapping}.
+
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{2.4cm} c >{\RaggedRight\arraybackslash}p{2.5cm} >{\RaggedRight\arraybackslash}p{3.6cm} >{\RaggedRight\arraybackslash}p{2.4cm}}
+\caption{Pemetaan Operasi CRUD pada Basis Data SQLite Lontar CLI} \label{tab:crud-mapping} \\
+\toprule
+\textbf{Entitas Tabel DB} & \textbf{Operasi} & \textbf{Masukan (\textit{Input})} & \textbf{Proses Logika Sistem} & \textbf{Keluaran (\textit{Output})} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small\textbf{Tabel \thetable\ Pemetaan Operasi CRUD pada Basis Data SQLite Lontar CLI (Lanjutan)}} \\
+\toprule
+\textbf{Entitas Tabel DB} & \textbf{Operasi} & \textbf{Masukan (\textit{Input})} & \textbf{Proses Logika Sistem} & \textbf{Keluaran (\textit{Output})} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{sessions} & C, R, U, D & ID sesi, nama judul, model aktif, token & Membuat sesi baru atau sinkronisasi idempoten \texttt{ensure\_session}, membaca daftar sesi, memperbarui judul/pin, menghapus kaskade. & Baris sesi terkelola di SQLite \& JSON. \\
+\texttt{documents} & C, R, U, D & \texttt{session\_id}, path berkas lokal & Memeriksa hash SHA-256 berkas; melewati jika identik, menghapus indeks lama dan membuat ulang jika isi berubah (\textit{Update}), atau menghapus satuan/sesi. & Rekaman dokumen unik per path berkas. \\
+\texttt{document\_\allowbreak chunks} & C, R, D & ID dokumen, potongan teks, kueri user & Menyimpan potongan teks bertumpuk beserta estimasi token; menghitung skor kemunculan kata kunci untuk sitasi; ikut terhapus via kaskade. & Blok teks terurut beserta \texttt{chunk\_index}. \\
+\texttt{providers} & C, R & Data 8 penyedia gratis baku & Mengisi otomatis 8 penyedia awal (\textit{seeding}) saat inisialisasi jika kosong, lalu membaca katalog terurut berdasarkan \texttt{priority}. & Daftar prioritas model gratis untuk router. \\
+\texttt{test\_logs} & C, R & \texttt{session\_id}, nama uji, status, stdout & Mencatat status \texttt{PASS/FAIL}, keluaran terminal, dan durasi milidetik pasca eksekusi \texttt{lontar test} maupun \texttt{/test}; membaca 50 log terakhir. & Riwayat jejak audit pengujian pada DB. \\
+\texttt{media\_assets} & C, R, D & Path gambar/audio/video, metadata media & Menyimpan metadata dimensi/durasi/MIME media per sesi (\texttt{INSERT OR REPLACE}), membaca katalog media sesi, serta menghapus saat bersihkan konteks. & Katalog aset media siap kirim ke model AI. \\
+\end{longtable}
+
+\subsubsection{Analisis Non Fungsional}
+
+Selain kelengkapan fitur, sistem dirancang agar memenuhi tolok ukur kualitas teknik yang tercantum pada Tabel~\ref{tab:nonfungsional}.
 
 \begin{table}[htbp]
 \centering
-\small
-\caption{Spesifikasi Kebutuhan Sistem CRootAgent}
-\label{tab:requirements}
-\begin{tabularx}{\textwidth}{l p{3.2cm} X}
+\caption{Analisis Kebutuhan Non Fungsional Ekosistem Lontar}
+\label{tab:nonfungsional}
+\begin{tabularx}{\textwidth}{l p{3.6cm} X}
 \toprule
-\textbf{Kode} & \textbf{Kebutuhan} & \textbf{Deskripsi} \\
+\textbf{Kode} & \textbf{Aspek Mutu} & \textbf{Target dan Mekanisme Pemenuhan} \\
 \midrule
-SKF-01 & Multi-Provider API & Mendukung integrasi ke Google Gemini, Anthropic Claude, OpenAI, Groq, dan Ollama lokal. \\
-SKF-02 & Mode Eksekusi Ganda & Menyediakan mode interaktif (REPL) dan mode eksekusi satu baris (\textit{one-shot}). \\
-SKF-03 & Manajemen Sesi Persisten & Mampu menyimpan, memuat, melihat daftar, menghapus, dan mengekspor sesi percakapan ke Markdown. \\
-SKF-04 & Operasi Berkas & Menyediakan perkakas \texttt{read\_file}, \texttt{write\_file}, dan \texttt{edit\_file} (surgical search \& replace). \\
-SKF-05 & Eksekusi Shell Lokal & Menyediakan perkakas \texttt{run\_command} dengan batas waktu (\textit{timeout}) dan penangkapan kode keluar. \\
-SKF-06 & Human-in-the-Loop & Meminta konfirmasi \texttt{[y/N]} sebelum menjalankan aksi destruktif, kecuali jika flag \texttt{-y} aktif. \\
-SKNF-01 & Efisiensi Memori & Penggunaan memori kerja (\textit{working set}) saat siaga tidak melebihi 20 MB RAM. \\
-SKNF-02 & Waktu Startup & Waktu inisialisasi aplikasi hingga siap menerima perintah di bawah 50 milidetik. \\
-SKNF-03 & Distribusi Multi-OS & Tersedia rilis biner mandiri otomatis untuk Linux x86\_64, macOS arm64/x86\_64, dan Windows x86\_64. \\
+NF-01 & Efisiensi Memori & Proses Lontar CLI harus mengonsumsi RAM kondisi siaga di bawah 20~MB melalui kompilasi native Rust tanpa VM atau \textit{garbage collector}. \\
+NF-02 & Kecepatan Inisialisasi & Waktu dari eksekusi perintah biner hingga merespons di terminal berada di bawah 50~milidetik. \\
+NF-03 & Keamanan Kredensial & Berkas konfigurasi CLI disimpan di direktori profil pengguna dengan izin akses pemilik saja (\texttt{0600} pada Unix); transfer lintas perangkat dilindungi PBKDF2 210.000 iterasi dan AES-256-GCM; Android menggunakan \texttt{EncryptedSharedPreferences} dan kunci biometrik saat keluar latar depan. \\
+NF-04 & Keselamatan Eksekusi & Perintah shell dan penulisan berkas dicegah dari akses ilegal lewat 4 mode izin HITL serta pembatasan direktori sistem (\textit{sandbox} macOS \texttt{sandbox-exec} pada pengujian batas). \\
+NF-05 & Portabilitas Rilis & Biner mandiri dikompilasi otomatis untuk Linux x86\_64, macOS arm64, macOS x86\_64, dan Windows x86\_64, didampingi aplikasi web statis serta berkas APK Android minimal SDK 26. \\
+NF-06 & Keterujian Kode & Modul inti diuji otomatis pada ketiga platform (Rust, Node.js Web, Kotlin JUnit Android) dengan pengukuran \textit{Code Coverage} terukur. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Perancangan Skema Data Sesi}
-Penyimpanan sesi menggunakan struktur JSON yang merekam riwayat percakapan secara menyeluruh. Struktur data utama dimodelkan dalam Rust sebagai berikut:
+\subsection{Perancangan}
 
-\begin{verbatim}
-pub struct Session {
-    pub id: String,                    // UUID v4 unik
-    pub name: String,                  // Nama sesi yang dapat dibaca manusia
-    pub provider: String,              // Penyedia aktif (gemini, groq, dll.)
-    pub model: String,                 // Nama model yang digunakan
-    pub created_at: DateTime<Utc>,     // Waktu pembuatan
-    pub updated_at: DateTime<Utc>,     // Waktu pembaruan terakhir
-    pub messages: Vec<ChatMessage>,    // Riwayat pesan (user, assistant, tool)
-}
-\end{verbatim}
+\subsubsection{Struktur Menu}
 
-Setiap pesan dalam riwayat menyimpan peran (\texttt{role}), isi teks, daftar pemanggilan perkakas (\texttt{tool\_calls}), pengenal pemanggilan (\texttt{tool\_call\_id}), serta atribusi model nyata yang memproses (\texttt{model\_attribution}). Model ini menjamin ketertelusuran penuh (\textit{provenance}) sesuai prinsip Explainable AI.
+Struktur navigasi ekosistem Lontar dibagi menurut platform masing-masing:
 
-\subsection{Perancangan Alur Otomatisasi CI/CD}
-Untuk memenuhi tuntutan profil Software Engineer pada Capstone Proyek 2, dibangun pipeline integrasi dan pengiriman berkesinambungan (\textit{Continuous Integration and Continuous Deployment} / CI/CD) menggunakan GitHub Actions pada berkas \texttt{.github/workflows/release.yml}. 
-
-Alur otomatisasi terdiri atas tiga tahap terintegrasi:
-\begin{enumerate}
-    \item \textbf{Tahap Pengujian (\texttt{test}):} Dijalankan pada \texttt{ubuntu-latest} untuk mengeksekusi \texttt{cargo check} dan seluruh rangkaian \texttt{cargo test}.
-    \item \textbf{Tahap Kompilasi Matriks Multi-OS (\texttt{build-and-release}):} Berjalan paralel pada empat target: \texttt{ubuntu-latest} (\texttt{x86\_64-unknown-linux-gnu}), \texttt{macos-latest} (\texttt{aarch64-apple-darwin}), \texttt{macos-latest} (\texttt{x86\_64-apple-darwin}), dan \texttt{windows-latest} (\texttt{x86\_64-pc-windows-msvc}). Setiap biner dikemas ke format \texttt{.tar.gz} atau \texttt{.zip} dan dihitung hash SHA256-nya.
-    \item \textbf{Tahap Rilis Otomatis (\texttt{create-github-release}):} Mengumpulkan seluruh artefak dari keempat target, menentukan tag versi semantik secara otomatis (\textit{auto-tagging}), dan menerbitkan rilis resmi ke GitHub Releases.
+\begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
+    \item \textbf{Struktur Subperintah Lontar CLI (\texttt{lontar}):} Mengelompokkan seluruh kapabilitas ke dalam 16 subperintah \texttt{clap}: \texttt{run}, \texttt{chat [--classic]}, \texttt{session \{list, new, show, delete, pin, rename, export\}}, \texttt{auth \{login, custom, guide, list, logout, remove-model\}}, \texttt{config \{show, set, init, language, export [--qr --active --open --out --pin --copy], import [--replace]\}}, \texttt{models}, \texttt{context \{add, list, remove, clear\}}, \texttt{study-guide}, \texttt{prd}, \texttt{tasklist}, \texttt{db \{stats, providers, logs\}}, \texttt{test [--coverage]}, \texttt{guide}, \texttt{skill \{list, install, mode, remove\}}, \texttt{media \{inspect, preview, extract-frames, extract-audio, trim, convert, generate, list\}}, \texttt{doctor}, dan \texttt{update [--check]}.
+    \item \textbf{Struktur Menu Interaktif Ratatui TUI:} Beroperasi melalui palet perintah terpusat (\texttt{Ctrl+P}), pengalih mode \texttt{Build/Plan/Study} (\texttt{Tab}), pemilih model instan (\texttt{Ctrl+X m}), manajer sesi dengan penyematan serta hapus masal (\texttt{Ctrl+S}), daftar dokumen rujukan \& checklist roadmap tugas (\texttt{Ctrl+T}), penampil media (\texttt{Ctrl+G}), tingkat izin lokal (\texttt{Ctrl+O}), monitor penggunaan token (\texttt{Ctrl+U}), tempel gambar clipboard (\texttt{Ctrl+V}), serta autocomplete perintah garis miring (\texttt{/help}, \texttt{/model}, \texttt{/context add|list|remove}, \texttt{/study-guide}, \texttt{/prd}, \texttt{/tasklist}, \texttt{/test}, \texttt{/qr}, \texttt{/undo}, \texttt{/compact}).
+    \item \textbf{Struktur Menu Web Console dan Android Client:} Pada Web Console tersedia bilah sisi manajemen sesi, pemilih model dan mode di bilah atas, serta modal pengaturan penyedia/impor-ekspor QR di satu pusat konfigurasi. Pada Android Client diterapkan prinsip \textit{Import-Only}: laci samping riwayat sesi serta kunci biometrik, modal pemilih model yang sudah diimpor, tombol lampiran kamera/berkas, serta layar pemindai QR berorientasi potret.
 \end{enumerate}
+
+\subsubsection{Antarmuka}
+
+Rancangan antarmuka terminal Lontar CLI mengadopsi tata letak modular ala OpenCode yang memisahkan area status konteks, riwayat percakapan kaya format (penyorotan sintaks kode, tombol salin tautan/blok kode, tabel Markdown), dan kartu komposer masukan di bagian bawah. Gambaran tata letak TUI dan kartu kode QR disajikan secara struktural pada Gambar~\ref{fig:antarmuka-tui}.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[font=\ttfamily\scriptsize]
+        % Outer TUI Box
+        \draw[thick, rounded corners=3pt, fill=gray!5] (0,0) rectangle (14.4,6.2);
+        % Header Status Bar
+        \draw[fill=blue!10] (0.2,5.35) rectangle (14.2,6.0);
+        \node[anchor=west] at (0.35,5.67) {\textbf{LONTAR v4.2} | Sesi: Riset-Proyek2 | Mode: Build};
+        \node[anchor=east] at (14.05,5.67) {[groq] (Free \textperiodcentered\ Rp0)};
+
+        % Main Chat Viewport
+        \draw[fill=white] (0.2,1.65) rectangle (14.2,5.2);
+        \node[anchor=west, align=left, font=\ttfamily\scriptsize] at (0.4,4.55) {User > Jelaskan alur CRUD @db.rs dengan singkat};
+        \node[anchor=west, align=left, font=\ttfamily\scriptsize] at (0.4,3.75) {Lontar [Build] > Menggunakan rusqlite 0.31 dengan PK/FK CASCADE...};
+        % Diff Preview Box inside modal
+        \draw[dashed, fill=yellow!10] (2.2,1.85) rectangle (13.8,3.15);
+        \node[anchor=west, font=\ttfamily\scriptsize] at (2.4,2.88) {\textbf{[HITL Safety] write\_file: src/contoh.rs}};
+        \node[anchor=west, text=red!70!black] at (2.4,2.50) {- let old\_val = 10;};
+        \node[anchor=west, text=green!60!black] at (2.4,2.18) {+ let new\_val = 100;   [Y Terapkan] [N Batalkan]};
+
+        % Composer Card
+        \draw[thick, fill=white, rounded corners=2pt] (0.2,0.25) rectangle (14.2,1.45);
+        \node[anchor=west] at (0.4,1.08) {lontar >> /context list | @materi\_kuliah.pdf};
+        \draw[draw=gray!50] (0.3,0.75) -- (14.1,0.75);
+        \node[anchor=west, text=gray!70!black] at (0.4,0.48) {42 chars \textperiodcentered\ llama-3.3-70b-versatile [groq] (Free \textperiodcentered\ Rp0)};
+    \end{tikzpicture}}
+    \caption{Rancangan Tata Letak Antarmuka Terminal OpenCode-Style dan Modal HITL Diff Preview}
+    \label{fig:antarmuka-tui}
+\end{figure}
+
+Selain antarmuka terminal, sistem memiliki perancangan antarmuka Web Console dan Android sebagai berikut:
+\begin{itemize}[leftmargin=0.8cm,itemsep=2pt]
+    \item \textbf{Antarmuka Kartu Kode QR Sinkronisasi:} Ketika pengguna mengeksekusi \texttt{lontar config export --qr} pada jendela terminal yang pendek atau menambahkan \texttt{--open}, CLI membangun halaman HTML statis sementara yang menampilkan blok SVG kode QR presisi berukuran 260$\times$260 piksel dengan batas terang memadai agar kamera ponsel dapat membaca string \texttt{lontar1z.} dalam sekali bidik.
+    \item \textbf{Antarmuka Konsol Web:} Menyajikan tombol langsung \textit{Buat QR \& Salin} di atas kolom paket ekspor agar pengguna dapat memindai konfigurasi dari komputer ke Android, serta menampilkan lencana kompabilitas CORS peramban untuk membedakan model yang langsung berjalan di browser dari model lokal/khusus CLI.
+    \item \textbf{Antarmuka Android Client:} Memusatkan konfigurasi penyedia AI pada dialog impor paket (\texttt{Scan QR Portrait}, baca berkas \texttt{.lontar}, atau tempel teks terenkripsi), mengunci tampilan scanner QR ke orientasi potret, serta menampilkan layar kunci biometrik atau kredensial perangkat setiap kali aplikasi kembali dari latar belakang.
+\end{itemize}
+
+\subsubsection{Struktur Database}
+
+Lontar CLI menggunakan basis data relasional tersemat SQLite yang terletak di direktori data aplikasi standar sistem operasi (\texttt{id.lontar.lontar/lontar.db} pada macOS atau \texttt{\~{}/.local/share/lontar/lontar.db} pada Linux) dengan mengaktifkan kendala integritas kunci asing (\texttt{PRAGMA foreign\_keys = ON}). Hubungan antar enam entitas tabel digambarkan pada diagram relasi entitas Gambar~\ref{fig:erd-lontar}.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        entity/.style={
+            rectangle split,
+            rectangle split parts=2,
+            rectangle split part fill={blue!12, white},
+            draw=black!80,
+            thick,
+            rounded corners=2pt,
+            text width=4.3cm,
+            align=left,
+            font=\ttfamily\fontsize{7.8}{9.6}\selectfont
+        },
+        rel/.style={-{Stealth[length=2.2mm]}, thick}
+    ]
+        \node[entity] (sessions) at (5.3, 4.6) {
+            \centering\textbf{sessions}
+            \nodepart{second}
+            \textbf{PK} id : TEXT\\
+            name : TEXT\\
+            created\_at, updated\_at : TEXT\\
+            provider, model : TEXT\\
+            total\_tokens : INTEGER
+        };
+
+        \node[entity] (documents) at (0, 0.8) {
+            \centering\textbf{documents}
+            \nodepart{second}
+            \textbf{PK} id : TEXT\\
+            \textbf{FK} session\_id : TEXT\\
+            file\_path, file\_type : TEXT\\
+            file\_size, chunk\_count : INT\\
+            file\_hash : TEXT (SHA-256)\\
+            created\_at : TEXT
+        };
+
+        \node[entity] (chunks) at (0, -3.2) {
+            \centering\textbf{document\_chunks}
+            \nodepart{second}
+            \textbf{PK} id : INTEGER (AI)\\
+            \textbf{FK} document\_id : TEXT\\
+            chunk\_index : INTEGER\\
+            content : TEXT\\
+            token\_estimate : INTEGER
+        };
+
+        \node[entity] (media) at (5.3, -0.2) {
+            \centering\textbf{media\_assets}
+            \nodepart{second}
+            \textbf{PK} id : TEXT\\
+            \textbf{FK} session\_id : TEXT\\
+            file\_path, media\_kind : TEXT\\
+            mime\_type : TEXT\\
+            width, height, duration : NUM
+        };
+
+        \node[entity] (testlogs) at (11.1, 0.8) {
+            \centering\textbf{test\_logs}
+            \nodepart{second}
+            \textbf{PK} id : INTEGER (AI)\\
+            session\_id : TEXT\\
+            test\_name, status : TEXT\\
+            output : TEXT\\
+            duration\_ms : INTEGER\\
+            timestamp : TEXT
+        };
+
+        \node[entity] (providers) at (11.1, 4.6) {
+            \centering\textbf{providers}
+            \nodepart{second}
+            \textbf{PK} id : TEXT\\
+            name, display\_name : TEXT\\
+            is\_free : INTEGER\\
+            base\_url, default\_model : TEXT\\
+            priority : INTEGER
+        };
+
+        \draw[rel] (sessions.west) -| node[above, near start, font=\scriptsize]{1:N CASCADE} (documents.north);
+        \draw[rel] (documents.south) -- node[right, font=\scriptsize]{1:N CASCADE} (chunks.north);
+        \draw[rel] (sessions.south) -- node[right, font=\scriptsize]{1:N CASCADE} (media.north);
+        \draw[rel, dashed] (sessions.south east) |- node[pos=0.18, right, font=\scriptsize]{Log Uji} (testlogs.west);
+    \end{tikzpicture}}
+    \caption{Entity Relationship Diagram (ERD) Skema Basis Data SQLite Lontar CLI}
+    \label{fig:erd-lontar}
+\end{figure}
+
+Rincian spesifikasi kolom seluruh tabel pada berkas \texttt{src/db.rs} terangkum pada Tabel~\ref{tab:skema-db}. Selain basis data SQLite, riwayat percakapan lengkap disimpan dalam berkas JSON per sesi (\texttt{Session} \& \texttt{ChatMessage} dengan atribut peran, isi, \textit{tool\_calls}, atribusi model, mode aktif, dan lampiran media) agar pemulihan sesi tetap cepat dan portabel. Pada Lontar Web Console, konfigurasi serta riwayat sesi disimpan melalui \texttt{localStorage} berbungkus amplop \texttt{croot\_} berbatas kedaluwarsa, sedangkan pada Android digunakan \texttt{EncryptedSharedPreferences} dan penyimpanan JSON internal terlindungi \textit{keystore} perangkat.
+
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{2.6cm} >{\RaggedRight\arraybackslash}p{2.8cm} >{\RaggedRight\arraybackslash}p{3.0cm} >{\RaggedRight\arraybackslash}p{3.9cm}}
+\caption{Spesifikasi Struktur Tabel Basis Data SQLite Lontar CLI} \label{tab:skema-db} \\
+\toprule
+\textbf{Tabel} & \textbf{Kolom} & \textbf{Tipe \& Batasan} & \textbf{Fungsi Penyimpanan Data} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small\textbf{Tabel \thetable\ Spesifikasi Struktur Tabel Basis Data SQLite Lontar CLI (Lanjutan)}} \\
+\toprule
+\textbf{Tabel} & \textbf{Kolom} & \textbf{Tipe \& Batasan} & \textbf{Fungsi Penyimpanan Data} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{sessions} & \texttt{id}, \texttt{name}, \texttt{provider}, \texttt{model}, \texttt{total\_tokens} & \texttt{TEXT PK}, \texttt{NOT NULL}, \texttt{INTEGER DEFAULT 0} & Identitas sesi UUID v4, judul sesi, penyedia/model terakhir, stempel waktu RFC3339, dan total token. \\
+\texttt{documents} & \texttt{id}, \texttt{session\_id}, \texttt{file\_path}, \texttt{file\_type}, \texttt{file\_size}, \texttt{file\_hash}, \texttt{chunk\_count} & \texttt{TEXT PK}, \texttt{FK -> sessions(id) ON DELETE CASCADE}, \texttt{file\_hash DEFAULT ''} & Metadata berkas rujukan tergrounding; kolom \texttt{file\_hash} menyimpan digest SHA-256 hex 64 karakter untuk deteksi perubahan isi berkas. \\
+\texttt{document\_\allowbreak chunks} & \texttt{id}, \texttt{document\_id}, \texttt{chunk\_index}, \texttt{content}, \texttt{token\_estimate} & \texttt{INTEGER PK AI}, \texttt{FK -> documents(id) ON DELETE CASCADE} & Menyimpan segmen teks potongan dokumen berurutan beserta perkiraan token untuk kueri grounding. \\
+\texttt{providers} & \texttt{id}, \texttt{name}, \texttt{display\_name}, \texttt{is\_free}, \texttt{base\_url}, \texttt{default\_model}, \texttt{priority} & \texttt{TEXT PK}, \texttt{INTEGER DEFAULT 1}, \texttt{INTEGER DEFAULT 10} & Katalog penyedia LLM gratis bawaan yang di-seed otomatis dengan urutan prioritas perutean. \\
+\texttt{test\_logs} & \texttt{id}, \texttt{session\_id}, \texttt{test\_name}, \texttt{status}, \texttt{output}, \texttt{duration\_ms}, \texttt{timestamp} & \texttt{INTEGER PK AI}, \texttt{TEXT NOT NULL}, \texttt{INTEGER NOT NULL} & Audit riwayat pengujian otomatis (\texttt{cargo test} / \texttt{cargo tarpaulin}) beserta status lulus/gagal dan durasinya. \\
+\texttt{media\_assets} & \texttt{id}, \texttt{session\_id}, \texttt{file\_path}, \texttt{media\_kind}, \texttt{mime\_type}, \texttt{width}, \texttt{height}, \texttt{duration\_secs} & \texttt{TEXT PK}, \texttt{FK -> sessions(id) ON DELETE CASCADE} & Katalog metadata berkas gambar, audio, dan video yang dilampirkan pada suatu sesi aktif. \\
+\end{longtable}
+
+\subsubsection{Logika Fungsi dan Algoritma Fungsi}
+
+Perancangan algoritma utama Lontar dikelompokkan menjadi lima mekanisme logika inti berikut:
+
+\paragraph{1. Algoritma Ingesti SHA-256, Normalisasi Teks, dan Chunking}
+Ketika pengguna menjalankan \texttt{lontar context add <file>}, fungsi \texttt{DocumentEngine::ingest\_file} memverifikasi bahwa target merupakan berkas reguler, menghitung digest SHA-256 penuh dari byte mentah berkas, lalu memanggil \texttt{db.find\_document\_by\_exact\_path} untuk menghindari bentrok berkas bernama sama pada direktori berbeda. Jika dokumen sudah ada dan nilai \texttt{file\_hash} identik, proses pengindeksan dilewati (\textit{idempotent}). Jika berubah, rekaman lama dihapus terlebih dahulu sebelum mengekstrak teks bersih (mendukung \texttt{lopdf} dengan label \texttt{[Halaman N]} beserta fallback stream parser, serta ekstraktor XML \texttt{.docx} terkompresi via \texttt{flate2}). Teks kemudian dinormalisasi dari karakter kontrol tak valid dan dipecah oleh \texttt{chunk\_text} dengan ukuran potong 800 kata dan tumpang tindih 100 kata menggunakan batas langkah aman $\max(1, \text{chunk\_words} - \text{overlap\_words})$. Alur logika tersebut ditunjukkan pada Gambar~\ref{fig:flow-ingesti}.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=0.55cm and 0.6cm,
+        box/.style={draw, rounded corners=3pt, minimum width=2.3cm, minimum height=0.85cm, align=center, font=\scriptsize},
+        dec/.style={draw, diamond, aspect=2.0, inner sep=1pt, align=center, font=\scriptsize},
+        arr/.style={-{Stealth[length=2mm]}, thick}
+    ]
+        \node[box, fill=blue!6] (start) {Baca File \&\\Hitung SHA-256};
+        \node[dec, fill=orange!10, right=of start] (dup) {Path Ada \&\\Hash Sama?};
+        \node[box, fill=gray!8, above=0.6cm of dup] (skip) {Lewati Re-Index\\(Kembalikan Lama)};
+        \node[box, fill=teal!8, right=of dup] (del) {Hapus Lama (Jika\\Ada) \& Ekstrak};
+        \node[box, fill=cyan!8, right=of del] (chunk) {Normalisasi \&\\Chunk 800/100};
+        \node[box, fill=green!8, below=0.65cm of chunk] (save) {Simpan ke Tabel\\documents \& chunks};
+
+        \draw[arr] (start) -- (dup);
+        \draw[arr] (dup) -- node[right, font=\tiny]{Ya} (skip);
+        \draw[arr] (dup) -- node[above, font=\tiny]{Tidak} (del);
+        \draw[arr] (del) -- (chunk);
+        \draw[arr] (chunk) -- (save);
+    \end{tikzpicture}}
+    \caption{Diagram Alir Pipeline Ingesti Dokumen Berbasis Validasi Hash SHA-256}
+    \label{fig:flow-ingesti}
+\end{figure}
+
+\paragraph{2. Algoritma Perutean Multi-Model dan Failover Cerdas HTTP 429}
+Saat menerima prompt beserta lampiran opsional, \texttt{LlmRouter::build\_candidate\_list} menyusun urutan kandidat penyedia dimulai dari penyedia aktif saat ini lalu diikuti penyedia lain yang telah dikonfigurasi dalam konfigurasi pengguna serta lolos tapis kapabilitas modalitas (\textit{vision} atau \textit{video} bila ada lampiran media, maupun pemeriksaan kompabilitas CORS peramban pada Lontar Web). Apabila permintaan gagal karena kuota habis (\texttt{HTTP 429}), model tidak tersedia (\texttt{HTTP 404}), atau gangguan jaringan, \texttt{HealthRegistry} mencatat status kesehatan endpoint dan router otomatis mencoba kandidat berikutnya sembari melaporkan informasi pengalihan (\texttt{FailoverInfo}) secara transparan di antarmuka sebagaimana digambarkan pada Gambar~\ref{fig:flow-router}.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=0.55cm and 0.6cm,
+        box/.style={draw, rounded corners=3pt, minimum width=2.3cm, minimum height=0.85cm, align=center, font=\scriptsize},
+        dec/.style={draw, diamond, aspect=2.0, inner sep=1pt, align=center, font=\scriptsize},
+        arr/.style={-{Stealth[length=2mm]}, thick}
+    ]
+        \node[box, fill=blue!6] (build) {Susun Kandidat\\(Aktif + Cadangan)};
+        \node[dec, fill=cyan!8, right=of build] (media) {Lampiran\\Media?};
+        \node[box, fill=teal!8, above=0.55cm of media] (filter) {Filter Model\\Vision/Video};
+        \node[box, fill=gray!6, right=of media] (call) {Kirim Stream API\\(OpenAI/Gemini/Claude)};
+        \node[dec, fill=orange!12, right=of call] (ok) {Status\\HTTP 200?};
+        \node[box, fill=green!8, below=0.65cm of ok] (ret) {Catat Ready \&\\Kembalikan Hasil};
+        \node[dec, fill=red!8, below=0.65cm of call] (next) {Masih Ada\\Kandidat?};
+
+        \draw[arr] (build) -- (media);
+        \draw[arr] (media) -- node[right, font=\tiny]{Ya} (filter);
+        \draw[arr] (filter.east) -| (call.north);
+        \draw[arr] (media) -- node[above, font=\tiny]{Tidak} (call);
+        \draw[arr] (call) -- (ok);
+        \draw[arr] (ok) -- node[right, font=\tiny]{Ya} (ret);
+        \draw[arr] (ok.south) |- node[near end, below, font=\tiny]{429 / Gagal} (next.east);
+        \draw[arr] (next) -- node[left, font=\tiny]{Ya (Fallback)} (call);
+    \end{tikzpicture}}
+    \caption{Diagram Alir Algoritma Perutean Multi-Model dan Failover HTTP 429}
+    \label{fig:flow-router}
+\end{figure}
+
+\paragraph{3. Algoritma Penulisan Atomik, Edit Multi-Hunk, dan HITL Diff Preview}
+Untuk mencegah berkas sumber rusak akibat terpotong saat penulisan serta menjaga agar model AI tidak merusak struktur kode secara diam-diam, modul perkakas memisahkan fase validasi dan eksekusi:
+\begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
+    \item \texttt{Agent::handle\_tool\_call} memeriksa apakah perkakas memerlukan persetujuan melalui \texttt{ToolRegistry::requires\_approval} berdasarkan empat mode izin (\texttt{RequestReview}, \texttt{Default}, \texttt{Auto}, \texttt{Turbo}). Untuk perintah shell pada mode \texttt{Auto}, fungsi memeriksa daftar token berisiko tinggi serta jalur penulisan di luar ruang kerja.
+    \item Sebelum menulis atau menyunting, sistem menghitung \textit{line-by-line diff} terstruktur menggunakan crate \texttt{similar} melalui \texttt{DiffViewer::build\_diff\_lines}, menangkap salinan byte awal ke dalam tumpukan \texttt{FileCheckpoint} untuk dukungan perintah pembatalan \texttt{/undo}, lalu menampilkan modal konfirmasi di TUI atau kotak diff berwarna di CLI.
+    \item Saat disetujui, \texttt{WriteFileTool} menulis isi ke berkas sementara tersembunyi pada direktori induk yang sama (\texttt{.lontar\_tmp\_<uuid>}) lalu menukarnya secara atomik dengan \texttt{fs::rename}, sedangkan \texttt{EditFileTool} memvalidasi keunikan string target (menolak kecocokan ganda bila tanpa \texttt{replace\_all}) dan mengeksekusi himpunan blok (\textit{multi-hunk edits}) secara atomik di memori sebelum ditulis.
+\end{enumerate}
+
+\paragraph{4. Algoritma Enkripsi Lintas Perangkat \texttt{lontar1.} dan \texttt{lontar1z.}}
+Agar paket kunci API dapat dimuat ke dalam satu kode QR terminal yang ringkas serta terbaca identik oleh Rust, WebCrypto JavaScript, dan Android Kotlin, algoritma sinkronisasi menjalankan dua profil interoperabel:
+\begin{itemize}[leftmargin=0.8cm,itemsep=2pt]
+    \item \textbf{Profil Standar (\texttt{lontar1.<salt>.<iv>.<cipher>}):} Memuat struktur JSON lengkap \texttt{SyncPayloadV1}, memfilter penyedia bawaan yang belum terisi kunci agar tidak menimpa bawaan perangkat penerima, lalu dienkripsi dengan AES-256-GCM menggunakan kunci turunan PBKDF2-HMAC-SHA256 sebanyak 210.000 iterasi dan AAD \texttt{lontar-sync-v1}.
+    \item \textbf{Profil QR Kompresi (\texttt{lontar1z.<salt>.<iv>.<cipher>}):} Membuang daftar besar \texttt{synced\_models} yang dapat disegarkan ulang serta bidang kosong pada \texttt{CompactSyncPayloadV1}, memampatkan JSON menggunakan kompresi mentah \texttt{deflate-raw} (\texttt{flate2} / \texttt{CompressionStream} / \texttt{Deflater}), lalu mengenkripsi hasil kompresi dengan AAD \texttt{lontar-sync-v1z} sehingga ukuran kode QR mengecil drastis dan mudah dipindai kamera ponsel. Alur enkripsi dan dekripsi lintas platform disajikan pada Gambar~\ref{fig:flow-sync}.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{0.92\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=0.55cm and 0.65cm,
+        box/.style={draw, rounded corners=3pt, minimum width=2.4cm, minimum height=0.85cm, align=center, font=\scriptsize},
+        arr/.style={-{Stealth[length=2mm]}, thick}
+    ]
+        \node[box, fill=blue!6] (cfg) {Filter Kunci Aktif\\\& Endpoint Kustom};
+        \node[box, fill=teal!8, right=of cfg] (comp) {Deflate-Raw\\(Mode QR \texttt{lontar1z})};
+        \node[box, fill=orange!10, right=of comp] (kdf) {PBKDF2-SHA256\\210.000 Iter + Salt};
+        \node[box, fill=green!8, below=0.6cm of kdf] (gcm) {Enkripsi AES-256-GCM\\+ AAD \texttt{lontar-sync-v1z}};
+        \node[box, fill=gray!8, left=of gcm] (qr) {Kode QR Terminal /\\Kartu HTML 260px};
+        \node[box, fill=purple!8, left=of qr] (dec) {Scan Android / Web:\\Verifikasi Tag \& Merge};
+
+        \draw[arr] (cfg) -- (comp);
+        \draw[arr] (comp) -- (kdf);
+        \draw[arr] (kdf) -- (gcm);
+        \draw[arr] (gcm) -- (qr);
+        \draw[arr] (qr) -- (dec);
+    \end{tikzpicture}}
+    \caption{Diagram Alir Enkripsi dan Sinkronisasi Paket Kredensial Lintas Perangkat}
+    \label{fig:flow-sync}
+\end{figure}
+
+\paragraph{5. Algoritma Pencatatan Uji dan Otomatisasi Rilis CI/CD}
+Perintah \texttt{lontar test} (beserta \texttt{/test} di TUI) mengeksekusi \texttt{cargo test} secara asinkron di proses latar belakang, menyaring ringkasan jumlah pengujian lolos, menghitung durasi milidetik eksekusi, dan menyimpan log ke tabel \texttt{test\_logs}. Pada sisi repositori GitHub, alur kerja \texttt{.github/workflows/release.yml} memverifikasi \texttt{cargo check} dan \texttt{cargo test} sebelum mengompilasi empat target biner multi-OS secara paralel, sementara \texttt{.github/workflows/coverage.yml} menghasilkan artefak laporan \textit{Code Coverage} melalui \texttt{cargo-llvm-cov} dan \texttt{cargo-tarpaulin}.

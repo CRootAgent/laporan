@@ -1,0 +1,19 @@
+\clearpage
+\thispagestyle{frontroman}
+\phantomsection
+\addcontentsline{toc}{section}{ABSTRAK}
+
+\begin{center}
+    {\fontsize{14}{17}\selectfont\bfseries ABSTRAK\par}
+\end{center}
+\vspace{0.4cm}
+
+{\singlespacing\fontsize{12}{15}\selectfont
+Akses mahasiswa terhadap asisten kecerdasan buatan terhambat biaya langganan mahal, ketergantungan \textit{runtime} berat, dan terpisahnya analisis dokumen dari pengujian kode. Laporan Proyek II ini mendokumentasikan perancangan, implementasi, dan pengujian ekosistem Lontar versi 4.2 yang berpusat pada Lontar CLI (\texttt{crootagent}) berbasis Rust serta terintegrasi dengan Web Console dan klien Android tanpa server perantara.
+
+Lontar CLI memadukan antarmuka terminal OpenCode, perutean multi-model nol biaya dengan \textit{failover} otomatis HTTP 429, penyisipan konteks dokumen PDF, DOCX, Markdown, dan kode berhash SHA-256 pada basis data SQLite (\textit{sessions}, \textit{documents}, \textit{document\_chunks}, \textit{providers}, \textit{test\_logs}, \textit{media\_assets}), serta generator otomatis panduan belajar dan PRD. Perubahan berkas diamankan melalui penulisan atomik, pratinjau \textit{unified diff}, dan konfirmasi \textit{Human-in-the-Loop}. Sinkronisasi kredensial memakai enkripsi PBKDF2-HMAC-SHA256 dan AES-256-GCM berformat \texttt{lontar1z.} lewat kode QR. Pengujian otomatis memverifikasi 153 kasus uji lolos seratus persen (98 uji Rust, 27 uji Web dengan cakupan baris 83,77\%, dan 28 uji Android), memori siaga 8,66~MB RAM, dan inisialisasi 4,98~ms.
+
+\vspace{0.4cm}
+\noindent\textbf{Kata Kunci:} Lontar CLI, Rust, Multi-LLM Router, SQLite CRUD, Code Coverage.
+\par}
+\clearpage

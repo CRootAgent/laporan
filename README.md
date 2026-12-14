@@ -1,22 +1,16 @@
-# Laporan Proyek 2 D4 Teknik Informatika ULBI 📄
+# Laporan Proyek II D4 Teknik Informatika ULBI
 
-Laporan Tugas Akhir / Proyek 2 Sarjana Terapan Teknik Informatika, Sekolah Logistik dan Bisnis / Fakultas Teknologi Informasi, Universitas Logistik dan Bisnis Internasional (ULBI) Bandung, Tahun 2026.
+Laporan Proyek II Sarjana Terapan Teknik Informatika Universitas Logistik dan Bisnis Internasional (ULBI) Bandung, Tahun 2026, disusun mengikuti pedoman penyusunan laporan pada **BAB IV Buku Pedoman Proyek II (CRUD & Code Coverage)** dan **Lampiran Glosarium**.
 
-Disusun sesuai panduan akademik dan petunjuk teknis proyek vokasi di **[ll.my.id/instruction](https://ll.my.id/instruction/)** (Overlay Capstone Project Vokasi: Profil Software Engineer).
+## Identitas Laporan
 
----
-
-## 📌 Identitas Laporan
-
-- **Judul:** Rancang Bangun CRootAgent: Agen Kecerdasan Buatan Berbasis CLI Ultra-Ringan dengan Multi-API Session dan Orkestrasi Perkakas Pengembang Berbasis Rust
+- **Judul:** Rancang Bangun Lontar CLI dan Ekosistem Multi-Platform: Asisten Baris Perintah Berbasis Rust untuk Manajemen Dokumen Belajar dan Pengujian Kode Multi-Model AI
 - **Penyusun:** Ahmad Zakky Nurfauzan (NPM: 714250028) & Izat Ibrahimovic Irawan (NPM: 714250024)
-- **Program Studi:** Sarjana Terapan Teknik Informatika (D4TI)
+- **Kelas:** D4 Teknik Informatika 2B
 - **Institusi:** Universitas Logistik dan Bisnis Internasional (ULBI), Bandung
 - **Dosen Pembimbing:** Rolly Maulana Awangga, S.T., M.T., CAIP.
 
----
-
-## 🛠️ Cara Kompilasi Dokumen LaTeX
+## Cara Kompilasi Dokumen LaTeX
 
 ### Di Linux / macOS (Bash)
 ```bash
@@ -30,23 +24,17 @@ chmod +x compile-latex.sh
 .\compile-latex.ps1
 ```
 
----
+## Struktur Dokumen (Sesuai BAB IV Pedoman)
 
-## 📁 Struktur Dokumen
+- `laporan.tex` : Konfigurasi A4, margin kiri 4 cm / kanan 2,5 cm / atas 3 cm / bawah 3 cm, font Times New Roman 12pt (judul bab 14pt), spasi 1,5, penomoran halaman per bab (`I-1`, `II-1`, dst.), serta daftar pustaka IEEE.
+- **Bagian Awal (`chapters/lembar_muka.tex`, `pengesahan.tex`, `plagiarisme.tex`, `abstrak.tex`, `abstract.tex`, `kata_pengantar.tex`, `daftar_simbol.tex`):** Lembar muka, pengesahan, surat pernyataan bebas plagiarisme, abstrak Indonesia & Inggris ($\le 200$ kata, 1 spasi), kata pengantar, daftar isi, gambar, tabel, simbol, dan daftar lampiran.
+- `chapters/bab1.tex` : BAB I PENDAHULUAN (`1.1` s/d `1.4`).
+- `chapters/bab2.tex` : BAB II LANDASAN TEORI.
+- `chapters/bab3.tex` : BAB III ANALISIS DAN PERANCANGAN (`3.1` s/d `3.2.4` lengkap dengan diagram alir & ERD SQLite).
+- `chapters/bab4.tex` : BAB IV IMPLEMENTASI DAN PENGUJIAN (`4.1` kode per modul + IPO, `4.2` 153 kasus uji & tolok ukur empiris).
+- `chapters/bab5.tex` : BAB V KESIMPULAN DAN SARAN (`5.1` dan `5.2`).
+- **Bagian Akhir (`references.bib`, `chapters/lampiran_coverage.tex`, `chapters/glosarium.tex`, `chapters/lampiran.tex`):** Daftar Pustaka IEEE, Lampiran Code Coverage Lengkap (`llvm-cov` 56 berkas Rust & Web 83,77%), Glosarium Teknis dan Non Teknis, serta tautan repositori/rilis.
 
-- `laporan.tex` — Berkas master dokumen LaTeX, memuat pengaturan geometri, paket Times New Roman, format APA BibLaTeX, dan halaman pengesahan.
-- `chapters/ringkasan.tex` — Ringkasan eksekutif laporan.
-- `chapters/bab1.tex` — Pendahuluan (Latar Belakang, Rumusan Masalah, Tujuan, Batasan, Manfaat, Profil Software Engineer).
-- `chapters/bab2.tex` — Tinjauan Pustaka & Kajian Terkait (Analisis Agen CLI, ReAct, Rust vs Node/Python, SOTA).
-- `chapters/bab3.tex` — Metodologi dan Desain Sistem (Arsitektur CRootAgent, Desain Multi-API Session, Desain Perkakas & HITL, CI/CD).
-- `chapters/bab4.tex` — Implementasi dan Pengujian (Uji Unit & Integrasi 10 Kasus Lolos 100%, Benchmark Memori & Startup, Matriks Uji Terima).
-- `chapters/bab5.tex` — Kesimpulan dan Saran.
-- `chapters/lampiran.tex` — Lampiran tautan repositori, log pengujian, dan skrip instalasi.
-- `references.bib` — Basis data sitasi pustaka ilmiah (BibTeX).
-- `.github/workflows/latex-release.yml` — Alur kerja otomatisasi GitHub Actions untuk kompilasi LaTeX, auto-tagging, dan pembuatan rilis PDF ke GitHub Releases.
-
----
-
-## 📄 Lisensi
+## Lisensi
 
 Dokumen ini dilisensikan di bawah **GNU General Public License v3.0 (GPL-3.0)**.

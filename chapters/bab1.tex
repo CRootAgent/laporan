@@ -1,60 +1,50 @@
-\subsection{Latar Belakang}
-Pemanfaatan kecerdasan buatan berbasis model bahasa besar (\textit{Large Language Model} / LLM) telah mengalami pergeseran paradigma dari antarmuka obrolan berbasis web menuju agen cerdas (\textit{agentic AI}) yang beroperasi langsung di lingkungan kerja lokal pengembang perangkat lunak. Kakas seperti Claude Code dari Anthropic, OpenAI Codex CLI, Google Antigravity CLI, dan AWS Kiro membuktikan bahwa agen yang mampu membaca berkas, menulis kode, memverifikasi galat sintaks, dan mengeksekusi perintah terminal mampu meningkatkan produktivitas rekayasa perangkat lunak secara signifikan \cite{hou2024llm4se}.
+\subsection{Deskripsi Aplikasi}
 
-Meskipun demikian, sebagian besar kakas agen yang beredar saat ini dibangun di atas lingkungan terinterpretasi seperti Node.js atau Python. Ketergantungan tersebut menimbulkan dua kendala teknis utama:
-\begin{enumerate}
-    \item \textbf{Konsumsi Memori dan Beban Runtime Tinggi:} Lingkungan Node.js dan Python memerlukan \textit{runtime engine} (V8 atau Python VM) yang menyerap memori dasar sebesar 150--300 MB RAM hanya untuk proses \textit{idle}, dengan waktu \textit{startup} berkisar 200--600 milidetik. Pada perangkat dengan spesifikasi terbatas atau ketika pengembang menjalankan puluhan kontainer dan proses kompilasi secara simultan, beban memori ini menjadi penghambat kinerja yang nyata \cite{pereira2021energy}.
-    \item \textbf{Kerumitan Distribusi Multi-OS:} Distribusi aplikasi agen berbasis Node.js/Python menuntut pengguna menginstal paket pengelola (\texttt{npm}, \texttt{pip}), menangani konflik versi pustaka, atau mengunduh bundel biner besar (> 80 MB) yang membungkus seluruh runtime.
+\textbf{Lontar} (dengan repositori inti \texttt{CRootAgent/crootagent}) merupakan ekosistem asisten kecerdasan buatan terpadu yang dirancang untuk menjawab kebutuhan belajar berbasis dokumen teknis sekaligus rekayasa perangkat lunak modern. Versi stabil terkini (\textbf{v4.2}) terdiri atas tiga komponen yang saling terhubung secara kriptografis tanpa memerlukan server perantara:
+
+\begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
+    \item \textbf{Lontar CLI (\texttt{crootagent}):} Agen baris perintah dan antarmuka terminal interaktif (\textit{Terminal User Interface} / TUI) yang dikompilasi secara \textit{native} menggunakan bahasa pemrograman sistem \textbf{Rust}. Biner rilis macOS ARM64 berukuran 15,7~MB (14,99~MiB), menggunakan memori dasar siaga sebesar 8,66~MB RAM, dan memiliki rata-rata waktu inisialisasi 4,98~milidetik tanpa ketergantungan \textit{runtime} eksternal seperti Node.js atau Python.
+    \item \textbf{Lontar Web Console (\texttt{lontar}):} Konsol agen berbasis peramban modern (React 19 dan Vite 6) yang memanfaatkan penyimpanan lokal, penyorot sintaks, rendering diagram Mermaid serta persamaan KaTeX, pemutus siklus batas kuota otomatis, dan enkripsi WebCrypto PBKDF2-AES-256-GCM untuk ekspor maupun impor kunci API antarperangkat.
+    \item \textbf{Lontar Android Client (\texttt{crootagent-mobile}):} Aplikasi seluler native berbahasa Kotlin dengan arsitektur MVVM yang difokuskan sebagai klien impor konfigurasi siap pakai (\textit{import-only}), dilengkapi pemindai kode QR berorientasi potret (\texttt{PortraitCaptureActivity}), kunci autentikasi biometrik perangkat, pencadangan riwayat obrolan, serta perutean penyedia AI dengan \textit{failover} otomatis.
 \end{enumerate}
 
-Bahasa pemrograman sistem **Rust** menawarkan solusi ideal terhadap kedua kendala di atas. Rust mengompilasi kode sumber langsung menjadi instruksi mesin asli (\textit{native machine code}) tanpa \textit{garbage collector} atau \textit{virtual machine}, menjamin keamanan memori waktu-kompilasi (\textit{compile-time memory safety}), dan menghasilkan biner mandiri yang sangat ringkas dengan konsumsi memori hanya berkisar 8--15 MB RAM \cite{levy2020rust}.
+Secara fungsional, Lontar CLI menyatukan dua kemampuan inti yang selama ini berjalan terpisah: \textbf{penelaahan dokumen kontekstual} layaknya Google NotebookLM melalui basis data SQLite tersemat (\texttt{documents} dan \texttt{document\_chunks}) serta \textbf{perkakas pengembang agen cerdas} bergaya OpenCode dengan siklus penalaran \textit{Reasoning and Acting} (ReAct), 13 perkakas lokal bawaan, klien \textit{Model Context Protocol} (MCP), pratinjau \textit{unified diff} berwarna, dan mekanisme persetujuan \textit{Human-in-the-Loop} (HITL).
 
-Selain efisiensi performa, integrasi multi-penyedia kecerdasan buatan (\textit{multi-API provider}) menjadi kebutuhan penting. Pengembang kerap perlu beralih antara Google Gemini (yang menawarkan jendela konteks gratis hingga 1 juta token), Groq Cloud (dengan latensi pemrosesan Llama 3.3 yang sangat tinggi), OpenAI, Anthropic Claude, hingga Ollama lokal untuk pekerjaan tanpa koneksi internet.
+Untuk menjamin ketersediaan inferensi tanpa biaya langganan, sistem menyediakan \textbf{Smart Multi-LLM Router} yang mengagregasi penyedia gratis bawaan (Groq Cloud, Google Gemini, OpenRouter Free Tier, DeepSeek, GitHub Models, SambaNova Cloud, Mistral AI, dan Ollama lokal) beserta kolam awal tanpa kunci (\texttt{lontar-free}) maupun penyedia kustom kompatibel OpenAI (seperti HuggingFace, NVIDIA NIM, Cerebras, dan Together). Saat terjadi galat batas laju permintaan (HTTP 429) atau kegagalan model, sistem melakukan \textit{failover} otomatis ke penyedia cadangan aktif beserta pelacakan kesehatan endpoint.
 
-Berdasarkan latar belakang tersebut, pada Proyek 2 Program Studi Sarjana Terapan Teknik Informatika Universitas Logistik dan Bisnis Internasional (ULBI), dirancang dan dibangun sistem agen cerdas berbasis CLI bernama \textbf{CRootAgent}. Proyek ini sekaligus menjadi pembuktian capaian profil kompetensi **Software Engineer** (Proyek 2), di mana mahasiswa dituntut membangun fitur lengkap \textit{end-to-end} mulai dari analisis kebutuhan, perancangan arsitektur, implementasi kode sumber yang modular, hingga pengujian otomatis yang terintegrasi pada pipeline CI/CD.
+\subsection{Identifikasi Masalah}
 
-\subsection{Rumusan Masalah}
-Berdasarkan latar belakang di atas, rumusan masalah dalam Proyek 2 ini adalah:
-\begin{enumerate}
-    \item Bagaimana merancang dan mengimplementasikan agen pengembang CLI yang ultra-ringan dan berkinerja tinggi menggunakan bahasa pemrograman Rust?
-    \item Bagaimana membangun arsitektur \textit{multi-API session} yang mampu menghubungkan berbagai penyedia LLM (OpenAI, Anthropic Claude, Google Gemini, Groq, dan Ollama) dengan manajemen sesi yang persisten?
-    \item Bagaimana mengimplementasikan siklus ReAct yang dilengkapi mekanisme keselamatan \textit{Human-in-the-Loop} (HITL) saat mengeksekusi perkakas lokal?
-    \item Bagaimana merancang pipeline otomatisasi CI/CD di GitHub Actions untuk pengujian kode dan rilis kompilasi multi-OS (Linux, macOS, dan Windows) secara mandiri?
-    \item Bagaimana membangun portal web \textit{landing page} yang mematuhi konvensi CrootJS untuk mendeteksi rilis biner terbaru secara otomatis?
+Berdasarkan kajian terhadap perkakas asisten AI yang tersedia bagi mahasiswa dan pengembang perangkat lunak \cite{hou2024llm4se}, teridentifikasi lima permasalahan pokok yang diselesaikan oleh ekosistem Lontar:
+
+\begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
+    \item \textbf{Hambatan Biaya Langganan dan Fragmentasi Kuota Gratis:} Layanan asisten komersial menetapkan tarif berlangganan bulanan yang tinggi bagi mahasiswa, sementara penyedia kuota inferensi gratis memiliki format protokol API berbeda-beda (OpenAI, Gemini \textit{native}, Anthropic Messages) serta rawan terhenti akibat galat HTTP 429 (\textit{Rate Limit Exceeded}).
+    \item \textbf{Beban Memori Tinggi pada Agen Berbasis Runtime Terinterpretasi:} Mayoritas kakas CLI maupun aplikasi desktop modern bergantung pada runtime Node.js atau Electron yang mengonsumsi ratusan megabita RAM saat kondisi siaga dan memperlambat waktu mulai terminal \cite{pereira2021energy}.
+    \item \textbf{Terpisahnya Analisis Dokumen Belajar dan Eksekusi Rekayasa Kode:} Platform rujukan dokumen seperti NotebookLM tidak dapat mengeksekusi pengujian perangkat lunak maupun menyunting berkas repositori lokal, sedangkan agen pengodean terminal umumnya tidak menyediakan \textit{chunking} dokumen PDF/DOCX maupun generator \textit{study guide} dan \textit{product requirement document} (PRD).
+    \item \textbf{Minimnya Ketertelusuran Operasi Data dan Penjaminan Mutu Terpadu:} Diperlukan sistem yang memodelkan siklus lengkap \textit{Create, Read, Update, Delete} (CRUD) secara terstruktur di SQLite beserta pencatatan log pengujian otomatis untuk membuktikan keandalan perangkat lunak melalui \textit{unit test}, \textit{integration test}, dan pengukuran \textit{Code Coverage}.
+    \item \textbf{Kerumitan Sinkronisasi Kredensial API Lintas Perangkat Tanpa Server:} Memindahkan puluhan kunci API beserta konfigurasi \textit{endpoint} kustom dari komputer kerja (CLI atau Web) ke perangkat Android secara manual sangat rentan kesalahan ketik dan membutuhkan pertukaran terenkripsi tanpa bergantung pada server \textit{cloud} pihak ketiga.
 \end{enumerate}
 
-\subsection{Tujuan Proyek}
-Tujuan yang hendak dicapai melalui pelaksanaan Proyek 2 ini adalah:
-\begin{enumerate}
-    \item Mengembangkan aplikasi biner mandiri \textbf{CRootAgent} menggunakan Rust dengan konsumsi memori di bawah 20 MB dan waktu \textit{startup} di bawah 50 milidetik.
-    \item Mengimplementasikan modul perutean \textit{multi-API} yang modular dan mendukung alih penyedia/model secara dinamis.
-    \item Menyediakan modul perkakas pengembang lokal (\texttt{read\_file}, \texttt{write\_file}, \texttt{edit\_file}, \texttt{run\_command}, dan \texttt{list\_dir}) yang aman dan transparan.
-    \item Membangun alur CI/CD otomatis di GitHub Actions yang melakukan pengujian unit/integrasi, pemberian tag versi otomatis (\textit{auto-tagging}), serta pembuatan rilis biner multi-OS.
-    \item Membangun portal web \texttt{crootagent.github.io} menggunakan CrootJS tanpa dependensi berat untuk memfasilitasi distribusi perangkat lunak.
+\subsection{Tujuan}
+
+Tujuan pelaksanaan Proyek II dan pembangunan ekosistem Lontar adalah sebagai berikut:
+
+\begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
+    \item Merancang dan mengimplementasikan mesin agen baris perintah \textbf{Lontar CLI} menggunakan bahasa Rust yang ultra-ringan (memori siaga di bawah 20~MB dan waktu inisialisasi di bawah 50~milidetik), mendukung mode \textit{interactive Ratatui TUI}, \textit{classic REPL}, serta eksekusi otomatis satu baris (\texttt{--json} / \texttt{--quiet}).
+    \item Membangun sistem basis data relasional lokal SQLite untuk mengelola siklus CRUD lengkap pada enam entitas inti (\texttt{sessions}, \texttt{documents}, \texttt{document\_chunks}, \texttt{providers}, \texttt{test\_logs}, dan \texttt{media\_assets}) dengan integritas kunci asing dan validasi hash SHA-256.
+    \item Mengimplementasikan arsitektur \textbf{Smart Multi-LLM Router} beserta pelacakan status kesehatan model dan \textit{heuristic failover} untuk protokol OpenAI-compatible, Anthropic Messages, dan Google Gemini \textit{native}.
+    \item Membangun jalur ingesti dokumen (\texttt{.pdf}, \texttt{.docx}, \texttt{.md}, \texttt{.txt}, serta berkas kode sumber), pencadangan \textit{mention} inline \texttt{@file}, serta generator otomatis berkas fisik \texttt{STUDY\_GUIDE.md}, \texttt{PRD.md}, dan \texttt{TASKLIST.md} yang tersinkron ke antarmuka TUI.
+    \item Menyediakan perkakas lokal aman dengan penulisan atomik, pratinjau \textit{unified diff} berwarna, dan konfirmasi HITL lintas empat tingkat izin (\texttt{Request Review}, \texttt{Default}, \texttt{Auto}, \texttt{Turbo}).
+    \item Menghadirkan protokol sinkronisasi terenkripsi PBKDF2-HMAC-SHA256 + AES-256-GCM berformat \texttt{lontar1.} dan kode QR terkompresi \texttt{lontar1z.} yang terverifikasi lintas CLI (Rust), Web Console (JavaScript WebCrypto), dan Android (Kotlin), lalu membuktikan mutu seluruh ekosistem melalui pengujian otomatis dan pengukuran \textit{Code Coverage}.
 \end{enumerate}
 
-\subsection{Batasan Masalah}
-Batasan masalah dalam pelaksanaan Proyek 2 ini meliputi:
-\begin{enumerate}
-    \item Antarmuka pengguna berfokus pada baris perintah (\textit{Command Line Interface} / CLI) dan terminal interaktif (REPL), tidak mencakup antarmuka grafis desktop (GUI).
-    \item Penyedia LLM yang didukung secara resmi meliputi Google Gemini, Anthropic Claude, OpenAI, Groq Cloud, dan Ollama lokal.
-    \item Pengujian otomatis difokuskan pada uji unit konfigurasi, manajemen sesi, dan integritas eksekusi perkakas lokal.
-    \item Target sistem operasi pada pipeline rilis otomatis dibatasi pada Linux x86\_64, macOS Apple Silicon (arm64), macOS Intel (x86\_64), dan Windows x86\_64.
+\subsection{Lingkup Dokumentasi}
+
+Penyusunan laporan Proyek II ini membatasi dokumentasi analisis, perancangan, implementasi kode fungsi, serta pengujian empiris pada ekosistem \textbf{Lontar versi 4.2} yang terbagi ke dalam pembagian modul berimbang beserta lapisan integrasi lintas platform:
+
+\begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
+    \item \textbf{Modul A (Ahmad Zakky Nurfauzan, NPM 714250028):} Arsitektur inti CLI Rust (\texttt{cli.rs}, \texttt{main.rs}, \texttt{config.rs}, \texttt{session.rs}), perutean multi-LLM dan \textit{heuristic failover} (\texttt{router.rs}, \texttt{provider/*}), skema CRUD SQLite (\texttt{db.rs}), dukungan media multimodal dan klien MCP stdio (\texttt{media.rs}, \texttt{mcp.rs}), protokol sinkronisasi terenkripsi dan kode QR (\texttt{sync.rs}), diagnostik serta pengecekan pembaruan tanpa pembatasan API GitHub (\texttt{commands/doctor.rs}), rantai otomatisasi rilis multi-OS dan pengukuran \textit{coverage} CI/CD GitHub Actions, pengembangan \textbf{Lontar Web Console} dan \textbf{Lontar Android Client}, serta skenario pengujian \textbf{TC-01 hingga TC-05}.
+    \item \textbf{Modul B (Izat Ibrahimovic Irawan, NPM 714250024):} Jalur ingesti dan ekstraksi teks dokumen tebal \texttt{.pdf}, \texttt{.docx}, \texttt{.md}, \texttt{.txt} dengan validasi integritas SHA-256 dan pelabelan halaman (\texttt{document.rs}), algoritma pemotongan teks bertumpuk (\textit{overlapping chunking}) dan pengambilan konteks rujukan, generator otomatis \texttt{STUDY\_GUIDE.md}, \texttt{PRD.md}, dan \texttt{TASKLIST.md} (\texttt{commands/synth.rs}), penyempurnaan TUI bergaya OpenCode dengan lencana biaya \texttt{(Free · Rp0)}, autocomplete \texttt{@doc} berbasis SQLite, subperintah \texttt{/context remove} dan \texttt{/test}, penulisan berkas atomik pada \texttt{WriteFileTool} dan HITL \textit{diff preview}, dokumentasi teknis Modul B, serta skenario pengujian \textbf{TC-06 hingga TC-10}.
+    \item \textbf{Integrasi dan Pengujian Ekosistem:} Verifikasi integrasi akhir meliputi penyelarasan kunci asing sesi lama di SQLite, pencocokan path penuh dokumen lintas direktori, pengujian unit dan integrasi Rust (\texttt{cargo test}), pengujian JavaScript Web Console (\texttt{node --test}), pengujian unit Kotlin Android (\texttt{./gradlew test}), serta pelaporan \textit{Code Coverage} terukur.
 \end{enumerate}
 
-\subsection{Manfaat Proyek}
-Manfaat dari pengembangan proyek ini mencakup:
-\begin{enumerate}
-    \item \textbf{Bagi Pengembang Perangkat Lunak:} Menyediakan kakas asisten pengembang yang sangat cepat, hemat daya baterai dan memori, serta bebas digunakan dengan berbagai kunci API pilihan sendiri.
-    \item \textbf{Bagi Institusi (ULBI):} Menghasilkan produk perangkat lunak bernilai guna tinggi yang menjadi bukti nyata kompetensi rekayasa perangkat lunak vokasi tingkat Sarjana Terapan.
-    \item \textbf{Bagi Mahasiswa:} Mengasah penguasaan bahasa pemrograman sistem Rust, perancangan arsitektur \textit{agentic AI}, manajemen SCM GitHub, dan otomatisasi CI/CD modern.
-\end{enumerate}
-
-\subsection{Profil Kompetensi Capstone Proyek 2}
-Sesuai dengan ketentuan petunjuk proyek capstone bertahap di lingkungan pendidikan vokasi \cite{awangga2024agentic}, Proyek 2 menuntut pembuktian profil **Software Engineer**:
-\begin{itemize}
-    \item Membangun fitur lengkap \textit{end-to-end}: analisis kebutuhan $\rightarrow$ desain sistem $\rightarrow$ implementasi $\rightarrow$ integrasi.
-    \item Pengujian yang ditulis sendiri oleh mahasiswa: uji unit dan integrasi dengan verifikasi mekanis nyata.
-    \item Pipeline CI/CD yang secara otomatis menjalankan \textit{test suite} setiap kali terjadi perubahan kode sumber.
-\end{itemize}
-Seluruh poin kompetensi tersebut dibuktikan dan dilaporkan secara transparan pada dokumen ini.
+Batasan di luar lingkup dokumentasi Proyek II ini meliputi pelatihan ulang bobot model fondasi LLM dari awal, penyediaan server backend perantara berbayar untuk sinkronisasi akun, serta transaksi gerbang pembayaran komersial.

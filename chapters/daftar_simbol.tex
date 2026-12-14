@@ -1,0 +1,53 @@
+\clearpage
+\thispagestyle{frontroman}
+\phantomsection
+\addcontentsline{toc}{section}{DAFTAR SIMBOL}
+
+\begin{center}
+    {\fontsize{14}{17}\selectfont\bfseries DAFTAR SIMBOL\par}
+\end{center}
+\vspace{0.4cm}
+
+Simbol-simbol diagram alir (\textit{flowchart}) dan diagram relasi entitas (\textit{Entity Relationship Diagram} / ERD) yang digunakan dalam penyusunan perancangan sistem pada laporan ini tercantum pada daftar berikut.
+
+\vspace{0.3cm}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{c l p{8.2cm}}
+\toprule
+\textbf{Simbol} & \textbf{Nama Simbol} & \textbf{Keterangan Fungsi dalam Sistem} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\textbf{Daftar Simbol (Lanjutan)}} \\
+\toprule
+\textbf{Simbol} & \textbf{Nama Simbol} & \textbf{Keterangan Fungsi dalam Sistem} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\tikz[baseline=-0.5ex]{\node[draw,rectangle,rounded corners=6pt,minimum width=1.6cm,minimum height=0.55cm,font=\scriptsize]{Start/End};}
+& Terminator & Menunjukkan titik awal dimulainya proses atau titik berakhirnya suatu alur eksekusi fungsi. \\
+
+\tikz[baseline=-0.5ex]{\node[draw,rectangle,minimum width=1.6cm,minimum height=0.55cm,font=\scriptsize]{Proses};}
+& Process & Menyatakan langkah pengolahan data, kalkulasi hash, perutean API, atau manipulasi basis data. \\
+
+\tikz[baseline=-0.5ex]{\node[draw,diamond,aspect=2.2,minimum width=1.4cm,inner sep=1pt,font=\scriptsize]{Uji};}
+& Decision & Menyatakan titik percabangan kondisi logika (\textit{true/false}), misalnya pengecekan HTTP 429 atau konfirmasi HITL. \\
+
+\tikz[baseline=-0.5ex]{\node[draw,trapezium,trapezium left angle=70,trapezium right angle=110,minimum width=1.4cm,minimum height=0.5cm,font=\scriptsize]{I/O};}
+& Input / Output & Menyatakan masukan perintah pengguna, pembacaan berkas disk, atau pencetakan keluaran ke terminal. \\
+
+\tikz[baseline=-0.5ex]{\draw[-{Stealth[length=2.2mm]},thick] (0,0) -- (1.4,0);}
+& Garis Alir & Menunjukkan arah urutan perpindahan kendali antarblok proses di dalam diagram alir. \\
+
+\tikz[baseline=-0.5ex]{\node[draw,cylinder,shape border rotate=90,aspect=0.25,minimum width=1.2cm,minimum height=0.65cm,font=\scriptsize]{DB};}
+& Basis Data & Menyatakan penyimpanan persisten SQLite maupun berkas konfigurasi TOML/JSON lokal. \\
+
+\textbf{PK} & \textit{Primary Key} & Kolom kunci primer yang mengidentifikasi setiap baris entitas secara unik pada tabel SQLite. \\
+
+\textbf{FK} & \textit{Foreign Key} & Kolom kunci asing yang menghubungkan tabel anak ke kunci primer tabel induk. \\
+
+\tikz[baseline=-0.5ex]{\draw[thick] (0,0) -- node[above,font=\tiny]{1..N} (1.4,0); \draw[thick] (1.1,0.12) -- (1.4,0) -- (1.1,-0.12);}
+& Relasi Satu ke Banyak & Menyatakan hubungan kardinalitas satu catatan induk dapat berelasi dengan banyak catatan anak (\texttt{ON DELETE CASCADE}). \\
+
+\end{longtable}
