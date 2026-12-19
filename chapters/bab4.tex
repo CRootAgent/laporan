@@ -78,7 +78,7 @@ pub fn classify_health_error(err_msg: &str) -> EndpointHealthState {
 Sebagaimana terlihat pada Kode Program~\ref{lst:router-health}, masukan berupa string pesan galat dari respons HTTP atau lapisan jaringan dinormalisasi ke huruf kecil terlebih dahulu pada baris 2, lalu dievaluasi secara berjenjang mulai dari galat autentikasi (401/403), ketersediaan model (404), batas kuota (429/rate limit), hingga kegagalan jaringan umum. Keluaran berupa enum EndpointHealthState digunakan langsung oleh router untuk memprioritaskan penyedia cadangan yang berstatus Ready pada kueri berikutnya.
 
 \paragraph{3. Sinkronisasi Terenkripsi dan Kode QR Terminal (src/sync.rs)}
-Modul sync.rs menyediakan enkripsi dan dekripsi deterministik bagi paket teks standar lontar1. serta paket kode QR terkompresi deflate-raw lontar1z. menggunakan 210.000 iterasi PBKDF2-HMAC-SHA256, garam acak 16-byte, IV 12-byte, dan AES-256-GCM dengan AAD terpisah (lontar-sync-v1 dan lontar-sync-v1z). Saat pengguna mengeksekusi lontar config export --qr --open, modul ini menyusun halaman HTML lokal dengan blok SVG kode QR 260$\times$260 piksel berlatar kontras tinggi sehingga pemindaian dari kamera ponsel berjalan mulus meskipun jendela terminal berukuran sempit.
+Modul sync.rs menyediakan enkripsi dan dekripsi deterministik bagi paket teks standar lontar1. serta paket kode QR terkompresi deflate-raw lontar1z. menggunakan 210.000 iterasi PBKDF2-HMAC-SHA256, garam acak 16-byte, IV 12-byte, dan AES-256-GCM dengan AAD terpisah (lontar-sync-v1 dan lontar-sync-v1z). Saat pengguna mengeksekusi lontar config export -{}-qr -{}-open, modul ini menyusun halaman HTML lokal dengan blok SVG kode QR 260$\times$260 piksel berlatar kontras tinggi sehingga pemindaian dari kamera ponsel berjalan mulus meskipun jendela terminal berukuran sempit.
 
 \paragraph{4. Diagnostik Lingkungan dan Cek Pembaruan Bebas Limit 403 (src/commands/doctor.rs)}
 Subperintah lontar doctor mengaudit keberadaan berkas config.toml, jumlah penyedia AI aktif beserta validitas kunci dasarnya, keterbacaan lontar.db, keberadaan berkas pedoman proyek LONTAR.md dan .lontarignore, serta ketersediaan utilitas ffmpeg dan ffprobe untuk pemrosesan media. Adapun subperintah lontar update memeriksa rilis terbaru GitHub melalui permintaan HTTP HEAD ke alamat releases/latest dan membaca tajuk Location pengalihan, sehingga sepenuhnya kebal terhadap batas kuota REST API GitHub (HTTP 403) pada jaringan kampus bersama.
@@ -98,7 +98,7 @@ Rangkuman spesifikasi masukan (Input), proses detail modul, dan keluaran (Output
 \endhead
 \bottomrule
 \endfoot
-Cli::parse (cli.rs) & Argumen baris perintah dan flag global (--json, -q, -y) & Mengurai 16 subperintah clap, memvalidasi parameter, dan mengarahkan eksekusi one-shot, REPL, atau TUI. & Struktur perintah tervalidasi atau keluaran headless JSON. \\
+Cli::parse (cli.rs) & Argumen baris perintah dan flag global (-{}-json, -q, -y) & Mengurai 16 subperintah clap, memvalidasi parameter, dan mengarahkan eksekusi one-shot, REPL, atau TUI. & Struktur perintah tervalidasi atau keluaran headless JSON. \\
 Database::open, ensure\_session, CRUD (db.rs) & Path lontar.db, objek DbSession, DbDocument, DbMediaAsset & Mengaktifkan kunci asing, migrasi kolom file\_hash, menjalankan INSERT OR IGNORE, kueri berurut, dan hapus kaskade. & Rekaman relasional ACID persisten dan statistik basis data. \\
 HealthRegistry, LlmRouter (router.rs) & Nama penyedia, model, lampiran media, objek konfigurasi & Menyaring dukungan vision/video, mengirim stream API, mengklasifikasi galat HTTP 429/404, lalu mengalihkan ke cadangan. & ProviderResponse lengkap beserta FailoverInfo dan metrik token. \\
 sync.rs (lontar1. dan lontar1z.) & Config, PIN ($\ge 4$ karakter), mode impor (Merge/Replace) & Menyaring penyedia terisi kunci, kompresi deflate-raw untuk QR, PBKDF2 210.000 iterasi, dan enkripsi AES-256-GCM. & String paket terautentikasi atau kartu QR SVG 260 piksel. \\
@@ -256,7 +256,7 @@ test\_document, modul\_b & cargo test & 12 & 0 & Ekstraksi PDF/DOCX/MD, hash SHA
 test\_media, test\_tools & cargo test & 25 & 0 & Multimodal Gemini/ffmpeg, 13 perkakas, sandbox macOS, MCP stdio, HITL diff \\
 test\_router.rs & cargo test & 17 & 0 & Streaming OpenAI/Anthropic/Gemini, failover HTTP 429, skill, checkpoint/undo \\
 test\_tui\_* (2 berkas) & cargo test & 16 & 0 & Perenderan tabel dan tautan, dropdown / dan @, antrean prompt, seleksi drag \\
-Lontar Web (*.test.mjs) & node --test & 27 & 0 & Matriks CORS, stream SSE, WebCrypto lontar1./lontar1z., .docx, penyorot sintaks \\
+Lontar Web (*.test.mjs) & node -{}-test & 27 & 0 & Matriks CORS, stream SSE, WebCrypto lontar1./lontar1z., .docx, penyorot sintaks \\
 Lontar Android (test/*.kt) & gradlew & 28 & 0 & Dekripsi Kotlin lontar1z., failover repository, ViewModel, SessionBackupCodec \\
 \midrule
 Total Ekosistem v4.2 & 3 Platform & 153 & 0 & Tingkat kelulusan empiris: 100\% (0 kegagalan) \\
@@ -266,7 +266,7 @@ Total Ekosistem v4.2 & 3 Platform & 153 & 0 & Tingkat kelulusan empiris: 100\% (
 
 \subsubsection{Pengujian Kinerja Biner dan Tolok Ukur Sumber Daya}
 
-Pengujian kinerja empiris dilaksanakan secara langsung terhadap berkas biner rilis lontar versi 4.2 (target kompilasi aarch64-apple-darwin) pada lingkungan macOS Apple Silicon. Penggunaan memori siaga (\textit{Resident Set Size} / RSS) diukur pada proses aktif lontar chat --classic menggunakan utilitas sistem ps -o rss=, sementara latensi inisialisasi diukur dari 10 kali eksekusi berulang perintah lontar --version, disertai pemeriksaan kesehatan basis data aktif menggunakan perintah lontar db stats. Hasil tolok ukur kinerja nyata beserta perbandingannya terhadap karakteristik agen berbasis \textit{runtime} Node.js maupun Python \cite{klabnik2023rust,louka2024rust} disajikan pada Tabel~\ref{tab:benchmark-v42}.
+Pengujian kinerja empiris dilaksanakan secara langsung terhadap berkas biner rilis lontar versi 4.2 (target kompilasi aarch64-apple-darwin) pada lingkungan macOS Apple Silicon. Penggunaan memori siaga (\textit{Resident Set Size} / RSS) diukur pada proses aktif lontar chat -{}-classic menggunakan utilitas sistem ps -o rss=, sementara latensi inisialisasi diukur dari 10 kali eksekusi berulang perintah lontar -{}-version, disertai pemeriksaan kesehatan basis data aktif menggunakan perintah lontar db stats. Hasil tolok ukur kinerja nyata beserta perbandingannya terhadap karakteristik agen berbasis \textit{runtime} Node.js maupun Python \cite{klabnik2023rust,louka2024rust} disajikan pada Tabel~\ref{tab:benchmark-v42}.
 
 \begin{table}[htbp]
 \centering
@@ -286,7 +286,7 @@ Kesehatan SQLite & Aktif & 18 sesi (0 galat) & N/A & Diverifikasi langsung melal
 
 \subsubsection{Ringkasan Pengukuran Code Coverage}
 
-Pengukuran cakupan kode dilakukan menggunakan instrumentasi kompiler LLVM (rustc -C instrument-coverage, llvm-profdata, dan llvm-cov report) terhadap seluruh 56 berkas kode sumber di direktori src/ pada Rust serta utilitas bawaan node --experimental-test-coverage pada Lontar Web Console. Evaluasi cakupan pada perangkat lunak sistem Rust sangat penting mengingat jaminan keamanan memori waktu-kompilasi tidak menggantikan kebutuhan verifikasi jalur logika bisnis dan penanganan kondisi galat \cite{zhang2024rustbugs}. Ringkasan capaian \textit{Code Coverage} per kelompok modul disajikan pada Tabel~\ref{tab:coverage-summary}, sedangkan rincian lengkap ke-56 berkas Rust, seluruh modul Web Console, rekapitulasi uji JUnit Android, serta cuplikan keluaran terminal pengujian dilampirkan pada Lampiran 1 (Tabel~\ref{tab:cov-rust-full}, Tabel~\ref{tab:cov-web-full}, dan Tabel~\ref{tab:cov-android-full}).
+Pengukuran cakupan kode dilakukan menggunakan instrumentasi kompiler LLVM (rustc -C instrument-coverage, llvm-profdata, dan llvm-cov report) terhadap seluruh 56 berkas kode sumber di direktori src/ pada Rust serta utilitas bawaan node -{}-experimental-test-coverage pada Lontar Web Console. Evaluasi cakupan pada perangkat lunak sistem Rust sangat penting mengingat jaminan keamanan memori waktu-kompilasi tidak menggantikan kebutuhan verifikasi jalur logika bisnis dan penanganan kondisi galat \cite{zhang2024rustbugs}. Ringkasan capaian \textit{Code Coverage} per kelompok modul disajikan pada Tabel~\ref{tab:coverage-summary}, sedangkan rincian lengkap ke-56 berkas Rust, seluruh modul Web Console, rekapitulasi uji JUnit Android, serta cuplikan keluaran terminal pengujian dilampirkan pada Lampiran 1 (Tabel~\ref{tab:cov-rust-full}, Tabel~\ref{tab:cov-web-full}, dan Tabel~\ref{tab:cov-android-full}).
 
 \begin{table}[htbp]
 \centering

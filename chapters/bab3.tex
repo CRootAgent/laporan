@@ -13,7 +13,7 @@ Proses bisnis ekosistem Lontar dimulai dari tahap penyediaan kredensial penyedia
         \node[io, fill=blue!6] (in) {Input Pengguna /\\Dokumen Rujukan};
         \node[box, fill=gray!6, right=of in] (ctx) {Ekstraksi SHA-256\\\& Grounding SQLite};
         \node[box, fill=cyan!8, right=of ctx] (router) {Smart Multi-LLM\\Router \& Stream};
-        \node[dec, fill=orange!12, below=0.95cm of router] (toolcheck) {Ada Tool\\Destruktif?};
+        \node[dec, fill=orange!12, below=1.05cm of router] (toolcheck) {Ada Tool\\Destruktif?};
         \node[box, fill=red!6, left=1.2cm of toolcheck] (hitl) {Diff Preview \&\\Konfirmasi HITL};
         \node[box, fill=green!8, right=1.0cm of toolcheck] (out) {Respon / Artefak\\\& Log Sesi};
 
@@ -21,7 +21,7 @@ Proses bisnis ekosistem Lontar dimulai dari tahap penyediaan kredensial penyedia
         \draw[arr] (ctx) -- (router);
         \draw[arr] (router) -- (toolcheck);
         \draw[arr] (toolcheck) -- node[above, font=\scriptsize]{Ya} (hitl);
-        \draw[arr] (hitl.north) |- node[near start, left, font=\scriptsize]{Observasi} (router.west);
+        \draw[arr] (hitl.north) -- ++(0,0.42) -| node[pos=0.25, above, font=\scriptsize]{Observasi} ($(router.south west)+(0.35,0)$);
         \draw[arr] (toolcheck) -- node[above, font=\scriptsize]{Tidak} (out);
     \end{tikzpicture}}
     \caption{Arsitektur Proses Bisnis dan Alur Kerja Utama Ekosistem Lontar}
@@ -49,7 +49,7 @@ Analisis fungsi fungsional disusun berdasarkan identifikasi permasalahan pada Ba
 \endhead
 \bottomrule
 \endfoot
-F-01 & Antarmuka Terminal Ganda & Menyediakan antarmuka penuh Ratatui TUI bergaya OpenCode dengan kotak status dan lencana biaya (Free \textperiodcentered\ Rp0), pengalih mode Build, Plan, dan Study, mode REPL klasik berbasis rustyline, serta eksekusi skrip otomatis satu baris (--json dan --quiet). \\
+F-01 & Antarmuka Terminal Ganda & Menyediakan antarmuka penuh Ratatui TUI bergaya OpenCode dengan kotak status dan lencana biaya (Free \textperiodcentered\ Rp0), pengalih mode Build, Plan, dan Study, mode REPL klasik berbasis rustyline, serta eksekusi skrip otomatis satu baris (-{}-json dan -{}-quiet). \\
 F-02 & Manajemen Sesi Persisten & Mendukung siklus pembuatan, pemuatan, penamaan ulang (rename), penyematan prioritas (pin), penghapusan satuan maupun massal, serta ekspor percakapan ke berkas Markdown dengan sinkronisasi idempoten antara JSON dan SQLite. \\
 F-03 & Ingesti Dokumen dan Validasi Hash & Mengekstrak isi tekstual berkas .pdf (berlabel penanda halaman [Halaman N]), .docx, .md, .txt, dan berkas kode sumber disertai penghitungan hash SHA-256 untuk mencegah duplikasi indeks atau memicu pengindeksan ulang ketika isi berkas berubah. \\
 F-04 & Pemotongan dan Grounding Konteks & Memecah teks dokumen hasil ekstraksi menjadi potongan bertumpuk (\textit{overlapping chunks}) di SQLite serta menyisipkan kutipan paling relevan ke prompt inferensi, termasuk mekanisme fallback rujukan inline @doc dari basis data lokal. \\
@@ -132,10 +132,10 @@ Struktur menu dan navigasi ekosistem Lontar dirancang secara hierarkis agar muda
 \endhead
 \bottomrule
 \endfoot
-Eksekusi dan Sesi CLI & run, chat [--classic], session \{list, new, show, delete, pin, rename, export\} & Menjalankan prompt satu baris (termasuk --json dan --quiet), membuka TUI atau REPL klasik, serta mengelola siklus hidup sesi percakapan. \\
+Eksekusi dan Sesi CLI & run, chat [-{}-classic], session \{list, new, show, delete, pin, rename, export\} & Menjalankan prompt satu baris (termasuk -{}-json dan -{}-quiet), membuka TUI atau REPL klasik, serta mengelola siklus hidup sesi percakapan. \\
 Autentikasi dan Konfigurasi & auth \{login, custom, guide, list, logout, remove-model\}, config \{show, set, init, language, export, import\}, models & Mengatur kunci API delapan penyedia gratis maupun endpoint kustom, mengubah bahasa, serta mengekspor/mengimpor paket terenkripsi dan kode QR. \\
 Konteks dan Artefak Belajar & context \{add, list, remove, clear\}, study-guide, prd, tasklist, guide & Mengindeks berkas PDF/DOCX/MD ke SQLite, membersihkan dokumen rujukan, dan membangkitkan berkas fisik STUDY\_GUIDE.md, PRD.md, dan TASKLIST.md. \\
-Basis Data, Uji, dan Diagnostik & db \{stats, providers, logs\}, test [--coverage], skill \{list, install, mode, remove\}, media \{inspect, preview, extract-frames, extract-audio, trim, convert, generate, list\}, doctor, update [--check] & Menampilkan statistik SQLite dan riwayat uji, mengeksekusi cargo test dan coverage, mengelola paket keahlian (skills), mengolah media multimodal, mengaudit lingkungan, dan memeriksa rilis terbaru. \\
+Basis Data, Uji, dan Diagnostik & db \{stats, providers, logs\}, test [-{}-coverage], skill \{list, install, mode, remove\}, media \{inspect, preview, extract-frames, extract-audio, trim, convert, generate, list\}, doctor, update [-{}-check] & Menampilkan statistik SQLite dan riwayat uji, mengeksekusi cargo test dan coverage, mengelola paket keahlian (skills), mengolah media multimodal, mengaudit lingkungan, dan memeriksa rilis terbaru. \\
 Pintasan Interaktif Ratatui TUI & Ctrl+P, Tab, Ctrl+X m, Ctrl+S, Ctrl+T, Ctrl+G, Ctrl+O, Ctrl+U, Ctrl+V & Membuka palet perintah, mengalihkan mode Build/Plan/Study, memilih model instan, mengelola sesi, melihat dokumen dan tasklist, meninjau media, mengatur tingkat izin HITL, memantau token, dan menempel gambar papan klip. \\
 Perintah Inline TUI dan REPL & /help, /model, /context add|list|remove, /study-guide, /prd, /tasklist, /test, /qr, /undo, /compact & Mengeksekusi seluruh operasi utama langsung dari kotak komposer terminal disertai pelengkapan otomatis (autocomplete) perintah dan rujukan @doc. \\
 Navigasi Web dan Android & Bilah sisi sesi, Pemilih Model/Mode, Modal Ekspor/Impor QR, Pemindai QR Potret, Kunci Biometrik & Web Console menyediakan deteksi CORS, tombol Buat QR dan Salin, serta pratinjau KaTeX/Mermaid; Android Client memusatkan pengaturan pada impor QR/berkas dan penguncian layar biometrik. \\
@@ -178,7 +178,7 @@ Perancangan antarmuka terminal Lontar CLI mengadopsi pola tata letak modular ber
 
 Selain antarmuka terminal CLI, perancangan antarmuka komponen pendamping lintas platform mencakup tiga aspek utama:
 \begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
-    \item Antarmuka kartu kode QR sinkronisasi: Ketika pengguna menjalankan perintah lontar config export --qr pada layar terminal berdimensi pendek atau menyertakan flag --open, CLI membangun halaman HTML statis sementara yang memuat kode QR vektor SVG berukuran tepat 260$\times$260 piksel dengan zona tenang (\textit{quiet zone}) berkontras tinggi sehingga kamera ponsel mampu memindai muatan lontar1z. secara akurat dalam sekali bidik.
+    \item Antarmuka kartu kode QR sinkronisasi: Ketika pengguna menjalankan perintah lontar config export -{}-qr pada layar terminal berdimensi pendek atau menyertakan flag -{}-open, CLI membangun halaman HTML statis sementara yang memuat kode QR vektor SVG berukuran tepat 260$\times$260 piksel dengan zona tenang (\textit{quiet zone}) berkontras tinggi sehingga kamera ponsel mampu memindai muatan lontar1z. secara akurat dalam sekali bidik.
     \item Antarmuka Lontar Web Console: Menyediakan tata letak dua kolom adaptif (daftar sesi di bilah kiri dan area percakapan kaya format KaTeX serta Mermaid di panel utama), indikator kompatibilitas CORS peramban agar pengguna memahami penyedia mana yang dapat diakses langsung dari peramban versus penyedia khusus CLI/Android, serta tombol Buat QR dan Salin pada modal pengaturan.
     \item Antarmuka Lontar Android Client: Menerapkan pola \textit{import-only} yang bebas dari formulir penyuntingan kunci manual yang rawan salah ketik. Pengaturan dipusatkan pada dialog impor konfigurasi (pemindai QR berorientasi potret, pembacaan berkas .lontar, atau tempel teks terenkripsi), disertai layar kunci biometrik otomatis ketika aplikasi berpindah dari latar belakang ke latar depan.
 \end{enumerate}
@@ -291,7 +291,7 @@ Rincian spesifikasi kolom, tipe data, batasan integritas, serta peran operasiona
 \bottomrule
 \endfoot
 sessions & id, name, created\_at, updated\_at, provider, model, total\_tokens & TEXT PK, NOT NULL, INTEGER DEFAULT 0 & Menyimpan identitas sesi UUID v4, judul sesi, stempel waktu RFC3339, penyedia dan model terakhir, serta akumulasi token. \\
-documents & id, session\_id, file\_path, file\_type, file\_size, file\_hash, chunk\_count, created\_at & TEXT PK, FK ke sessions(id) ON DELETE CASCADE, file\_hash DEFAULT '' & Menyimpan metadata berkas rujukan tergrounding; kolom file\_hash menyimpan digest SHA-256 64-heksadesimal guna deteksi perubahan isi berkas. \\
+documents & id, session\_id, file\_path, file\_type, file\_size, file\_hash, chunk\_count, created\_at & TEXT PK, FK ke sessions(id) ON DELETE CASCADE, file\_hash DEFAULT \textquotesingle\textquotesingle & Menyimpan metadata berkas rujukan tergrounding; kolom file\_hash menyimpan digest SHA-256 64-heksadesimal guna deteksi perubahan isi berkas. \\
 document\_\allowbreak chunks & id, document\_id, chunk\_index, content, token\_estimate & INTEGER PK AUTOINCREMENT, FK ke documents(id) ON DELETE CASCADE & Menyimpan potongan teks bertumpuk secara berurutan beserta perkiraan jumlah token untuk perhitungan skor relevansi grounding. \\
 providers & id, name, display\_name, is\_free, base\_url, default\_model, priority & TEXT PK, INTEGER DEFAULT 1, INTEGER DEFAULT 10 & Menyimpan katalog delapan penyedia LLM gratis bawaan yang di-seed otomatis dengan urutan prioritas perutean awal. \\
 test\_logs & id, session\_id, test\_name, status, output, duration\_ms, timestamp & INTEGER PK AUTOINCREMENT, TEXT NOT NULL, INTEGER NOT NULL & Menyimpan rekam jejak audit eksekusi pengujian otomatis (cargo test dan cargo tarpaulin) beserta status PASS/FAIL dan durasinya. \\
@@ -348,8 +348,8 @@ Setiap permintaan inferensi yang disertai pesan riwayat dan lampiran media opsio
         \node[box, fill=teal!8, above=0.55cm of media] (filter) {Tapis Model\\Vision/Video};
         \node[box, fill=gray!6, right=of media] (call) {Kirim Stream API\\(OpenAI/Gemini/Claude)};
         \node[dec, fill=orange!12, right=of call] (ok) {Status\\HTTP 200?};
-        \node[box, fill=green!8, below=0.65cm of ok] (ret) {Catat Ready \&\\Kembalikan Hasil};
-        \node[dec, fill=red!8, below=0.65cm of call] (next) {Masih Ada\\Kandidat?};
+        \node[box, fill=green!8, above=0.6cm of ok] (ret) {Catat Ready \&\\Kembalikan Hasil};
+        \node[dec, fill=red!8, below=0.7cm of call] (next) {Masih Ada\\Kandidat?};
 
         \draw[arr] (build) -- (media);
         \draw[arr] (media) -- node[right, font=\tiny]{Ya} (filter);
@@ -357,7 +357,7 @@ Setiap permintaan inferensi yang disertai pesan riwayat dan lampiran media opsio
         \draw[arr] (media) -- node[above, font=\tiny]{Tidak} (call);
         \draw[arr] (call) -- (ok);
         \draw[arr] (ok) -- node[right, font=\tiny]{Ya} (ret);
-        \draw[arr] (ok.south) |- node[near end, below, font=\tiny]{429 / 404 / Gagal} (next.east);
+        \draw[arr] (ok.south) |- node[pos=0.72, below, font=\tiny]{429 / 404 / Gagal} (next.east);
         \draw[arr] (next) -- node[left, font=\tiny]{Ya (Fallback)} (call);
     \end{tikzpicture}}
     \caption{Diagram Alir Algoritma Perutean Multi-Model dan Failover HTTP 429}
@@ -371,7 +371,7 @@ Untuk mencegah kerusakan berkas akibat penulisan terpotong sekaligus menjamin mo
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
-        node distance=0.55cm and 0.6cm,
+        node distance=0.6cm and 1.0cm,
         box/.style={draw, rounded corners=3pt, minimum width=2.3cm, minimum height=0.85cm, align=center, font=\scriptsize},
         dec/.style={draw, diamond, aspect=2.0, inner sep=1pt, align=center, font=\scriptsize},
         arr/.style={-{Stealth[length=2mm]}, thick}
@@ -459,7 +459,7 @@ Pada sisi lokal, perintah lontar test serta /test pada TUI meluncurkan eksekusi 
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
-        node distance=0.55cm and 0.6cm,
+        node distance=0.6cm and 1.0cm,
         box/.style={draw, rounded corners=3pt, minimum width=2.3cm, minimum height=0.85cm, align=center, font=\scriptsize},
         dec/.style={draw, diamond, aspect=2.0, inner sep=1pt, align=center, font=\scriptsize},
         arr/.style={-{Stealth[length=2mm]}, thick}

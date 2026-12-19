@@ -1,4 +1,4 @@
-Lampiran ini menyajikan bukti lengkap hasil pengukuran \textit{Code Coverage} dan eksekusi pengujian otomatis pada ketiga platform utama ekosistem Lontar versi 4.2. Pengukuran dilakukan menggunakan instrumentasi rustc -C instrument-coverage bersama llvm-profdata dan llvm-cov report untuk Lontar CLI (Rust), utilitas bawaan node --experimental-test-coverage untuk Lontar Web Console (JavaScript ESM), serta pelaporan unit test JUnit melalui Gradle untuk Lontar Android Client (Kotlin).
+Lampiran ini menyajikan bukti lengkap hasil pengukuran \textit{Code Coverage} dan eksekusi pengujian otomatis pada ketiga platform utama ekosistem Lontar versi 4.2. Pengukuran dilakukan menggunakan instrumentasi rustc -C instrument-coverage bersama llvm-profdata dan llvm-cov report untuk Lontar CLI (Rust), utilitas bawaan node -{}-experimental-test-coverage untuk Lontar Web Console (JavaScript ESM), serta pelaporan unit test JUnit melalui Gradle untuk Lontar Android Client (Kotlin).
 
 \subsection*{A. Laporan Code Coverage Lengkap Lontar CLI (Rust -- 56 Berkas Sumber)}
 
@@ -83,7 +83,7 @@ Total src/ (56 berkas) & 23687 & 37,18\% & 1650 & 50,79\% & 19838 & 41,19\% \\
 
 \subsection*{B. Laporan Code Coverage Lontar Web Console (Node.js Test Runner)}
 
-Pengujian 27 skenario unit pada Lontar Web Console dijalankan menggunakan perintah node --experimental-test-coverage --test tests/*.test.mjs yang mencatat cakupan baris keseluruhan sebesar 83,77\% dengan waktu eksekusi total 312,14~milidetik. Rincian cakupan baris, cabang, dan fungsi per berkas modul JavaScript ESM disajikan pada Tabel~\ref{tab:cov-web-full}.
+Pengujian 27 skenario unit pada Lontar Web Console dijalankan menggunakan perintah node -{}-experimental-test-coverage -{}-test tests/*.test.mjs yang mencatat cakupan baris keseluruhan sebesar 83,77\% dengan waktu eksekusi total 312,14~milidetik. Rincian cakupan baris, cabang, dan fungsi per berkas modul JavaScript ESM disajikan pada Tabel~\ref{tab:cov-web-full}.
 
 \begin{table}[htbp]
 \centering
