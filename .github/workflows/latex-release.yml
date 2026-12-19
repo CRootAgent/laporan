@@ -38,6 +38,8 @@ jobs:
         if: failure()
         run: |
           if [ -f artikel_ieee_access/main.log ]; then
+            ERR=$(grep -E '^!|main\.tex:[0-9]+:' artikel_ieee_access/main.log | head -n 20 | tr '\n' ' ')
+            echo "::error title=IEEE Access LaTeX Error::${ERR}"
             tail -n 120 artikel_ieee_access/main.log
           fi
 
