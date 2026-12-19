@@ -34,6 +34,13 @@ jobs:
           root_file: main.tex
           args: -pdf -file-line-error -interaction=nonstopmode
 
+      - name: Print IEEE Access LaTeX log on failure
+        if: failure()
+        run: |
+          if [ -f artikel_ieee_access/main.log ]; then
+            tail -n 120 artikel_ieee_access/main.log
+          fi
+
       - name: Rename output artifacts
         run: |
           cp laporan.pdf Laporan-Proyek-2-Ahmad-Zakky-714250028-Izat-Ibrahimovic-714250024.pdf
