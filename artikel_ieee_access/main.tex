@@ -1,0 +1,330 @@
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{url}
+\usepackage[T1]{fontenc}
+\makeatletter\def\xfigwd{0pt}\makeatother
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash\hspace{0pt}}p{#1}}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2026.0000000}
+
+\title{Lontar CLI and Multi-Platform Ecosystem: A Native Rust Command-Line Assistant for Grounded Document Study, Zero-Cost Multi-LLM Routing, and Empirical Code Coverage Verification}
+
+\author{\uppercase{Ahmad Zakky Nurfauzan}\authorrefmark{1},
+\uppercase{Izat Ibrahimovic Irawan}\authorrefmark{1},
+and \uppercase{Rolly Maulana Awangga}\authorrefmark{1}}
+
+\address[1]{Study Program of Applied Bachelor (D4) in Informatics Engineering, Universitas Logistik dan Bisnis Internasional (ULBI), Bandung 40151, Indonesia}
+
+\tfootnote{This work was carried out as part of the Project II (CRUD \& Code Coverage) curriculum in the Study Program of Applied Bachelor (D4) in Informatics Engineering, Universitas Logistik dan Bisnis Internasional (ULBI), Bandung, Indonesia.}
+
+\markboth
+{Nurfauzan \headeretal: Lontar CLI and Multi-Platform Ecosystem for Grounded Study and Code Verification}
+{Nurfauzan \headeretal: Lontar CLI and Multi-Platform Ecosystem for Grounded Study and Code Verification}
+
+\corresp{Corresponding author: Ahmad Zakky Nurfauzan (e-mail: ahmadzakky2862@gmail.com).}
+
+\begin{abstract}
+Large language model (LLM) assistants have rapidly transformed software engineering and technical learning, yet adoption among students and resource-constrained developers remains hindered by recurring commercial subscription fees, excessive memory footprints of interpreted Node.js or Python runtimes, and the functional separation between document grounding platforms and local code-execution agents. This paper presents the architecture, mathematical formulation, implementation, and empirical evaluation of \emph{Lontar v4.2}, an open-source multi-platform AI ecosystem centered on a native Rust command-line interface (\texttt{crootagent}) coupled with a React Web Console and an import-only Kotlin Android client operating without intermediary servers. Lontar CLI unifies an OpenCode-inspired terminal interface, a capability-aware Smart Multi-LLM Router aggregating eight zero-cost providers with automatic HTTP~429/404 failover, a six-table ACID-compliant embedded SQLite CRUD store with SHA-256 deduplicated document ingestion and overlapping lexical chunking, automated local artifact synthesis (\texttt{STUDY\_GUIDE.md}, \texttt{PRD.md}, and \texttt{TASKLIST.md}), and 13 local tools plus a Model Context Protocol (MCP) stdio client safeguarded by atomic file writes and Human-in-the-Loop (HITL) unified diff previews. Cross-device credential synchronization employs 210,000-iteration PBKDF2-HMAC-SHA256 key derivation and AES-256-GCM authenticated encryption compressed via \texttt{deflate-raw} into compact \texttt{lontar1z.} QR payloads interoperable across Rust, WebCrypto, and Android JCE. Empirical verification on release binaries and automated CI pipelines demonstrates 100\% pass rates across 153 cross-platform test cases (98 Rust, 27 Web, and 28 Android tests), 8.66~MB idle RAM (94.23\% reduction over 150~MB interpreted baselines), 4.98~ms average startup latency, 93.10\% line coverage on SQLite CRUD operations, 81.45\% on cryptographic synchronization, 79.91\% across local tools, and 83.77\% overall line coverage on the Web Console.
+\end{abstract}
+
+\begin{keywords}
+Agentic AI, code coverage, command-line interface, Human-in-the-Loop, multi-LLM routing, retrieval-augmented generation, Rust, SQLite CRUD, serverless cryptographic synchronization.
+\end{keywords}
+
+\titlepgskip=-21pt
+
+\maketitle
+
+\section{Introduction}
+\label{sec:introduction}
+\PARstart{L}{arge} language models (LLMs) have evolved from single-turn text predictors into autonomous software engineering agents capable of analyzing source repositories, diagnosing build errors, synthesizing technical specifications, and automating test verification \cite{hou2024llm4se}. Despite this rapid maturation, university students and independent developers face four persistent practical barriers when integrating AI assistants into daily study and engineering workflows.
+
+First, \emph{economic barriers and provider fragmentation} restrict equitable access. Flagship commercial coding assistants typically require recurring subscriptions of USD~10--20 per month or pay-as-you-go API balances. Although several global providers offer generous zero-cost inference tiers---including Google Gemini with million-token multimodal context windows \cite{gemini2024longcontext}, Groq Cloud, OpenRouter Free Tier, DeepSeek, GitHub Models, SambaNova Cloud, Mistral AI, and local offline Ollama---these services expose heterogeneous protocol schemas (OpenAI Chat Completions, Anthropic Messages, and native Gemini APIs) and enforce strict per-minute or daily rate limits. When an HTTP~429 (\emph{Too Many Requests}) error occurs, conventional clients halt abruptly without automatic fallback \cite{chen2024frugalgpt,ong2025routellm}.
+
+Second, \emph{runtime resource overhead} impairs terminal responsiveness. Most modern developer agents rely on interpreted JavaScript (Node.js/Electron) or Python environments that consume 150--300~MB of resident memory at idle and incur 200--600~ms startup latencies. In contrast, compiling natively to machine code with Rust guarantees spatial and temporal memory safety without garbage-collection pauses \cite{klabnik2023rust,louka2024rust}.
+
+Third, \emph{workflow fragmentation} separates grounded academic study from local code engineering. Web-based document assistants such as Google NotebookLM excel at citation-grounded synthesis \cite{fan2024rag}, but remain closed-source, locked to a single vendor, and unable to inspect local repositories or run test suites. Conversely, terminal coding agents such as Claude Code and Aider focus narrowly on repository editing \cite{yang2024sweagent} without embedded document ingestion, SHA-256 re-indexing, or automated study-guide synthesis.
+
+Fourth, \emph{verifiable data persistence, test coverage, and serverless credential portability} are rarely unified in a single lightweight tool. Moving dozens of API keys and custom provider endpoints between a desktop terminal, web browser, and mobile device without relying on centralized cloud storage requires authenticated client-side encryption compatible across disparate cryptographic runtimes \cite{nist2025sp80063b4,gueron2025dndk}.
+
+To bridge these gaps, this paper introduces \emph{Lontar v4.2}, an integrated open-source ecosystem centered on a native Rust CLI (\texttt{crootagent}) accompanied by a browser-based Web Console (\texttt{lontar}) and an import-only Kotlin Android client (\texttt{crootagent-mobile}). The main contributions of this work are summarized as follows:
+\begin{enumerate}
+    \item A dual-core native Rust terminal architecture combining an OpenCode-style interactive TUI, ReAct agent loop \cite{yao2023react}, 13 local tools, and an MCP stdio client \cite{hou2025mcp} with atomic file writes and HITL unified diff confirmation \cite{mosqueira2023hitl}, achieving 8.66~MB idle RAM and 4.98~ms startup latency.
+    \item A capability-aware Smart Multi-LLM Router unifying OpenAI, Gemini, and Anthropic protocols across eight zero-cost providers and custom endpoints with in-memory endpoint health tracking and automatic HTTP~429/404 failover.
+    \item A six-table ACID-compliant embedded SQLite CRUD engine \cite{gaffney2022sqlite} with SHA-256 file integrity checks, deterministic overlapping lexical chunking, formal relevance scoring, and automated local artifact generators (\texttt{STUDY\_GUIDE.md}, \texttt{PRD.md}, and \texttt{TASKLIST.md}).
+    \item A serverless, cross-platform cryptographic synchronization protocol (\texttt{lontar1.} and \texttt{deflate-raw} compressed \texttt{lontar1z.} QR codes) verified bit-for-bit across Rust, WebCrypto \texttt{SubtleCrypto}, and Android JCE, backed by 153 automated cross-platform tests and LLVM/Node.js code coverage telemetry.
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related} reviews recent literature from 2022--2025. Section~\ref{sec:architecture} details the system architecture and mathematical formulations. Section~\ref{sec:implementation} describes the multi-platform implementation and CRUD security mechanisms. Section~\ref{sec:evaluation} presents empirical benchmark results, 153 test outcomes, and code coverage analysis. Section~\ref{sec:discussion} discusses limitations and threats to validity, and Section~\ref{sec:conclusion} concludes with directions for future work.
+
+\section{Related Work}
+\label{sec:related}
+Recent literature highlights five converging research areas that inform the design of Lontar v4.2.
+
+\subsection{Agentic LLMs, Agent-Computer Interfaces, and MCP}
+Systematic reviews of LLMs in software engineering confirm substantial productivity gains across code generation, debugging, and test synthesis when language models interact iteratively with external environments \cite{hou2024llm4se}. Yao \emph{et al.} \cite{yao2023react} established the ReAct (\emph{Reasoning and Acting}) paradigm, interleaving chain-of-thought reasoning traces with grounded tool observations, while Schick \emph{et al.} \cite{schick2023toolformer} demonstrated structured self-supervised tool invocation. Building on this paradigm, Yang \emph{et al.} \cite{yang2024sweagent} showed in SWE-agent that carefully designed Agent-Computer Interfaces (ACIs)---featuring compact file inspection, unambiguous edits, and clear error feedback---substantially outperform raw shell access. To standardize external tool discovery, the Model Context Protocol (MCP) has emerged as an open bidirectional interface; however, Hou \emph{et al.} \cite{hou2025mcp} identified critical security threats including tool poisoning and prompt injection, underscoring the necessity of strict HITL approval boundaries \cite{mosqueira2023hitl}.
+
+\subsection{Cost-Aware Multi-LLM Routing and Long-Context Models}
+To mitigate API expenditure and single-provider rate limits, Chen \emph{et al.} \cite{chen2024frugalgpt} proposed FrugalGPT, demonstrating that cascading and combining heterogeneous LLMs drastically reduces inference cost while preserving response quality. Ong \emph{et al.} \cite{ong2025routellm} extended this concept in RouteLLM by routing queries across models of varying capacity based on preference data. Concurrently, multimodal long-context architectures such as Gemini~1.5 \cite{gemini2024longcontext} expanded context windows to millions of tokens across text, image, audio, and video inputs. Lontar synthesizes these insights into a zero-cost-first heuristic failover router tailored for heterogeneous free tiers.
+
+\subsection{Retrieval-Augmented Generation and Chunking Trade-offs}
+Fan \emph{et al.} \cite{fan2024rag} surveyed Retrieval-Augmented Generation (RAG) architectures across indexing, retrieval, and grounded generation stages. Crucially, Qu \emph{et al.} \cite{qu2025chunking} empirically evaluated semantic embedding-based chunking against fixed-size chunking at NAACL~2025, finding that the substantial computational overhead of semantic chunking frequently fails to yield commensurate retrieval improvements over well-tuned fixed-size chunking. This empirical result directly motivates Lontar's lightweight SQLite lexical-chunked grounding pipeline without external vector database daemons.
+
+\subsection{Rust Memory Safety, SQLite ACID, and Empirical Testing}
+Klabnik and Nichols \cite{klabnik2023rust} documented how Rust's compile-time ownership and borrow-checking rules eliminate data races and memory-corruption bugs without garbage collection, while Louka \emph{et al.} \cite{louka2024rust} validated that these safety guarantees persist at the compiled LLVM binary level. Nevertheless, Zhang \emph{et al.} \cite{zhang2024rustbugs} empirically demonstrated that Rust programs remain susceptible to non-memory logic bugs, edge-case panics, and error-handling flaws, reinforcing the need for systematic testing and code coverage verification \cite{wang2024testing}. Furthermore, Ganji \emph{et al.} \cite{ganji2023coverage} highlighted that asynchronous I/O layers require distinct coverage considerations relative to core domain logic, while Decan \emph{et al.} \cite{decan2022gha} documented the reliability benefits of automated GitHub Actions CI/CD workflows. On the persistence layer, Gaffney \emph{et al.} \cite{gaffney2022sqlite} detailed SQLite's single-file B-tree architecture and ACID commit guarantees, ideal for embedded local-first developer tools.
+
+\subsection{Client-Side Key Derivation and Authenticated Encryption}
+Modern digital identity recommendations in NIST SP~800-63B-4 (2025) \cite{nist2025sp80063b4} emphasize keyed iterative password-based key derivation with high iteration counts and unique cryptographic salts to resist offline brute-force attacks. Paired with AES-256-GCM authenticated encryption with associated data (AEAD) and strict unique 96-bit nonces \cite{gueron2025dndk}, serverless synchronization achieves confidentiality and tamper detection across heterogeneous client runtimes.
+
+Table~\ref{tab:comparison} contrasts Lontar CLI v4.2 against four prominent reference categories to position its engineering novelty.
+
+\begin{table}[!t]
+\centering
+\caption{Comparative Feature Analysis Between Lontar CLI v4.2 and Reference Tools}
+\label{tab:comparison}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{1.75cm} L{1.45cm} L{1.45cm} L{1.35cm} L{1.85cm}}
+\toprule
+\textbf{System} & \textbf{Cost Model} & \textbf{Doc Grounding} & \textbf{Code \& HITL} & \textbf{Primary Gap} \\
+\midrule
+OpenCode & BYOK / Paid & None & Yes (TUI) & No free router or SQLite study RAG \\
+NotebookLM & Closed freemium & Yes (Web) & None & Single vendor, no CLI or code tools \\
+Claude Code / Aider & Paid API tokens & Repo only & Yes (Diff) & Requires paid credit, no free failover \\
+9Router / OmniRoute & Proxy multi-key & None & None & Daemon proxy only, no TUI or CRUD \\
+\textbf{Lontar v4.2} & \textbf{Zero-cost \& BYOK} & \textbf{SQLite SHA-256} & \textbf{13 tools, MCP, HITL} & \textbf{Unifies TUI, 8+ free router, RAG, QR sync} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Architecture and Mathematical Formulation}
+\label{sec:architecture}
+The overall architecture of the Lontar v4.2 ecosystem is illustrated in Fig.~\ref{fig:architecture}. Rather than relying on a centralized backend, the Rust CLI acts as the primary local-first workstation engine while sharing identical provider schemas and authenticated cryptographic sync primitives with the Web Console and Android client.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/architecture.pdf}
+    \caption{Layered architecture of the Lontar v4.2 ecosystem illustrating the native Rust CLI core engine, embedded six-table SQLite CRUD store, Smart Multi-LLM Router with HTTP~429 failover, and serverless PBKDF2/AES-256-GCM synchronization to the Web Console and import-only Android client.}
+    \label{fig:architecture}
+\end{figure*}
+
+\subsection{Overlapping Document Chunking and Lexical Grounding}
+Let an extracted, control-character-normalized document contain $L \in \mathbb{Z}_{\ge 0}$ whitespace-delimited words. Given a target window size $W_c$ (default $W_c = 800$ words) and an inter-chunk overlap $W_o$ (default $W_o = 100$ words), the sliding-window step size $\Delta_{\text{step}}$ and resulting chunk count $N_{\text{chunk}}$ are defined by:
+\begin{equation}
+\label{eq:ie-step}
+\Delta_{\text{step}} = \max\!\left(1,\; W_c - W_o\right)
+\end{equation}
+\begin{equation}
+\label{eq:ie-count}
+N_{\text{chunk}} =
+\begin{cases}
+0, & \text{if } L = 0 \text{ or } W_c = 0, \\
+1, & \text{if } 0 < L \le W_c, \\
+\left\lceil \dfrac{L - W_c}{\Delta_{\text{step}}} \right\rceil + 1, & \text{if } L > W_c.
+\end{cases}
+\end{equation}
+In \eqref{eq:ie-step}, saturating subtraction combined with $\max(1, \cdot)$ guarantees strict forward progress ($\Delta_{\text{step}} \ge 1$) even under degenerate user inputs where $W_o \ge W_c$, ensuring $O(L)$ termination without panics. For example, a 2,200-word technical paper with $W_c = 800$ and $W_o = 100$ yields $\Delta_{\text{step}} = 700$ and $N_{\text{chunk}} = \lceil 1400 / 700 \rceil + 1 = 3$ overlapping segments covering word intervals $[0,800)$, $[700,1500)$, and $[1400,2200)$.
+
+At query time, the user prompt $q$ is lowercased, tokenized, stripped of non-alphanumeric punctuation, and filtered to form the query term set $Q = \{ t_1, \dots, t_m \}$ where $|t_j| > 2$. Each SQLite-indexed chunk $c_i$ is scored via a term-breadth and frequency-saturated lexical relevance function:
+\begin{equation}
+\label{eq:ie-score}
+S(c_i, Q) = \sum_{t \in Q} \mathbb{I}\!\left(f(t, c_i) > 0\right) \cdot \left(2 + \min\!\left(f(t, c_i),\; 3\right)\right)
+\end{equation}
+where $f(t, c_i) \in \mathbb{Z}_{\ge 0}$ denotes the occurrence count of term $t$ in lowercased chunk $c_i$, and $\mathbb{I}(\cdot)$ is the binary indicator function. The additive constant $+2$ prioritizes multi-term query coverage (two distinct matched terms yield at least $6$ points), whereas the cap $\min(f(t,c_i), 3)$ bounds any single term's contribution to $5$ points, preventing repetitive keywords from crowding out topically diverse chunks. Chunks are ranked descending by $S(c_i, Q)$ and the top-$K$ segments (default $K=4$) are injected into the prompt with source file and chunk metadata.
+
+\subsection{Serverless Cryptographic Synchronization Model}
+To transfer API keys and custom provider endpoints across Rust, browser WebCrypto, and Kotlin Android without an intermediary server, Lontar derives a 256-bit symmetric key $K$ from a user PIN (minimum 4 characters) and a fresh 128-bit random salt $S_{\text{salt}}$ using PBKDF2-HMAC-SHA256 with $c = 210{,}000$ iterations \cite{nist2025sp80063b4}. Since each HMAC-SHA256 invocation executes two SHA-256 compression calls, an offline brute-force adversary searching a PIN space of cardinality $N_{\text{PIN}}$ incurs worst-case ($W_{\text{max}}$) and average ($W_{\text{avg}}$) work factors:
+\begin{equation}
+\label{eq:ie-kdf}
+W_{\text{max}} = 2 \cdot c \cdot N_{\text{PIN}}, \qquad W_{\text{avg}} = c \cdot N_{\text{PIN}}.
+\end{equation}
+For a 6-digit numeric PIN ($N_{\text{PIN}} = 10^6$), $W_{\text{max}} = 4.2 \times 10^{11}$ SHA-256 operations per captured QR payload, while the 128-bit random salt defeats precomputed rainbow tables.
+
+The compact JSON configuration payload is optionally compressed via \texttt{deflate-raw} into $P_z$ and encrypted under AES-256-GCM \cite{gueron2025dndk} using a fresh 96-bit random IV ($|V_{\text{IV}}| = 12$~bytes) and profile-bound Additional Authenticated Data (\texttt{lontar-sync-v1} for standard \texttt{lontar1.} bundles versus \texttt{lontar-sync-v1z} for QR \texttt{lontar1z.} bundles). The resulting ciphertext byte length $|C|$ and Base64url QR string length $L_{\text{QR}}$ obey:
+\begin{equation}
+\label{eq:ie-aead}
+|C| = |P_z| + |T_{\text{auth}}|, \quad
+L_{\text{QR}} = L_{\text{pre}} + \left\lceil \frac{4|S_{\text{salt}}|}{3} \right\rceil + \left\lceil \frac{4|V_{\text{IV}}|}{3} \right\rceil + \left\lceil \frac{4|C|}{3} \right\rceil + 2
+\end{equation}
+where $|T_{\text{auth}}| = 16$~bytes is the 128-bit GCM authentication tag, $L_{\text{pre}} = 9$ for \texttt{lontar1z.}, and $+2$ accounts for dot delimiters. Any single-bit alteration or profile swap causes deterministic tag verification failure prior to plaintext decoding.
+
+\subsection{Code Coverage and Runtime Efficiency Metrics}
+Empirical verification evaluates instrumented line, function, and region code coverage ($Cov_{\text{line}}, Cov_{\text{func}}, Cov_{\text{reg}}$) together with relative idle memory reduction ($\eta_{\text{RAM}}$) against interpreted baselines:
+\begin{equation}
+\label{eq:ie-metrics}
+Cov_{\text{line}} = \frac{L_{\text{exec}}}{L_{\text{total}}} \times 100\%, \qquad
+\eta_{\text{RAM}} = \frac{M_{\text{base}} - M_{\text{Lontar}}}{M_{\text{base}}} \times 100\%
+\end{equation}
+where $L_{\text{exec}}$ and $L_{\text{total}}$ denote executed and total executable lines reported by \texttt{llvm-cov} or Node.js coverage, while $M_{\text{Lontar}}$ and $M_{\text{base}}$ represent idle resident set size (RSS) in megabytes.
+
+\section{Multi-Platform Implementation}
+\label{sec:implementation}
+The Lontar v4.2 codebase comprises 57 Rust source files (28,317 lines of code) and 11 Rust integration test files (4,212 lines) in \texttt{crootagent}, 10,281 lines of React~19/Vite~6 JavaScript in \texttt{lontar}, and 8,614 lines of Kotlin MVVM code in \texttt{crootagent-mobile}.
+
+\subsection{Six-Table Embedded SQLite CRUD Engine}
+The persistence layer in \texttt{src/db.rs} uses statically bundled \texttt{rusqlite~0.31} and enforces \texttt{PRAGMA foreign\_keys = ON} on every connection open. Six relational tables manage the full CRUD lifecycle: \texttt{sessions} (UUID~v4 primary key, metadata, token totals), \texttt{documents} (foreign key to \texttt{sessions} with \texttt{ON DELETE CASCADE} and 64-hex SHA-256 \texttt{file\_hash}), \texttt{document\_chunks} (cascade child storing chunk indices, text, and token estimates), \texttt{providers} (auto-seeded catalog of eight free providers ordered by priority), \texttt{test\_logs} (automated audit trail of \texttt{cargo test} outcomes and execution duration), and \texttt{media\_assets} (cascade child storing multimodal image, audio, and video metadata).
+
+Two integration safeguards guarantee data integrity across upgrades and directory hierarchies: (1) \texttt{ensure\_documents\_file\_hash\_column} inspects \texttt{PRAGMA table\_info} to migrate legacy databases non-destructively, and (2) \texttt{ensure\_session} executes an idempotent \texttt{INSERT OR IGNORE} prior to attaching documents or media to legacy JSON sessions, while \texttt{find\_document\_by\_exact\_path} prevents same-named files in distinct directories from colliding during SHA-256 re-indexing.
+
+\subsection{Smart Multi-LLM Router and Health Registry}
+The routing subsystem (\texttt{src/router.rs} and \texttt{src/provider/*}) unifies OpenAI-compatible, Anthropic Messages, and native Google Gemini streaming adapters behind a single asynchronous \texttt{LlmProvider} trait. Before dispatching a request, \texttt{build\_candidate\_list} orders the user's active provider followed by configured healthy backups, filtering candidates by attachment modality (\emph{vision} or \emph{video}). An in-memory \texttt{HealthRegistry} classifies errors into five deterministic states---\texttt{Ready}, \texttt{QuotaExhausted} (HTTP~429), \texttt{Unavailable} (HTTP~404), \texttt{AuthError} (HTTP~401/403), and \texttt{NetworkError}---enabling immediate automatic failover while surfacing transparent \texttt{FailoverInfo} notices in the UI.
+
+\subsection{OpenCode TUI, Safe Atomic Tools, and Companion Clients}
+The interactive terminal interface built on \texttt{ratatui~0.29} and \texttt{crossterm~0.28} provides a three-zone OpenCode layout with explicit cost badges (\texttt{Free}~$\cdot$~\texttt{Rp0} or \texttt{Paid}~$\cdot$~\texttt{BYOK}), slash-command and \texttt{@doc} SQLite fallback autocomplete, and asynchronous background test execution (\texttt{/test}). Destructive tools (\texttt{write\_file}, \texttt{edit\_file}, \texttt{run\_command}) compute line-by-line diffs via the \texttt{similar} crate, snapshot original contents into a \texttt{FileCheckpoint} stack for \texttt{/undo}, and require explicit HITL confirmation across four permission levels (\texttt{RequestReview}, \texttt{Default}, \texttt{Auto}, \texttt{Turbo}). Once approved, \texttt{WriteFileTool} writes to a hidden sibling temporary file (\texttt{.lontar\_tmp\_<uuid>}) and commits atomically via \texttt{fs::rename} to prevent partial-write corruption. Fig.~\ref{fig:cli-screenshot} shows live terminal execution of version verification, subcommand help, and environment diagnostics (\texttt{lontar doctor}) on the compiled v4.2 binary.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{images/lontar_cli_doctor.png}
+    \caption{Live terminal capture of compiled Lontar CLI v4.2 verifying version metadata, 16 \texttt{clap} subcommands, and \texttt{lontar doctor} local environment diagnostics.}
+    \label{fig:cli-screenshot}
+\end{figure}
+
+Companion clients enforce strict cross-platform interoperability without backend infrastructure. The Web Console (\texttt{syncBundle.js}, \texttt{providers.js}) uses native \texttt{SubtleCrypto} and \texttt{CompressionStream('deflate-raw')} alongside a browser CORS compatibility matrix (\texttt{checkBrowserCorsSupport}). The Android Client (\texttt{SyncBundleCodec.kt}) enforces an import-only security posture backed by \texttt{EncryptedSharedPreferences}, portrait-locked ZXing QR scanning (\texttt{PortraitCaptureActivity}), automatic \texttt{BiometricPrompt} lock on backgrounding, and rate-limit-free GitHub update checks via \texttt{HEAD releases/latest} redirects.
+
+\section{Experimental Evaluation and Code Coverage}
+\label{sec:evaluation}
+We evaluated Lontar v4.2 across four complementary dimensions: functional scenario verification (TC-01--TC-10), ecosystem-wide unit and integration test suites, native runtime resource benchmarks, and compiler-instrumented code coverage.
+
+\subsection{Functional Scenarios and Ecosystem Test Suite}
+Ten core functional test cases (TC-01 through TC-05 for Module~A covering configuration/permissions, SQLite CRUD/cascades, HTTP~429/404 mock failover, deterministic \texttt{lontar1.}/\texttt{lontar1z.} crypto vectors, and doctor/media/MCP; TC-06 through TC-10 for Module~B covering PDF/MD SHA-256 ingestion, chunking edge cases, \texttt{STUDY\_GUIDE.md}/\texttt{PRD.md}/\texttt{TASKLIST.md} synthesis, OpenCode TUI badges/\texttt{@doc} fallback, and atomic HITL diff preview) were executed alongside all platform test suites. As summarized in Table~\ref{tab:tests}, all 153 test cases across Rust (98), JavaScript Web Console (27), and Kotlin Android (28) achieved a 100\% pass rate with zero failures.
+
+\begin{table}[!t]
+\centering
+\caption{Cross-Platform Automated Test Suite Results for Lontar v4.2}
+\label{tab:tests}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{2.95cm} c c c L{2.55cm}}
+\toprule
+\textbf{Test Suite / Platform} & \textbf{Runner} & \textbf{Pass} & \textbf{Fail} & \textbf{Primary Scope} \\
+\midrule
+Rust Unit (\texttt{lib}, \texttt{main}) & \texttt{cargo} & 10 & 0 & UTF-8, syntax, QR, semver \\
+\texttt{test\_config}, \texttt{test\_sync} & \texttt{cargo} & 10 & 0 & TOML, AES-GCM vectors \\
+\texttt{test\_db}, \texttt{test\_session} & \texttt{cargo} & 8 & 0 & 6-table CRUD, migrations \\
+\texttt{test\_document}, \texttt{modul\_b} & \texttt{cargo} & 12 & 0 & PDF/DOCX, SHA-256, TC-06--10 \\
+\texttt{test\_media}, \texttt{test\_tools} & \texttt{cargo} & 25 & 0 & 13 tools, MCP, HITL diff \\
+\texttt{test\_router.rs} & \texttt{cargo} & 17 & 0 & 429 failover, streaming, undo \\
+\texttt{test\_tui\_*} (2 files) & \texttt{cargo} & 16 & 0 & Markdown, slash/\texttt{@}, scroll \\
+Web Console (\texttt{*.test.mjs}) & \texttt{node} & 27 & 0 & CORS, SSE, WebCrypto, DOCX \\
+Android (\texttt{test/*.kt}) & \texttt{gradle} & 28 & 0 & JCE decrypt, MVVM, backup \\
+\midrule
+\textbf{Total Ecosystem v4.2} & \textbf{3 OS/VM} & \textbf{153} & \textbf{0} & \textbf{100\% Pass Rate} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Runtime Resource Benchmarks and Code Coverage}
+Empirical footprint measurements on the release binary (\texttt{aarch64-apple-darwin}, macOS Apple Silicon) recorded an idle RSS of 8.66~MB (8,864~KB via \texttt{ps -o rss=} under \texttt{lontar chat --classic}), an average startup latency of 4.98~ms (range 3.94--10.99~ms across 10 consecutive \texttt{lontar --version} runs), and a self-contained binary size of 15.7~MB (14.99~MiB). Applying \eqref{eq:ie-metrics} against a conservative 150~MB interpreted baseline yields $\eta_{\text{RAM}} = 94.23\%$ memory savings (97.11\% against 300~MB).
+
+Code coverage was measured via LLVM instrumentation (\texttt{rustc -C instrument-coverage}, \texttt{llvm-profdata}, \texttt{llvm-cov}) across all 56 instrumented Rust source files and \texttt{node --experimental-test-coverage} on the Web Console. Table~\ref{tab:coverage} and Fig.~\ref{fig:evaluation} summarize module-level coverage and resource efficiency. Core domain modules consistently achieved high line coverage: \texttt{db.rs} reached 93.10\% (432/464 lines), \texttt{sync.rs} 81.45\% (527/647), \texttt{tools/} 79.91\% (1,384/1,732), \texttt{document.rs} 79.36\% (446/562), \texttt{router}/\texttt{mcp} 73.86\% (599/811), and Lontar Web Console 83.77\% overall (\texttt{i18n.js} 97.94\%, \texttt{storage.js} 97.49\%, \texttt{syncBundle.js} 93.37\%). Across the full Rust crate, total line coverage stands at 41.19\% (8,172/19,838 lines) because 6,963 lines reside in interactive pseudo-TTY rendering (\texttt{src/tui/render/*}), terminal event loops (\texttt{src/tui/events.rs}), and CLI I/O wrappers (\texttt{src/commands/*}). Continuous coverage auditing is automated via \texttt{.github/workflows/coverage.yml} running \texttt{cargo-llvm-cov} and \texttt{cargo-tarpaulin} alongside four-target multi-OS releases \cite{decan2022gha}.
+
+\begin{table}[!t]
+\centering
+\caption{Empirical Code Coverage Summary Across Lontar v4.2 Modules}
+\label{tab:coverage}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{3.15cm} r r r L{2.15cm}}
+\toprule
+\textbf{Module / Platform} & \textbf{Hit} & \textbf{Total} & \textbf{Line \%} & \textbf{Key Highlights} \\
+\midrule
+SQLite CRUD (\texttt{db.rs}) & 432 & 464 & 93.10\% & 6 tables \& migrations \\
+Crypto \& QR (\texttt{sync.rs}) & 527 & 647 & 81.45\% & \texttt{lontar1.} \& \texttt{1z.} \\
+Local Tools (\texttt{tools/}) & 1,384 & 1,732 & 79.91\% & \texttt{find\_files} 93.2\% \\
+Document RAG (\texttt{document.rs}) & 446 & 562 & 79.36\% & PDF, DOCX, SHA-256 \\
+Router \& MCP & 599 & 811 & 73.86\% & 429 failover, stdio \\
+Core Domain Subtotal (37 files) & 8,120 & 12,875 & 63.07\% & Non-TTY core logic \\
+Total Rust Crate (56 files) & 8,172 & 19,838 & 41.19\% & Incl. 6,963 TTY lines \\
+Web Console (ESM, 8 files) & 27 tests & -- & 83.77\% & \texttt{syncBundle} 93.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/evaluation_charts.pdf}
+    \caption{Empirical evaluation of Lontar v4.2: (a) module-level line code coverage across Rust domain modules, Web Console, and total crate including interactive TTY layers against the 80\% target; (b) log-scale comparison of idle RAM, startup latency, and release binary size against typical Node.js/Python CLI baselines.}
+    \label{fig:evaluation}
+\end{figure*}
+
+\section{Discussion and Threats to Validity}
+\label{sec:discussion}
+Our empirical findings confirm two key software engineering lessons. First, consistent with Zhang \emph{et al.} \cite{zhang2024rustbugs}, while Rust's compiler prevented memory-safety defects across 28,317 lines of asynchronous code, integration testing uncovered real-world logic edge cases---such as foreign-key mismatches on legacy JSON sessions and path collisions between identically named files across directories---which were systematically resolved and locked under regression tests. Second, consistent with Ganji \emph{et al.} \cite{ganji2023coverage}, reporting aggregate crate coverage (41.19\%) alongside domain-layer coverage (63.07\%--93.10\%) provides an honest, transparent diagnostic view: isolating interactive Ratatui rendering behind \texttt{TestBackend} harnesses is the primary lever required to lift aggregate Rust coverage past 80\%.
+
+Several threats to validity warrant acknowledgment. First, \emph{external validity}: runtime benchmarks were captured on macOS ARM64; absolute millisecond latencies may vary on lower-clocked x86\_64 Windows or Linux hardware, though the order-of-magnitude advantage over interpreted runtimes holds structurally. Second, \emph{construct validity}: Android unit tests (28 JUnit tests, 100\% pass) currently verify behavioral correctness without an automated JaCoCo line-coverage plugin in Gradle. Third, \emph{retrieval scope}: lexical scoring in \eqref{eq:ie-score} prioritizes zero-dependency speed over synonym matching and does not yet perform optical character recognition (OCR) on scanned image-only PDFs.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+This paper presented Lontar v4.2, a native Rust command-line assistant and serverless multi-platform ecosystem uniting NotebookLM-style grounded document study with OpenCode-inspired agentic software engineering and zero-cost multi-LLM failover. Formalizing its overlapping chunking, lexical relevance scoring, PBKDF2/AES-256-GCM synchronization, and six-table ACID SQLite CRUD architecture demonstrated that high-rigor developer tooling can operate within an 8.66~MB idle memory footprint and 4.98~ms startup latency while maintaining 100\% pass rates across 153 cross-platform tests and up to 93.10\% core module line coverage.
+
+Future work will focus on four enhancements: (1) introducing headless \texttt{ratatui::backend::TestBackend} harnesses to raise aggregate Rust crate coverage above 80\%; (2) integrating automated JaCoCo coverage reporting into the Android Gradle CI pipeline; (3) extending \texttt{lontar1.} bundles with optional compressed session-history and grounded-chunk synchronization; and (4) incorporating SQLite FTS5 hybrid search and optional local OCR for scanned academic PDFs.
+
+\begin{thebibliography}{20}
+
+\bibitem{hou2024llm4se} X. Hou, Y. Zhao, Y. Liu, Z. Yang, K. Wang, L. Li, X. Luo, D. Lo, J. Grundy, and H. Wang, ``Large Language Models for Software Engineering: A Systematic Literature Review,'' \emph{ACM Transactions on Software Engineering and Methodology (TOSEM)}, vol. 33, no. 8, pp. 1--79, 2024, doi: 10.1145/3695988.
+
+\bibitem{gemini2024longcontext} Gemini Team, Google, ``Gemini 1.5: Unlocking Multimodal Understanding Across Millions of Tokens of Context,'' Google DeepMind, Tech. Rep., 2024, doi: 10.48550/arXiv.2403.05530.
+
+\bibitem{chen2024frugalgpt} L. Chen, M. Zaharia, and J. Zou, ``FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance,'' \emph{Transactions on Machine Learning Research (TMLR)}, 2024, doi: 10.48550/arXiv.2305.05176.
+
+\bibitem{ong2025routellm} I. Ong, A. Almahairi, V. Wu, W.-L. Chiang, T. Wu, J. E. Gonzalez, M. W. Kadous, and I. Stoica, ``RouteLLM: Learning to Route LLMs with Preference Data,'' in \emph{Proc. 13th Int. Conf. Learning Representations (ICLR)}, 2025, doi: 10.48550/arXiv.2406.18665.
+
+\bibitem{klabnik2023rust} S. Klabnik and C. Nichols, \emph{The Rust Programming Language}, 2nd ed. San Francisco, CA, USA: No Starch Press, 2023.
+
+\bibitem{louka2024rust} A. Louka, A. Dionysiou, and E. Athanasopoulos, ``Validating Memory Safety in Rust Binaries,'' in \emph{Proc. 17th Eur. Workshop Systems Security (EuroSec)}, 2024, pp. 8--14, doi: 10.1145/3642974.3652281.
+
+\bibitem{fan2024rag} W. Fan, Y. Ding, L. Ning, S. Wang, H. Li, D. Yin, T.-S. Chua, and Q. Li, ``A Survey on RAG Meeting LLMs: Towards Retrieval-Augmented Large Language Models,'' in \emph{Proc. 30th ACM SIGKDD Conf. Knowledge Discovery and Data Mining (KDD)}, 2024, pp. 6491--6501, doi: 10.1145/3637528.3671470.
+
+\bibitem{yang2024sweagent} J. Yang, C. E. Jimenez, A. Wettig, K. Lieret, S. Yao, K. Narasimhan, and O. Press, ``SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 37, 2024, doi: 10.52202/079017-1601.
+
+\bibitem{nist2025sp80063b4} D. Temoshok, N. Lefkovitz, R. Galluzzo, Y.-Y. Choong, A. Regenscheid, J. L. Fenton, and J. P. Richer, ``Digital Identity Guidelines: Authentication and Authenticator Management,'' Nat. Inst. Standards Technol. (NIST), Special Publication 800-63B-4, 2025, doi: 10.6028/NIST.SP.800-63B-4.
+
+\bibitem{gueron2025dndk} S. Gueron and T. Ristenpart, ``DNDK: Combining Nonce and Key Derivation for Fast and Scalable AEAD,'' IACR Cryptology ePrint Archive, Rep. 2025/785, 2025. [Online]. Available: https://eprint.iacr.org/2025/785.
+
+\bibitem{yao2023react} S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. R. Narasimhan, and Y. Cao, ``ReAct: Synergizing Reasoning and Acting in Language Models,'' in \emph{Proc. 11th Int. Conf. Learning Representations (ICLR)}, 2023, doi: 10.48550/arXiv.2210.03629.
+
+\bibitem{hou2025mcp} X. Hou, Y. Zhao, S. Wang, and H. Wang, ``Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions,'' arXiv preprint arXiv:2503.23278, 2025, doi: 10.48550/arXiv.2503.23278.
+
+\bibitem{mosqueira2023hitl} E. Mosqueira-Rey, E. Hern\'andez-Pereira, D. Alonso-R\'ios, J. Bobes-Bascar\'an, and \'A. Fern\'andez-Leal, ``Human-in-the-Loop Machine Learning: A State of the Art,'' \emph{Artificial Intelligence Review}, vol. 56, no. 4, pp. 3005--3054, 2023, doi: 10.1007/s10462-022-10246-w.
+
+\bibitem{gaffney2022sqlite} K. P. Gaffney, M. Prammer, L. Brasfield, D. R. Hipp, D. Kennedy, and J. M. Patel, ``SQLite: Past, Present, and Future,'' \emph{Proc. VLDB Endowment (PVLDB)}, vol. 15, no. 12, pp. 3535--3547, 2022, doi: 10.14778/3554821.3554842.
+
+\bibitem{schick2023toolformer} T. Schick, J. Dwivedi-Yu, R. Dess\`i, R. Raileanu, M. Lomeli, L. Zettlemoyer, N. Cancedda, and T. Scialom, ``Toolformer: Language Models Can Teach Themselves to Use Tools,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 36, 2023, pp. 68539--68551, doi: 10.48550/arXiv.2302.04761.
+
+\bibitem{qu2025chunking} R. Qu, R. Tu, and F. S. Bao, ``Is Semantic Chunking Worth the Computational Cost?'' in \emph{Findings Assoc. Comput. Linguistics: NAACL 2025}, 2025, pp. 5291--5314, doi: 10.18653/v1/2025.findings-naacl.114.
+
+\bibitem{zhang2024rustbugs} C. Zhang, Y. Feng, Y. Zhang, Y. Dai, and B. Xu, ``Beyond Memory Safety: An Empirical Study on Bugs and Fixes of Rust Programs,'' in \emph{Proc. IEEE 24th Int. Conf. Software Quality, Reliability and Security (QRS)}, 2024, pp. 272--283, doi: 10.1109/QRS62785.2024.00035.
+
+\bibitem{wang2024testing} J. Wang, Y. Huang, C. Chen, Z. Liu, S. Wang, and Q. Wang, ``Software Testing With Large Language Models: Survey, Landscape, and Vision,'' \emph{IEEE Transactions on Software Engineering (TSE)}, vol. 50, no. 4, pp. 911--936, 2024, doi: 10.1109/TSE.2024.3368208.
+
+\bibitem{ganji2023coverage} M. Ganji, S. Alimadadi, and F. Tip, ``Code Coverage Criteria for Asynchronous Programs,'' in \emph{Proc. 31st ACM Joint Eur. Software Engineering Conf. Symp. Foundations of Software Engineering (ESEC/FSE)}, 2023, pp. 1307--1319, doi: 10.1145/3611643.3616292.
+
+\bibitem{decan2022gha} A. Decan, T. Mens, P. R. Mazrae, and M. Golzadeh, ``On the Use of GitHub Actions in Software Development Repositories,'' in \emph{Proc. IEEE Int. Conf. Software Maintenance and Evolution (ICSME)}, 2022, pp. 235--245, doi: 10.1109/ICSME55016.2022.00029.
+
+\end{thebibliography}
+
+\begin{IEEEbiographynophoto}{Ahmad Zakky Nurfauzan}
+is currently pursuing the Applied Bachelor (D4) degree in Informatics Engineering at Universitas Logistik dan Bisnis Internasional (ULBI), Bandung, Indonesia. His engineering focus spans systems programming in Rust, multi-model AI routing architectures, embedded relational databases, cross-platform mobile and web clients, and automated CI/CD software engineering pipelines.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Izat Ibrahimovic Irawan}
+is currently pursuing the Applied Bachelor (D4) degree in Informatics Engineering at Universitas Logistik dan Bisnis Internasional (ULBI), Bandung, Indonesia. His interests include document ingestion pipelines, retrieval-augmented generation, interactive terminal user interfaces, Human-in-the-Loop software tooling, and automated software testing.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Rolly Maulana Awangga}
+received the B.Eng. and M.Eng. degrees in Informatics Engineering from Institut Teknologi Telkom, Bandung, Indonesia, where he is currently pursuing the Ph.D. degree in Informatics Engineering at Telkom University. He is an Associate Professor (Lektor Kepala) in the Study Program of Applied Bachelor (D4) in Informatics Engineering, Universitas Logistik dan Bisnis Internasional (ULBI), Bandung, Indonesia, and holds the Certified Artificial Intelligence Practitioner (CAIP) credential. His research interests include artificial intelligence, machine learning, data science, distributed systems, and software quality engineering.
+\end{IEEEbiographynophoto}
+
+\EOD
+\end{document}

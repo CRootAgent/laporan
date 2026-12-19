@@ -1,6 +1,6 @@
 Proses bisnis ekosistem Lontar dimulai dari tahap penyediaan kredensial penyedia AI gratis atau penyedia kustom (baik melalui perintah konfigurasi manual, kolam awal tanpa kunci lontar-free, maupun pemindaian kode QR terenkripsi antarperangkat), dilanjutkan dengan tahap ingesti berkas rujukan ke basis data lokal SQLite, hingga eksekusi siklus interaksi penalaran dan aksi (ReAct) secara waktu nyata di terminal CLI, konsol web, maupun aplikasi seluler Android. Pada setiap iterasi percakapan, sistem secara terkoordinasi menggabungkan pengayaan konteks dokumen (\textit{grounding}), perutean multi-model yang sadar kapabilitas modalitas beserta pengalihan otomatis saat terjadi galat batas laju permintaan (HTTP 429), penjagaan eksekusi perkakas lokal melalui pratinjau \textit{unified diff} dan persetujuan manusia (\textit{Human-in-the-Loop}), serta pencatatan riwayat sesi dan hasil pengujian kode. Gambaran menyeluruh proses bisnis dan aliran kendali utama ekosistem Lontar ditunjukkan pada Gambar~\ref{fig:proses-bisnis}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -30,13 +30,16 @@ Proses bisnis ekosistem Lontar dimulai dari tahap penyediaan kredensial penyedia
 
 \subsection{Analisis}
 
-Tahap analisis bertujuan memetakan secara terperinci seluruh kebutuhan perilaku yang harus diwujudkan oleh mesin inti Lontar CLI bersama komponen klien Web Console dan Android, mencakup analisis fungsi fungsional, pemetaan lengkap operasi CRUD pada basis data lokal SQLite, serta analisis batasan mutu non fungsional yang menjadi parameter keberhasilan sistem.
+Tahap analisis bertujuan memetakan secara terperinci seluruh kebutuhan perilaku yang harus diwujudkan oleh mesin inti Lontar CLI bersama komponen klien Web Console dan Android, mencakup analisis fungsi fungsional, pemetaan lengkap siklus operasi CRUD pada basis data lokal SQLite, serta analisis batasan mutu non fungsional yang menjadi parameter keberhasilan sistem.
 
 \subsubsection{Analisis Fungsi Fungsional}
 
 Analisis fungsi fungsional disusun berdasarkan identifikasi permasalahan pada Bab I dan pembagian lingkup kerja kolaboratif Modul A serta Modul B. Sebanyak 15 kelompok kebutuhan fungsional utama (F-01 hingga F-15) dipetakan beserta kapabilitas operasionalnya pada Tabel~\ref{tab:fungsional}.
 
-\begin{longtable}{>{\RaggedRight\arraybackslash}p{1.2cm} >{\RaggedRight\arraybackslash}p{3.0cm} >{\RaggedRight\arraybackslash}p{8.6cm}}
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{1.15cm} L{3.05cm} L{9.45cm}}
 \caption{Analisis Kebutuhan Fungsi Fungsional Ekosistem Lontar} \label{tab:fungsional} \\
 \toprule
 \textbf{Kode} & \textbf{Nama Fungsi} & \textbf{Deskripsi Kapabilitas Sistem} \\
@@ -53,7 +56,7 @@ F-01 & Antarmuka Terminal Ganda & Menyediakan antarmuka penuh Ratatui TUI bergay
 F-02 & Manajemen Sesi Persisten & Mendukung siklus pembuatan, pemuatan, penamaan ulang (rename), penyematan prioritas (pin), penghapusan satuan maupun massal, serta ekspor percakapan ke berkas Markdown dengan sinkronisasi idempoten antara JSON dan SQLite. \\
 F-03 & Ingesti Dokumen dan Validasi Hash & Mengekstrak isi tekstual berkas .pdf (berlabel penanda halaman [Halaman N]), .docx, .md, .txt, dan berkas kode sumber disertai penghitungan hash SHA-256 untuk mencegah duplikasi indeks atau memicu pengindeksan ulang ketika isi berkas berubah. \\
 F-04 & Pemotongan dan Grounding Konteks & Memecah teks dokumen hasil ekstraksi menjadi potongan bertumpuk (\textit{overlapping chunks}) di SQLite serta menyisipkan kutipan paling relevan ke prompt inferensi, termasuk mekanisme fallback rujukan inline @doc dari basis data lokal. \\
-F-05 & Generator Artefak Belajar & Menyediakan perintah study-guide, prd, dan tasklist baik melalui subperintah CLI maupun perintah garis miring TUI untuk menghasilkan berkas fisik STUDY\_GUIDE.md, PRD.md, dan TASKLIST.md serta menyinkronkan checklist tugas. \\
+F-05 & Generator Artefak Belajar & Menyediakan perintah study-guide, prd, dan tasklist baik melalui subperintah CLI maupun perintah garis miring TUI untuk menghasilkan berkas fisik STUDY\_\allowbreak GUIDE.md, PRD.md, dan TASKLIST.md serta menyinkronkan checklist tugas. \\
 F-06 & Perutean Multi-LLM Gratis & Menghubungkan pengguna ke kolam awal tanpa kunci (lontar-free), delapan penyedia gratis bawaan (Groq, Gemini, OpenRouter, DeepSeek, GitHub Models, SambaNova, Mistral, Ollama), serta penyedia kustom kompatibel OpenAI, Anthropic, dan Gemini. \\
 F-07 & Failover Cerdas HTTP 429 & Mendeteksi galat batas laju permintaan (HTTP 429), model tidak tersedia (HTTP 404), maupun gangguan jaringan dan secara otomatis mengalihkan kueri ke penyedia cadangan sehat sambil mencatat status kesehatan endpoint di memori. \\
 F-08 & Perkakas Lokal dan Klien MCP & Menyediakan 13 perkakas bawaan (read\_file, write\_file, edit\_file, run\_command, list\_dir, grep\_search, find\_files, web\_search, web\_fetch, utilitas media, repo\_outline) serta klien Model Context Protocol (MCP) berbasis transportasi stdio. \\
@@ -65,39 +68,77 @@ F-13 & Sinkronisasi Terenkripsi QR & Mengekspor dan mengimpor paket kredensial A
 F-14 & Konsol Web Modern & Menyajikan aplikasi React dan Vite di peramban dengan deteksi kompabilitas CORS per penyedia, perenderan KaTeX dan Mermaid, penyorotan sintaks kode, serta pembangkit kode QR kompresi langsung di peramban. \\
 F-15 & Klien Android Import-Only & Menyajikan aplikasi Kotlin native dengan pemindai kode QR berorientasi potret, impor konfigurasi terenkripsi, penyimpanan Android Keystore, penguncian biometrik saat keluar latar depan, dan pencadangan riwayat sesi. \\
 \end{longtable}
+\endgroup
 
-Untuk memenuhi standar pemodelan operasi data terstruktur pada mata kuliah Proyek II (CRUD dan Code Coverage), seluruh siklus \textit{Create, Read, Update, Delete} (CRUD) yang dijalankan terhadap enam entitas tabel basis data lokal SQLite pada Lontar CLI dipetakan secara terinci menurut masukan, proses logika, dan keluarannya pada Tabel~\ref{tab:crud-mapping}.
+Sesuai fokus substansi Proyek II (Membedah CRUD dan Code Coverage), setiap siklus pengelolaan data (\textit{Create}, \textit{Read}, \textit{Update}, dan \textit{Delete}) pada basis data lokal SQLite Lontar CLI menerapkan alur validasi masukan, eksekusi kueri terparameterisasi, serta verifikasi keluaran yang teruji secara empiris. Keterkaitan keempat operasi CRUD tersebut terhadap mesin penyimpanan SQLite digambarkan secara konseptual pada Gambar~\ref{fig:siklus-crud}.
 
-\begin{longtable}{>{\RaggedRight\arraybackslash}p{2.4cm} c >{\RaggedRight\arraybackslash}p{2.5cm} >{\RaggedRight\arraybackslash}p{3.6cm} >{\RaggedRight\arraybackslash}p{2.4cm}}
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{0.92\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=1.1cm and 1.8cm,
+        op/.style={draw, rounded corners=4pt, minimum width=3.2cm, minimum height=0.95cm, align=center, font=\footnotesize},
+        db/.style={draw, cylinder, shape border rotate=90, aspect=0.28, minimum width=2.2cm, minimum height=1.35cm, align=center, fill=blue!8, font=\footnotesize},
+        arr/.style={-{Stealth[length=2.2mm]}, thick}
+    ]
+        \node[db] (sqlite) {SQLite DB\\lontar.db\\(6 Tabel ACID)};
+        \node[op, fill=green!8, above=1.0cm of sqlite] (create) {Create (Tambah Data)\\Validasi UUID \& SHA-256};
+        \node[op, fill=cyan!8, right=1.5cm of sqlite] (read) {Read (Tampil Data)\\Kueri Terurut \& Skor RAG};
+        \node[op, fill=orange!10, below=1.0cm of sqlite] (update) {Update (Ubah Data)\\Re-Index Hash, Rename, Pin};
+        \node[op, fill=red!8, left=1.5cm of sqlite] (delete) {Delete (Hapus Data)\\ON DELETE CASCADE};
+
+        \draw[arr] (create.east) -| node[pos=0.25, above, font=\scriptsize]{Validasi Input} (read.north);
+        \draw[arr] (read.south) |- node[pos=0.75, below, font=\scriptsize]{Query \& Skor} (update.east);
+        \draw[arr] (update.west) -| node[pos=0.25, below, font=\scriptsize]{Keluaran Teruji} (delete.south);
+        \draw[arr] (delete.north) |- node[pos=0.75, above, font=\scriptsize]{Siklus Baru} (create.west);
+
+        \draw[arr, dashed] (create) -- (sqlite);
+        \draw[arr, dashed] (read) -- (sqlite);
+        \draw[arr, dashed] (update) -- (sqlite);
+        \draw[arr, dashed] (delete) -- (sqlite);
+    \end{tikzpicture}}
+    \caption{Siklus Operasi CRUD (Create, Read, Update, Delete) pada Basis Data SQLite Lontar CLI}
+    \label{fig:siklus-crud}
+\end{figure}
+
+Pemetaan terinci seluruh operasi \textit{Create, Read, Update, Delete} (CRUD) terhadap keenam entitas tabel SQLite pada Lontar CLI menurut masukan, proses logika, dan keluarannya disajikan pada Tabel~\ref{tab:crud-mapping}.
+
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{2.2cm} c L{2.45cm} L{4.25cm} L{2.75cm}}
 \caption{Pemetaan Operasi CRUD pada Basis Data SQLite Lontar CLI} \label{tab:crud-mapping} \\
 \toprule
-\textbf{Entitas Tabel DB} & \textbf{Operasi} & \textbf{Masukan (\textit{Input})} & \textbf{Proses Logika Sistem} & \textbf{Keluaran (\textit{Output})} \\
+\textbf{Tabel DB} & \textbf{CRUD} & \textbf{Masukan (\textit{Input})} & \textbf{Proses Logika Sistem} & \textbf{Keluaran (\textit{Output})} \\
 \midrule
 \endfirsthead
 \multicolumn{5}{@{}l}{\normalsize Tabel \thetable\ Pemetaan Operasi CRUD pada Basis Data SQLite Lontar CLI (Lanjutan)} \\
 \toprule
-\textbf{Entitas Tabel DB} & \textbf{Operasi} & \textbf{Masukan (\textit{Input})} & \textbf{Proses Logika Sistem} & \textbf{Keluaran (\textit{Output})} \\
+\textbf{Tabel DB} & \textbf{CRUD} & \textbf{Masukan (\textit{Input})} & \textbf{Proses Logika Sistem} & \textbf{Keluaran (\textit{Output})} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-sessions & C, R, U, D & ID sesi UUID v4, nama judul, model aktif, total token & Membuat sesi baru atau sinkronisasi idempoten ensure\_session (INSERT OR IGNORE), membaca daftar sesi terurut, memperbarui judul, status pin, dan token, serta menghapus berantai. & Rekaman sesi tersinkron pada SQLite dan berkas JSON. \\
-documents & C, R, U, D & session\_id, path lengkap berkas lokal & Menghitung hash SHA-256 berkas; melewati re-indeks jika path dan hash identik, menghapus dan mengindeks ulang saat isi berubah (Update), membaca daftar dokumen sesi, atau menghapus dokumen terpilih. & Metadata dokumen unik per path berkas lengkap. \\
-document\_\allowbreak chunks & C, R, D & ID dokumen, daftar potongan teks, kueri teks & Menyimpan potongan teks bertumpuk beserta estimasi token; menghitung skor relevansi kemunculan kata kunci untuk blok sitasi; ikut terhapus otomatis melalui kaskade dokumen. & Segmen teks terurut menurut chunk\_index dan skor relevansi. \\
+sessions & C, R, U, D & ID sesi UUID v4, nama judul, model aktif, total token & Membuat sesi baru atau sinkronisasi idempoten ensure\_\allowbreak session (INSERT OR IGNORE), membaca daftar sesi terurut, memperbarui judul, pin, dan token, serta menghapus berantai. & Rekaman sesi tersinkron pada SQLite dan berkas JSON. \\
+documents & C, R, U, D & session\_id, path lengkap berkas lokal & Menghitung hash SHA-256 berkas; melewati re-indeks jika path dan hash identik, menghapus dan mengindeks ulang saat isi berubah (Update), membaca daftar dokumen sesi, atau menghapus satuan. & Metadata dokumen unik per path berkas lengkap. \\
+document\_\allowbreak chunks & C, R, D & ID dokumen, potongan teks, kueri teks & Menyimpan potongan teks bertumpuk beserta estimasi token; menghitung skor relevansi kemunculan kata kunci untuk blok sitasi; ikut terhapus otomatis melalui kaskade dokumen. & Segmen teks terurut menurut chunk\_index dan skor relevansi. \\
 providers & C, R & Katalog delapan penyedia gratis bawaan & Mengisi otomatis delapan penyedia awal (\textit{seeding}) ketika tabel masih kosong, lalu membaca katalog penyedia terurut menurut kolom priority untuk perutean. & Daftar prioritas model gratis siap digunakan router. \\
 test\_logs & C, R & session\_id, nama uji, status, stdout, durasi ms & Menyimpan catatan status PASS atau FAIL, ringkasan keluaran terminal, stempel waktu RFC3339, dan durasi eksekusi setiap kali lontar test atau /test selesai; membaca 50 riwayat terbaru. & Jejak audit pengujian historis di basis data lokal. \\
-media\_assets & C, R, D & Path gambar, audio, atau video, metadata media & Menyimpan metadata dimensi, durasi, dan tipe MIME per sesi (INSERT OR REPLACE), membaca katalog aset media sesi, serta menghapus aset ketika konteks dibersihkan. & Katalog aset media multimodal tervalidasi per sesi. \\
+media\_\allowbreak assets & C, R, D & Path gambar, audio, atau video, metadata media & Menyimpan metadata dimensi, durasi, dan tipe MIME per sesi (INSERT OR REPLACE), membaca katalog aset media sesi, serta menghapus aset ketika konteks dibersihkan. & Katalog aset media multimodal tervalidasi per sesi. \\
 \end{longtable}
+\endgroup
 
 \subsubsection{Analisis Non Fungsional}
 
 Di samping kapabilitas fungsional, ekosistem Lontar harus memenuhi enam parameter mutu non fungsional yang mencakup efisiensi memori, latensi inisialisasi, keamanan kredensial kriptografis, keselamatan eksekusi perkakas, portabilitas rilis lintas sistem operasi, serta keterujian kode. Spesifikasi target dan mekanisme pemenuhan tiap parameter non fungsional tersebut disajikan pada Tabel~\ref{tab:nonfungsional}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Analisis Kebutuhan Non Fungsional Ekosistem Lontar}
 \label{tab:nonfungsional}
-\begin{tabularx}{\textwidth}{l p{3.4cm} X}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{L{1.15cm} L{3.2cm} Y}
 \toprule
 \textbf{Kode} & \textbf{Aspek Mutu} & \textbf{Target dan Mekanisme Pemenuhan} \\
 \midrule
@@ -113,13 +154,54 @@ NF-06 & Keterujian dan Coverage & Seluruh modul logika domain diverifikasi rangk
 
 \subsection{Perancangan}
 
-Tahap perancangan menerjemahkan seluruh hasil analisis fungsional dan non fungsional ke dalam arsitektur navigasi menu, tata letak antarmuka pengguna, skema basis data relasional lengkap, serta rancangan logika dan diagram alir algoritma fungsi utama sistem.
+Tahap perancangan menerjemahkan seluruh hasil analisis fungsional dan non fungsional ke dalam arsitektur hierarki struktur menu, tata letak antarmuka pengguna, skema basis data relasional lengkap, serta rancangan logika dan diagram alir algoritma fungsi utama sistem.
 
 \subsubsection{Struktur Menu}
 
-Struktur menu dan navigasi ekosistem Lontar dirancang secara hierarkis agar mudah dioperasikan baik oleh pengguna terminal berpengalaman maupun mahasiswa yang berpindah antara desktop, peramban web, dan ponsel Android. Secara umum, interaksi terbagi atas tiga lapisan platform: (1) subperintah CLI berbasis pustaka clap yang mengelompokkan 16 perintah utama beserta sub-aksinya untuk otomasi dan pemakaian harian; (2) menu interaktif Ratatui TUI berbasis pintasan papan ketik dan perintah garis miring (/) yang memungkinkan pengendalian sesi, model, dokumen, dan pengujian tanpa keluar dari ruang kerja; serta (3) menu grafis ringkas pada Web Console dan Android Client yang mengusung alur impor konfigurasi siap pakai. Pemetaan lengkap kelompok subperintah CLI, pintasan TUI, dan navigasi klien disajikan pada Tabel~\ref{tab:struktur-menu}.
+Struktur menu dan navigasi ekosistem Lontar dirancang secara hierarkis agar mudah dioperasikan baik melalui subperintah baris perintah (CLI), pintasan papan ketik dan perintah garis miring pada antarmuka terminal interaktif (Ratatui TUI), maupun antarmuka grafis pada Lontar Web Console dan Android Client. Hirarki lengkap navigasi utama ekosistem Lontar digambarkan melalui diagram pohon struktur menu pada Gambar~\ref{fig:hierarki-menu}.
 
-\begin{longtable}{>{\RaggedRight\arraybackslash}p{2.9cm} >{\RaggedRight\arraybackslash}p{3.9cm} >{\RaggedRight\arraybackslash}p{6.0cm}}
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        level/.style={draw, rounded corners=3pt, align=center, font=\scriptsize, minimum height=0.72cm},
+        root/.style={level, fill=blue!12, minimum width=3.8cm},
+        cat/.style={level, fill=cyan!10, minimum width=3.05cm},
+        leaf/.style={level, fill=gray!6, minimum width=3.05cm, minimum height=1.25cm},
+        arr/.style={-{Stealth[length=2mm]}, thick}
+    ]
+        \node[root] (top) {Ekosistem Lontar v4.2\\(CLI, Web Console, Android)};
+
+        \node[cat, below left=0.85cm and 2.5cm of top] (c1) {Eksekusi \& Sesi\\(CLI / TUI)};
+        \node[cat, below left=0.85cm and -0.95cm of top] (c2) {Dokumen \& Sintesis\\(NotebookLM)};
+        \node[cat, below right=0.85cm and -0.95cm of top] (c3) {Router, Auth \&\\Sinkronisasi QR};
+        \node[cat, below right=0.85cm and 2.5cm of top] (c4) {Basis Data, Uji \&\\Diagnostik};
+
+        \node[leaf, below=0.65cm of c1] (l1) {run, chat, session\\Ctrl+P, Tab, Ctrl+S\\/model, /undo, /compact};
+        \node[leaf, below=0.65cm of c2] (l2) {context add/list/remove\\study-guide, prd, tasklist\\@doc, Ctrl+T, Ctrl+G};
+        \node[leaf, below=0.65cm of c3] (l3) {auth login/custom, models\\config export -{}-qr -{}-open\\Web QR \& Android Scan};
+        \node[leaf, below=0.65cm of c4] (l4) {db stats/providers/logs\\test -{}-coverage, /test\\doctor, update, skill, media};
+
+        \draw[arr] (top.south) -- ++(0,-0.35) -| (c1.north);
+        \draw[arr] (top.south) -- ++(0,-0.35) -| (c2.north);
+        \draw[arr] (top.south) -- ++(0,-0.35) -| (c3.north);
+        \draw[arr] (top.south) -- ++(0,-0.35) -| (c4.north);
+
+        \draw[arr] (c1) -- (l1);
+        \draw[arr] (c2) -- (l2);
+        \draw[arr] (c3) -- (l3);
+        \draw[arr] (c4) -- (l4);
+    \end{tikzpicture}}
+    \caption{Diagram Hierarki Struktur Menu Lontar CLI, TUI, dan Klien Lintas Platform}
+    \label{fig:hierarki-menu}
+\end{figure}
+
+Pemetaan terinci seluruh kelompok subperintah CLI berbasis pustaka clap (16 subperintah utama), pintasan papan ketik Ratatui TUI, perintah garis miring inline, serta navigasi grafis pada Web Console dan Android Client disajikan pada Tabel~\ref{tab:struktur-menu}.
+
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{2.85cm} L{4.2cm} L{6.6cm}}
 \caption{Struktur Menu Subperintah CLI, Pintasan TUI, dan Navigasi Klien Lontar} \label{tab:struktur-menu} \\
 \toprule
 \textbf{Kelompok Menu} & \textbf{Perintah / Pintasan} & \textbf{Fungsi Operasional Utama} \\
@@ -134,18 +216,19 @@ Struktur menu dan navigasi ekosistem Lontar dirancang secara hierarkis agar muda
 \endfoot
 Eksekusi dan Sesi CLI & run, chat [-{}-classic], session \{list, new, show, delete, pin, rename, export\} & Menjalankan prompt satu baris (termasuk -{}-json dan -{}-quiet), membuka TUI atau REPL klasik, serta mengelola siklus hidup sesi percakapan. \\
 Autentikasi dan Konfigurasi & auth \{login, custom, guide, list, logout, remove-model\}, config \{show, set, init, language, export, import\}, models & Mengatur kunci API delapan penyedia gratis maupun endpoint kustom, mengubah bahasa, serta mengekspor/mengimpor paket terenkripsi dan kode QR. \\
-Konteks dan Artefak Belajar & context \{add, list, remove, clear\}, study-guide, prd, tasklist, guide & Mengindeks berkas PDF/DOCX/MD ke SQLite, membersihkan dokumen rujukan, dan membangkitkan berkas fisik STUDY\_GUIDE.md, PRD.md, dan TASKLIST.md. \\
+Konteks dan Artefak Belajar & context \{add, list, remove, clear\}, study-guide, prd, tasklist, guide & Mengindeks berkas PDF/DOCX/MD ke SQLite, membersihkan dokumen rujukan, dan membangkitkan berkas fisik STUDY\_\allowbreak GUIDE.md, PRD.md, dan TASKLIST.md. \\
 Basis Data, Uji, dan Diagnostik & db \{stats, providers, logs\}, test [-{}-coverage], skill \{list, install, mode, remove\}, media \{inspect, preview, extract-frames, extract-audio, trim, convert, generate, list\}, doctor, update [-{}-check] & Menampilkan statistik SQLite dan riwayat uji, mengeksekusi cargo test dan coverage, mengelola paket keahlian (skills), mengolah media multimodal, mengaudit lingkungan, dan memeriksa rilis terbaru. \\
 Pintasan Interaktif Ratatui TUI & Ctrl+P, Tab, Ctrl+X m, Ctrl+S, Ctrl+T, Ctrl+G, Ctrl+O, Ctrl+U, Ctrl+V & Membuka palet perintah, mengalihkan mode Build/Plan/Study, memilih model instan, mengelola sesi, melihat dokumen dan tasklist, meninjau media, mengatur tingkat izin HITL, memantau token, dan menempel gambar papan klip. \\
 Perintah Inline TUI dan REPL & /help, /model, /context add|list|remove, /study-guide, /prd, /tasklist, /test, /qr, /undo, /compact & Mengeksekusi seluruh operasi utama langsung dari kotak komposer terminal disertai pelengkapan otomatis (autocomplete) perintah dan rujukan @doc. \\
 Navigasi Web dan Android & Bilah sisi sesi, Pemilih Model/Mode, Modal Ekspor/Impor QR, Pemindai QR Potret, Kunci Biometrik & Web Console menyediakan deteksi CORS, tombol Buat QR dan Salin, serta pratinjau KaTeX/Mermaid; Android Client memusatkan pengaturan pada impor QR/berkas dan penguncian layar biometrik. \\
 \end{longtable}
+\endgroup
 
 \subsubsection{Antarmuka}
 
 Perancangan antarmuka terminal Lontar CLI mengadopsi pola tata letak modular bergaya OpenCode yang menyeimbangkan kepadatan informasi teknis dan keterbacaan visual. Layar terminal dibagi menjadi tiga zona terstruktur: bilah status atas yang selalu menampilkan identitas versi, sesi aktif, mode kerja (Build, Plan, atau Study), penyedia aktif, serta lencana biaya (Free \textperiodcentered\ Rp0); area riwayat percakapan utama yang mendukung perenderan Markdown terformat (tabel, blok kode tersorot sintaks, serta modal pratinjau \textit{unified diff} ketika perkakas destruktif meminta persetujuan HITL); dan kartu komposer masukan di bagian bawah yang menampilkan penghitung karakter, model aktif, serta daftar pelengkapan otomatis untuk perintah garis miring dan simbol @. Rancangan tata letak antarmuka terminal tersebut disajikan pada Gambar~\ref{fig:antarmuka-tui}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[font=\scriptsize]
@@ -187,7 +270,7 @@ Selain antarmuka terminal CLI, perancangan antarmuka komponen pendamping lintas 
 
 Lontar CLI memanfaatkan mesin basis data relasional tersemat SQLite yang tersimpan sebagai berkas tunggal di direktori data standar sistem operasi (id.lontar.lontar/lontar.db pada macOS, \textasciitilde/.local/share/lontar/lontar.db pada Linux, atau direktori AppData standar pada Windows). Setiap koneksi basis data secara otomatis mengeksekusi perintah PRAGMA foreign\_keys = ON guna memastikan keutuhan referensial antar tabel terjaga secara konsisten. Keterhubungan kardinalitas dan kunci relasional di antara keenam tabel inti digambarkan melalui \textit{Entity Relationship Diagram} (ERD) pada Gambar~\ref{fig:erd-lontar}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -277,7 +360,10 @@ Lontar CLI memanfaatkan mesin basis data relasional tersemat SQLite yang tersimp
 
 Rincian spesifikasi kolom, tipe data, batasan integritas, serta peran operasional masing-masing dari enam tabel pada berkas src/db.rs dirangkum pada Tabel~\ref{tab:skema-db}. Sebagai pelengkap basis data relasional tersebut, riwayat pesan percakapan lengkap (termasuk panggilan perkakas, atribusi model, mode sesi, dan lampiran media) disimpan secara portabel dalam berkas JSON per sesi di direktori sesi lokal. Pada platform pendamping, Lontar Web Console menggunakan pembungkus penyimpanan localStorage berawalan croot\_ dengan dukungan pembersihan kedaluwarsa, sedangkan Lontar Android Client menyimpan kredensial pada EncryptedSharedPreferences yang terikat ke Android Keystore serta riwayat obrolan terenkripsi di penyimpanan internal perangkat.
 
-\begin{longtable}{>{\RaggedRight\arraybackslash}p{2.6cm} >{\RaggedRight\arraybackslash}p{2.8cm} >{\RaggedRight\arraybackslash}p{3.0cm} >{\RaggedRight\arraybackslash}p{3.9cm}}
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{2.25cm} L{3.15cm} L{3.35cm} L{4.6cm}}
 \caption{Spesifikasi Struktur Tabel Basis Data SQLite Lontar CLI} \label{tab:skema-db} \\
 \toprule
 \textbf{Tabel} & \textbf{Kolom} & \textbf{Tipe dan Batasan} & \textbf{Fungsi Penyimpanan Data} \\
@@ -295,17 +381,18 @@ documents & id, session\_id, file\_path, file\_type, file\_size, file\_hash, chu
 document\_\allowbreak chunks & id, document\_id, chunk\_index, content, token\_estimate & INTEGER PK AUTOINCREMENT, FK ke documents(id) ON DELETE CASCADE & Menyimpan potongan teks bertumpuk secara berurutan beserta perkiraan jumlah token untuk perhitungan skor relevansi grounding. \\
 providers & id, name, display\_name, is\_free, base\_url, default\_model, priority & TEXT PK, INTEGER DEFAULT 1, INTEGER DEFAULT 10 & Menyimpan katalog delapan penyedia LLM gratis bawaan yang di-seed otomatis dengan urutan prioritas perutean awal. \\
 test\_logs & id, session\_id, test\_name, status, output, duration\_ms, timestamp & INTEGER PK AUTOINCREMENT, TEXT NOT NULL, INTEGER NOT NULL & Menyimpan rekam jejak audit eksekusi pengujian otomatis (cargo test dan cargo tarpaulin) beserta status PASS/FAIL dan durasinya. \\
-media\_assets & id, session\_id, file\_path, media\_kind, mime\_type, width, height, duration\_secs & TEXT PK, FK ke sessions(id) ON DELETE CASCADE & Menyimpan metadata dimensi piksel, durasi, dan tipe MIME dari berkas gambar, audio, maupun video yang dilampirkan pada sesi. \\
+media\_\allowbreak assets & id, session\_id, file\_path, media\_kind, mime\_type, width, height, duration\_secs & TEXT PK, FK ke sessions(id) ON DELETE CASCADE & Menyimpan metadata dimensi piksel, durasi, dan tipe MIME dari berkas gambar, audio, maupun video yang dilampirkan pada sesi. \\
 \end{longtable}
+\endgroup
 
 \subsubsection{Logika Fungsi/Algoritma Fungsi}
 
 Perancangan logika dan algoritma inti ekosistem Lontar dibagi ke dalam enam mekanisme operasional utama yang saling melengkapi, masing-masing dilengkapi diagram alir formal untuk memetakan jalur eksekusi normal maupun penanganan kondisi galat.
 
 \paragraph{1. Algoritma Ingesti SHA-256, Normalisasi Teks, dan Chunking Bertumpuk}
-Ketika pengguna mengeksekusi perintah lontar context add pada sebuah berkas rujukan, fungsi DocumentEngine::ingest\_file memverifikasi bahwa jalur menunjuk ke berkas reguler yang dapat dibaca, kemudian menghitung sidik jari kriptografis SHA-256 penuh dari byte mentah berkas tersebut. Sistem selanjutnya memanggil db.find\_document\_by\_exact\_path berdasarkan pasangan session\_id dan jalur berkas lengkap agar berkas dengan nama serupa pada direktori berbeda tidak saling menimpa. Apabila dokumen telah tercatat dan nilai file\_hash identik, sistem langsung mengembalikan entitas tersimpan secara idempoten tanpa mengulang proses ekstraksi. Sebaliknya, apabila berkas baru atau isinya telah berubah, indeks lama dihapus lebih dulu sebelum ekstraksi teks dijalankan menggunakan parser lopdf berlabel [Halaman N] (dilengkapi fallback stream parser), ekstraktor XML berkas .docx terkompresi flate2, atau pembaca teks langsung untuk .md, .txt, dan kode sumber. Teks hasil ekstraksi dibersihkan dari karakter kontrol tak kasat mata oleh normalize\_extracted\_text lalu dipecah oleh chunk\_text dengan ukuran potongan 800 kata dan tumpang tindih 100 kata mengikuti langkah aman $\max(1, W_c - W_o)$. Pada fase pengambilan konteks, skor relevansi potongan dihitung berdasarkan frekuensi kecocokan kata kunci kueri yang telah dibersihkan tanda bacanya. Alur kerja algoritma ingesti ini disajikan pada Gambar~\ref{fig:flow-ingesti}.
+Ketika pengguna mengeksekusi perintah lontar context add pada sebuah berkas rujukan, fungsi DocumentEngine::ingest\_file memverifikasi bahwa jalur menunjuk ke berkas reguler yang dapat dibaca, kemudian menghitung sidik jari kriptografis SHA-256 penuh dari byte mentah berkas tersebut. Sistem selanjutnya memanggil db.find\_document\_by\_exact\_path berdasarkan pasangan session\_id dan jalur berkas lengkap agar berkas dengan nama serupa pada direktori berbeda tidak saling menimpa. Apabila dokumen telah tercatat dan nilai file\_hash identik, sistem langsung mengembalikan entitas tersimpan secara idempoten tanpa mengulang proses ekstraksi. Sebaliknya, apabila berkas baru atau isinya telah berubah, indeks lama dihapus lebih dulu sebelum ekstraksi teks dijalankan menggunakan parser lopdf berlabel [Halaman N] (dilengkapi fallback stream parser), ekstraktor XML berkas .docx terkompresi flate2, atau pembaca teks langsung untuk .md, .txt, dan kode sumber. Teks hasil ekstraksi dibersihkan dari karakter kontrol tak kasat mata oleh normalize\_extracted\_text lalu dipecah oleh chunk\_text mengikuti Persamaan~\eqref{eq:chunk-step} dan Persamaan~\eqref{eq:chunk-count} dengan ukuran potongan 800 kata dan tumpang tindih 100 kata. Pada fase pengambilan konteks, skor relevansi potongan dihitung melalui Persamaan~\eqref{eq:relevance-score}. Alur kerja algoritma ingesti ini disajikan pada Gambar~\ref{fig:flow-ingesti}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -334,7 +421,7 @@ Ketika pengguna mengeksekusi perintah lontar context add pada sebuah berkas ruju
 \paragraph{2. Algoritma Perutean Multi-Model dan Failover Cerdas HTTP 429}
 Setiap permintaan inferensi yang disertai pesan riwayat dan lampiran media opsional diproses oleh LlmRouter::build\_candidate\_list untuk menyusun antrean kandidat penyedia yang sah. Urutan kandidat selalu memprioritaskan penyedia aktif pengguna terlebih dahulu, diikuti penyedia cadangan lain yang telah dikonfigurasi dan berstatus sehat. Apabila permintaan membawa lampiran gambar atau video, sistem menyaring kandidat hanya pada model yang mendukung modalitas terkait (\textit{vision} atau \textit{video}); pada Lontar Web Console, filter tambahan turut memeriksa matriks kompabilitas CORS peramban. Jika panggilan streaming HTTP ke adaptor OpenAI, Anthropic, atau Gemini gagal akibat batas kuota habis (HTTP 429), model tidak ditemukan (HTTP 404), atau kegagalan jaringan, HealthRegistry mengklasifikasikan galat ke dalam lima status kesehatan (Ready, QuotaExhausted, Unavailable, AuthError, NetworkError), lalu router secara otomatis mengalihkan permintaan ke kandidat sehat berikutnya sembari menyertakan objek FailoverInfo agar pengguna mengetahui pengalihan secara transparan. Alur logika perutean dan failover ini digambarkan pada Gambar~\ref{fig:flow-router}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -367,7 +454,7 @@ Setiap permintaan inferensi yang disertai pesan riwayat dan lampiran media opsio
 \paragraph{3. Algoritma Penulisan Atomik, Edit Multi-Hunk, dan HITL Diff Preview}
 Untuk mencegah kerusakan berkas akibat penulisan terpotong sekaligus menjamin model kecerdasan buatan tidak memodifikasi kode tanpa pengawasan manusia, modul perkakas memisahkan tahap evaluasi izin, pratinjau selisih, pencadangan titik pulih, dan komitmen atomik. Pertama, Agent::handle\_tool\_call memeriksa ToolRegistry::requires\_approval berdasarkan empat tingkat izin (RequestReview, Default, Auto, Turbo), termasuk deteksi perintah shell berisiko tinggi dan jalur penulisan di luar ruang kerja aktif. Kedua, sebelum berkas diubah, DiffViewer::build\_diff\_lines menghitung selisih baris terstruktur menggunakan pustaka similar, menyimpan isi awal berkas ke tumpukan FileCheckpoint untuk mendukung pembatalan melalui /undo, lalu menampilkan pratinjau \textit{unified diff} berwarna untuk konfirmasi [Y/n]. Ketiga, apabila pengguna menyetujui, WriteFileTool menuliskan isi ke berkas sementara tersembunyi di direktori induk yang sama (.lontar\_tmp\_<uuid>) kemudian menukarnya secara atomik lewat fs::rename, sedangkan EditFileTool memvalidasi keunikan string target dan menerapkan perubahan multi-hunk secara atomik di memori sebelum ditulis ke disk. Jika pengguna menolak, operasi dibatalkan secara bersih tanpa mengubah satu byte pun pada berkas asli. Diagram alir mekanisme pengamanan perkakas lokal ini ditunjukkan pada Gambar~\ref{fig:flow-hitl}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -396,7 +483,7 @@ Untuk mencegah kerusakan berkas akibat penulisan terpotong sekaligus menjamin mo
 \paragraph{4. Algoritma Generator Artefak Belajar dan Sinkronisasi Checklist Tugas}
 Perintah sintesis dokumen belajar dan perencanaan perangkat lunak (study-guide, prd, dan tasklist baik lewat CLI maupun perintah slash di TUI) dirancang untuk mengubah kumpulan potongan dokumen terindeks di SQLite menjadi artefak Markdown terstruktur secara deterministik. Proses dimulai dengan mengambil potongan konteks relevan melalui retrieve\_context, menyuntikkan persona serta templat struktur keluaran sesuai mode Study atau Plan, lalu mengirimkan prompt ke Smart Multi-LLM Router. Keluaran model divalidasi oleh write\_artifact\_file agar tidak kosong sebelum ditulis menjadi berkas fisik STUDY\_GUIDE.md, PRD.md, atau TASKLIST.md di ruang kerja pengguna. Khusus untuk TASKLIST.md, fungsi parse\_tasklist\_markdown secara otomatis mengekstrak seluruh baris checklist bertanda [ ] dan [x] guna memperbarui panel modal Grounded Sources dan Tasklist (Ctrl+T) di TUI. Alur sintesis artefak lokal tersebut digambarkan pada Gambar~\ref{fig:flow-synth}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -420,14 +507,14 @@ Perintah sintesis dokumen belajar dan perencanaan perangkat lunak (study-guide, 
 \end{figure}
 
 \paragraph{5. Algoritma Enkripsi Lintas Perangkat lontar1. dan lontar1z.}
-Agar seluruh kredensial kunci API dan konfigurasi endpoint kustom dapat ditransfer secara aman lintas CLI Rust, Web Console JavaScript, dan Android Kotlin tanpa server tengah, modul sinkronisasi merancang dua profil kriptografi yang terikat pemisahan domain AAD:
+Agar seluruh kredensial kunci API dan konfigurasi endpoint kustom dapat ditransfer secara aman lintas CLI Rust, Web Console JavaScript, dan Android Kotlin tanpa server tengah, modul sinkronisasi merancang dua profil kriptografi yang terikat pemisahan domain AAD sesuai Persamaan~\eqref{eq:pbkdf2-cost} dan Persamaan~\eqref{eq:aead-size}:
 \begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
     \item Profil teks standar (lontar1.<salt>.<iv>.<cipher>): Memuat muatan JSON lengkap SyncPayloadV1 setelah menyaring penyedia bawaan yang belum terisi kunci agar tidak menimpa bawaan perangkat penerima. Kunci enkripsi 256-bit diturunkan dari PIN pengguna (minimal 4 karakter) bersama garam acak 16-byte melalui 210.000 iterasi PBKDF2-HMAC-SHA256, lalu dienkripsi memakai AES-256-GCM dengan IV acak 12-byte dan AAD lontar-sync-v1.
     \item Profil kode QR terkompresi (lontar1z.<salt>.<iv>.<cipher>): Meringkas struktur menjadi CompactSyncPayloadV1 dengan menyingkirkan daftar katalog model yang dapat disegarkan ulang, memampatkan byte JSON melalui kompresi mentah deflate-raw (flate2 di Rust, CompressionStream di WebCrypto, dan Deflater di Android), lalu mengenkripsi hasil kompresi dengan AAD lontar-sync-v1z sehingga dimensi matriks QR mengecil drastis dan mudah dipindai kamera ponsel.
 \end{enumerate}
 Alur lengkap enkripsi, penyajian QR, verifikasi tag autentikasi, serta penggabungan konfigurasi lintas perangkat tersebut diperlihatkan pada Gambar~\ref{fig:flow-sync}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \resizebox{0.94\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -455,11 +542,11 @@ Alur lengkap enkripsi, penyajian QR, verifikasi tag autentikasi, serta penggabun
 \paragraph{6. Algoritma Pencatatan Uji Lokal dan Otomatisasi Rilis CI/CD Multi-OS}
 Pada sisi lokal, perintah lontar test serta /test pada TUI meluncurkan eksekusi cargo test secara asinkron di utas latar belakang agar antarmuka terminal tetap responsif, lalu mengekstrak jumlah pengujian lulus dan gagal, menghitung durasi milidetik, serta menuliskan hasilnya ke tabel test\_logs di SQLite. Pada sisi integrasi dan pengiriman berkelanjutan (CI/CD) di GitHub Actions, setiap dorongan komit atau pelabelan tag rilis memicu dua alur kerja otomatis: workflow pengujian dan cakupan kode (coverage.yml) yang menjalankan cargo-llvm-cov serta cargo-tarpaulin untuk menghasilkan artefak LCOV, XML, dan HTML, serta workflow rilis (release.yml) yang memverifikasi cargo check dan cargo test sebelum mengompilasi empat paket biner mandiri lintas sistem operasi (Linux x86\_64, macOS ARM64, macOS x86\_64, dan Windows x86\_64) lengkap dengan berkas checksum SHA-256 untuk diterbitkan ke GitHub Releases. Alur otomasi pengujian dan rilis CI/CD tersebut disajikan pada Gambar~\ref{fig:flow-cicd}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
-        node distance=0.6cm and 1.0cm,
+        node distance=0.55cm and 0.6cm,
         box/.style={draw, rounded corners=3pt, minimum width=2.3cm, minimum height=0.85cm, align=center, font=\scriptsize},
         dec/.style={draw, diamond, aspect=2.0, inner sep=1pt, align=center, font=\scriptsize},
         arr/.style={-{Stealth[length=2mm]}, thick}

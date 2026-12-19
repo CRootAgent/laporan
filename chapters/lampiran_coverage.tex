@@ -6,7 +6,7 @@ Pengukuran instrumentasi LLVM dijalankan terhadap seluruh 98 kasus uji otomatis 
 
 \begingroup
 \setlength{\tabcolsep}{4pt}
-\begin{longtable}{>{\RaggedRight\arraybackslash}p{4.0cm} r r r r r r}
+\begin{longtable}{L{4.3cm} r r r r r r}
 \caption{Hasil Pengukuran Code Coverage Lengkap Seluruh Berkas Sumber Rust Lontar CLI} \label{tab:cov-rust-full} \\
 \toprule
 \textbf{Berkas (src/)} & \textbf{Reg} & \textbf{Reg \%} & \textbf{Func} & \textbf{Func \%} & \textbf{Line} & \textbf{Line \%} \\
@@ -85,22 +85,23 @@ Total src/ (56 berkas) & 23687 & 37,18\% & 1650 & 50,79\% & 19838 & 41,19\% \\
 
 Pengujian 27 skenario unit pada Lontar Web Console dijalankan menggunakan perintah node -{}-experimental-test-coverage -{}-test tests/*.test.mjs yang mencatat cakupan baris keseluruhan sebesar 83,77\% dengan waktu eksekusi total 312,14~milidetik. Rincian cakupan baris, cabang, dan fungsi per berkas modul JavaScript ESM disajikan pada Tabel~\ref{tab:cov-web-full}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Hasil Pengukuran Code Coverage Lontar Web Console (JavaScript ESM)}
 \label{tab:cov-web-full}
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{3.2cm} c c c X}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{L{3.55cm} c c c Y}
 \toprule
 \textbf{Berkas Modul Web} & \textbf{Line \%} & \textbf{Branch \%} & \textbf{Funcs \%} & \textbf{Cakupan Fungsional Utama} \\
 \midrule
-src/core/\allowbreak i18n.js & 97,94\% & 57,14\% & 80,00\% & Lokalisasi 12 bahasa dan direktif instruksi AI \\
-src/core/\allowbreak storage.js & 97,49\% & 66,15\% & 96,67\% & Penyimpanan konfigurasi, migrasi, dan penyematan sesi \\
-src/core/\allowbreak syncBundle.js & 93,37\% & 58,77\% & 93,33\% & PBKDF2 + AES-256-GCM + kompresi deflate lontar1z. \\
+src/core/i18n.js & 97,94\% & 57,14\% & 80,00\% & Lokalisasi 12 bahasa dan direktif instruksi AI \\
+src/core/storage.js & 97,49\% & 66,15\% & 96,67\% & Penyimpanan konfigurasi, migrasi, dan penyematan sesi \\
+src/core/syncBundle.js & 93,37\% & 58,77\% & 93,33\% & PBKDF2 + AES-256-GCM + kompresi deflate lontar1z. \\
 src/core/\allowbreak syntaxHighlight.js & 86,12\% & 63,25\% & 100,00\% & Tokenizer blok kode dan pratinjau diff \\
-src/core/\allowbreak attachments.js & 79,20\% & 56,63\% & 72,73\% & Ekstraksi .docx, teks lampiran, dan estimasi token \\
-src/core/\allowbreak providers.js & 74,72\% & 59,18\% & 69,70\% & Aliran SSE, tag <think>, failover 429, dan cek CORS \\
-src/lib/\allowbreak croot.js & 39,58\% & 84,62\% & 45,45\% & Pembungkus penyimpanan lokal kompatibel CrootJS \\
+src/core/attachments.js & 79,20\% & 56,63\% & 72,73\% & Ekstraksi .docx, teks lampiran, dan estimasi token \\
+src/core/providers.js & 74,72\% & 59,18\% & 69,70\% & Aliran SSE, tag <think>, failover 429, dan cek CORS \\
+src/lib/croot.js & 39,58\% & 84,62\% & 45,45\% & Pembungkus penyimpanan lokal kompatibel CrootJS \\
 \midrule
 Total Web Console & 83,77\% & 61,38\% & 77,42\% & 27 dari 27 uji lulus (312,14 ms) \\
 \bottomrule
@@ -111,20 +112,21 @@ Total Web Console & 83,77\% & 61,38\% & 77,42\% & 27 dari 27 uji lulus (312,14 m
 
 Rangkaian pengujian aplikasi seluler Lontar Android Client dieksekusi melalui perintah ./gradlew test pada lingkungan JDK 17 terhadap enam kelas uji JUnit Kotlin dengan tingkat kelulusan 100\% pada varian build Debug maupun Release. Rincian jumlah kasus uji, waktu eksekusi, dan fokus verifikasi tiap kelas uji ditampilkan pada Tabel~\ref{tab:cov-android-full}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Rekapitulasi Pengujian Unit JUnit Aplikasi Lontar Android}
 \label{tab:cov-android-full}
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{4.3cm} c c c X}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{L{4.3cm} c c c Y}
 \toprule
 \textbf{Kelas Pengujian Kotlin} & \textbf{Uji} & \textbf{Gagal} & \textbf{Waktu (s)} & \textbf{Fokus Verifikasi} \\
 \midrule
-AgentRepository\allowbreak FeatureTest & 5 & 0 & 0,413 & Failover HTTP, penanganan CORS/SSE, ringkasan sesi \\
+AgentRepositoryFeatureTest & 5 & 0 & 0,413 & Failover HTTP, penanganan CORS/SSE, ringkasan sesi \\
 AgentViewModelTest & 7 & 0 & 1,368 & Pengelolaan state sesi, kunci biometrik, ganti model \\
-MarkdownBlock\allowbreak ParserTest & 2 & 0 & 0,009 & Penguraian blok kode dan format Markdown seluler \\
-SecureConfig\allowbreak StoreTest & 1 & 0 & 0,001 & Penyimpanan aman kunci penyedia berbasis Keystore \\
-SessionBackup\allowbreak CodecTest & 6 & 0 & 0,961 & Ekspor/impor JSON cadangan sesi dan validasi semver \\
+MarkdownBlockParserTest & 2 & 0 & 0,009 & Penguraian blok kode dan format Markdown seluler \\
+SecureConfigStoreTest & 1 & 0 & 0,001 & Penyimpanan aman kunci penyedia berbasis Keystore \\
+SessionBackupCodecTest & 6 & 0 & 0,961 & Ekspor/impor JSON cadangan sesi dan validasi semver \\
 SyncBundleCodecTest & 7 & 0 & 1,407 & Interoperabilitas vektor CLI lontar1. dan lontar1z. \\
 \midrule
 Total Uji Android & 28 & 0 & 4,159 & 100\% lulus pada Debug dan Release Test \\
@@ -138,18 +140,18 @@ Untuk melengkapi bukti empiris yang dapat direproduksi kembali pada mesin pengem
 
 \begin{lstlisting}[numbers=none,caption={Ringkasan Keluaran Eksekusi Rangkaian Uji Rust Lontar CLI (cargo test)},label={lst:cargo-test-log}]
 $ cargo test
-     Running unittests src/lib.rs                 ->  8 passed; 0 failed
-     Running unittests src/main.rs                ->  2 passed; 0 failed
-     Running tests/test_config.rs                 ->  8 passed; 0 failed
-     Running tests/test_db.rs                     ->  5 passed; 0 failed
-     Running tests/test_document.rs               ->  7 passed; 0 failed
-     Running tests/test_media.rs                  -> 12 passed; 0 failed
-     Running tests/test_modul_b_izat.rs           ->  5 passed; 0 failed
-     Running tests/test_router.rs                 -> 17 passed; 0 failed
-     Running tests/test_session.rs                ->  3 passed; 0 failed
-     Running tests/test_sync.rs                   ->  2 passed; 0 failed
-     Running tests/test_tools.rs                  -> 13 passed; 0 failed
-     Running tests/test_tui_markdown.rs           ->  4 passed; 0 failed
-     Running tests/test_tui_slash_and_scroll.rs   -> 12 passed; 0 failed
+[1/13] unittests src/lib.rs: 8 passed; 0 failed
+[2/13] unittests src/main.rs: 2 passed; 0 failed
+[3/13] tests/test_config.rs: 8 passed; 0 failed
+[4/13] tests/test_db.rs: 5 passed; 0 failed
+[5/13] tests/test_document.rs: 7 passed; 0 failed
+[6/13] tests/test_media.rs: 12 passed; 0 failed
+[7/13] tests/test_modul_b_izat.rs: 5 passed; 0 failed
+[8/13] tests/test_router.rs: 17 passed; 0 failed
+[9/13] tests/test_session.rs: 3 passed; 0 failed
+[10/13] tests/test_sync.rs: 2 passed; 0 failed
+[11/13] tests/test_tools.rs: 13 passed; 0 failed
+[12/13] tests/test_tui_markdown.rs: 4 passed; 0 failed
+[13/13] tests/test_tui_slash_and_scroll.rs: 12 passed; 0 failed
 Total Uji Rust CLI: 98 passed; 0 failed; 0 ignored
 \end{lstlisting}

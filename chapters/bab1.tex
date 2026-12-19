@@ -16,19 +16,21 @@ Untuk menjamin akses inferensi tanpa biaya langganan bulanan, Lontar mengimpleme
 
 Untuk memetakan kebaruan (\textit{novelty}) serta posisi teknologi Lontar CLI dibandingkan empat kategori aplikasi referensi utama yang dikaji pada tahap perencanaan, perbandingan fitur dan arsitektur lintas perkakas disajikan pada Tabel~\ref{tab:komparasi-referensi}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Perbandingan Kapabilitas Lontar CLI v4.2 terhadap Aplikasi Referensi}
 \label{tab:komparasi-referensi}
-\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{2.6cm} >{\RaggedRight\arraybackslash}p{2.2cm} >{\RaggedRight\arraybackslash}p{2.3cm} >{\RaggedRight\arraybackslash}p{2.3cm} X}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{L{2.25cm} L{2.05cm} L{2.15cm} L{2.05cm} Y}
 \toprule
-\textbf{Aplikasi} & \textbf{Model Biaya} & \textbf{Grounding Dokumen} & \textbf{Eksekusi Kode \& HITL} & \textbf{Kelebihan Utama dan Celah} \\
+\textbf{Aplikasi} & \textbf{Model Biaya} & \textbf{Grounding Dokumen} & \textbf{Eksekusi Kode} & \textbf{Kelebihan Utama dan Celah} \\
 \midrule
-OpenCode & BYOK / Berbayar & Tidak bawaan & Ya (TUI lokal) & Antarmuka terminal rapi dan terstruktur, namun tidak memiliki router gratis bawaan serta modul studi dokumen SQLite. \\
-Google NotebookLM & Freemium tertutup & Ya (PDF, teks, web) & Tidak ada & Unggul dalam tanya-jawab bersitasi dan panduan belajar, tetapi terkunci pada Gemini, hanya berjalan di web, dan tidak dapat menyunting kode. \\
-Claude Code dan Aider & Berbayar per token & Terbatas repositori & Ya (diff lokal) & Standar tinggi untuk penyuntingan repositori lokal \cite{yang2024sweagent}, tetapi mewajibkan saldo API berbayar dan tidak menyertakan router gratis. \\
-9Router dan OmniRoute & Proksi multi-key & Tidak ada & Tidak ada & Efektif sebagai daemon proksi perutean API, tetapi tanpa antarmuka interaktif, basis data dokumen, maupun fitur uji kode. \\
-Lontar CLI v4.2 & Zero-cost first \& BYOK & Ya (SQLite SHA-256) & Ya (13 tools, MCP, HITL) & Menyatukan TUI OpenCode, router 8+ penyedia gratis dengan failover HTTP 429, generator STUDY\_GUIDE/PRD/TASKLIST, CRUD SQLite, dan sinkronisasi QR. \\
+OpenCode & BYOK / Berbayar & Tidak tersedia & Ya (TUI lokal) & Antarmuka terminal rapi dan terstruktur, namun tidak memiliki router gratis bawaan maupun modul studi dokumen SQLite. \\
+Google NotebookLM & Freemium tertutup & Ya (PDF, teks, web) & Tidak tersedia & Unggul untuk tanya-jawab bersitasi dan panduan belajar, tetapi terkunci pada Gemini, khusus web, dan tidak menyunting kode. \\
+Claude Code dan Aider & Berbayar per token & Terbatas repositori & Ya (diff lokal) & Standar tinggi untuk penyuntingan repositori lokal \cite{yang2024sweagent}, namun mewajibkan saldo API berbayar tanpa router gratis. \\
+9Router dan OmniRoute & Proksi multi-key & Tidak tersedia & Tidak tersedia & Efektif sebagai daemon proksi perutean API, tetapi tanpa antarmuka interaktif, basis data dokumen, dan fitur uji kode. \\
+Lontar CLI v4.2 & Zero-cost first \& BYOK & Ya (SQLite SHA-256) & Ya (13 tools, MCP, HITL) & Menyatukan TUI OpenCode, router 8+ penyedia gratis dengan failover HTTP 429, generator STUDY\_\allowbreak GUIDE.md, PRD.md, TASKLIST.md, CRUD SQLite, dan sinkronisasi QR. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -62,17 +64,19 @@ Pelaksanaan Proyek II dan rancang bangun ekosistem Lontar diarahkan untuk mencap
 
 Dokumentasi Laporan Proyek II ini membatasi ruang lingkup analisis kebutuhan, perancangan arsitektur, pembahasan implementasi kode sumber, pengujian unit dan integrasi, serta evaluasi \textit{Code Coverage} pada ekosistem Lontar versi 4.2. Pengembangan dikerjakan secara kolaboratif dengan pembagian beban kerja berimbang (50:50) ke dalam Modul A, Modul B, dan lapisan integrasi lintas platform. Rincian pembagian tanggung jawab dan luaran nyata tiap anggota tim disajikan pada Tabel~\ref{tab:pembagian-modul}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Lingkup Pembagian Tugas dan Luaran Modul A serta Modul B Ekosistem Lontar}
 \label{tab:pembagian-modul}
-\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{2.3cm} >{\RaggedRight\arraybackslash}p{2.8cm} X >{\RaggedRight\arraybackslash}p{2.6cm}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{L{1.85cm} L{2.65cm} Y L{2.75cm}}
 \toprule
 \textbf{Modul} & \textbf{Penanggung Jawab} & \textbf{Ruang Lingkup Teknis yang Didokumentasikan} & \textbf{Skenario Uji Utama} \\
 \midrule
-Modul A & Ahmad Zakky Nurfauzan (NPM 714250028) & Arsitektur inti CLI Rust (cli.rs, main.rs, config.rs, session.rs), Smart Multi-LLM Router dan failover HTTP 429 (router.rs, provider/*), skema CRUD SQLite (db.rs), media multimodal dan klien MCP stdio (media.rs, mcp.rs), sinkronisasi kriptografi dan kode QR (sync.rs), diagnostik dan cek rilis bebas limit 403 (commands/doctor.rs), otomasi CI/CD multi-OS dan coverage GitHub Actions, serta pengembangan Lontar Web Console dan Lontar Android Client. & TC-01 hingga TC-05, uji Web Console (27 uji), dan uji Android (28 uji). \\
-Modul B & Izat Ibrahimovic Irawan (NPM 714250024) & Jalur ingesti dan ekstraksi teks dokumen .pdf, .docx, .md, dan .txt dengan validasi SHA-256 dan pelabelan halaman (document.rs), algoritma overlapping chunking dan pengambilan konteks grounding, generator berkas STUDY\_GUIDE.md, PRD.md, dan TASKLIST.md (commands/synth.rs), penyempurnaan TUI bergaya OpenCode dengan lencana biaya (Free \textperiodcentered\ Rp0), autocomplete @doc berbasis SQLite, perintah /context remove dan /test, serta penulisan atomik WriteFileTool dan HITL diff preview. & TC-06 hingga TC-10 beserta pengujian integrasi Modul B (test\_modul\_b\_izat.rs). \\
-Integrasi Ekosistem & Kolaborasi Modul A dan Modul B & Penyelarasan kunci asing sesi JSON lama ke SQLite (ensure\_session), pencocokan path penuh dokumen lintas direktori, sinkronisasi paket enkripsi lintas tiga runtime (Rust, WebCrypto, Kotlin JCE), serta agregasi pelaporan 153 pengujian dan Code Coverage lengkap. & 153 kasus uji lintas 3 platform (100\% lulus). \\
+Modul A & Ahmad Zakky Nurfauzan (NPM 714250028) & Arsitektur inti CLI Rust (cli.rs, main.rs, config.rs, session.rs), Smart Multi-LLM Router dan failover HTTP 429 (router.rs, provider/*), skema CRUD SQLite (db.rs), media multimodal dan klien MCP stdio (media.rs, mcp.rs), sinkronisasi kriptografi dan kode QR (sync.rs), diagnostik dan cek rilis bebas limit 403 (commands/\allowbreak doctor.rs), otomasi CI/CD multi-OS dan coverage GitHub Actions, serta pengembangan Lontar Web Console dan Lontar Android Client. & TC-01 hingga TC-05, uji Web Console (27 uji), dan uji Android (28 uji). \\
+Modul B & Izat Ibrahimovic Irawan (NPM 714250024) & Jalur ingesti dan ekstraksi teks dokumen .pdf, .docx, .md, dan .txt dengan validasi SHA-256 dan pelabelan halaman (document.rs), algoritma overlapping chunking dan pengambilan konteks grounding, generator berkas STUDY\_\allowbreak GUIDE.md, PRD.md, dan TASKLIST.md (commands/\allowbreak synth.rs), penyempurnaan TUI bergaya OpenCode dengan lencana biaya (Free \textperiodcentered\ Rp0), autocomplete @doc berbasis SQLite, perintah /context remove dan /test, serta penulisan atomik WriteFileTool dan HITL diff preview. & TC-06 hingga TC-10 dan pengujian integrasi Modul B (test\_\allowbreak modul\_\allowbreak b\_\allowbreak izat.rs). \\
+Integrasi Ekosistem & Kolaborasi Modul A dan Modul B & Penyelarasan kunci asing sesi JSON lama ke SQLite (ensure\_\allowbreak session), pencocokan path penuh dokumen lintas direktori, sinkronisasi paket enkripsi lintas tiga runtime (Rust, WebCrypto, Kotlin JCE), serta agregasi pelaporan 153 pengujian dan Code Coverage lengkap. & 153 kasus uji lintas 3 platform (100\% lulus). \\
 \bottomrule
 \end{tabularx}
 \end{table}

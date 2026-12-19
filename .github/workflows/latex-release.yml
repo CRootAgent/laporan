@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build-latex:
-    name: Compile LaTeX Document
+    name: Compile LaTeX Documents (Laporan & Artikel IEEE Access)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,22 +21,32 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Compile LaTeX to PDF
+      - name: Compile Laporan Proyek II to PDF
         uses: xu-cheng/latex-action@v3
         with:
           root_file: laporan.tex
           args: -pdf -bibtex -file-line-error -interaction=nonstopmode
 
-      - name: Rename output artifact
+      - name: Compile Artikel IEEE Access to PDF
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: artikel_ieee_access
+          root_file: main.tex
+          args: -pdf -file-line-error -interaction=nonstopmode
+
+      - name: Rename output artifacts
         run: |
           cp laporan.pdf Laporan-Proyek-2-Ahmad-Zakky-714250028-Izat-Ibrahimovic-714250024.pdf
+          cp artikel_ieee_access/main.pdf Artikel-IEEE-Access-Lontar-CLI-v4.2.pdf
           ls -lh *.pdf
 
-      - name: Upload PDF Artifact
+      - name: Upload PDF Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Laporan-Proyek-2-PDF
-          path: Laporan-Proyek-2-Ahmad-Zakky-714250028-Izat-Ibrahimovic-714250024.pdf
+          path: |
+            Laporan-Proyek-2-Ahmad-Zakky-714250028-Izat-Ibrahimovic-714250024.pdf
+            Artikel-IEEE-Access-Lontar-CLI-v4.2.pdf
 
   release-pdf:
     name: Auto Tag and Publish PDF Release
@@ -49,7 +59,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download compiled PDF
+      - name: Download compiled PDFs
         uses: actions/download-artifact@v4
         with:
           name: Laporan-Proyek-2-PDF
@@ -76,16 +86,18 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tagger.outputs.tag_name }}
-          name: "Laporan Proyek 2 D4TI ULBI - ${{ steps.tagger.outputs.tag_name }}"
+          name: "Laporan Proyek 2 & Artikel IEEE Access D4TI ULBI - ${{ steps.tagger.outputs.tag_name }}"
           body: |
-            ## 📄 Laporan Proyek 2 Sarjana Terapan Teknik Informatika ULBI
-            
-            **Judul:** Rancang Bangun Lontar CLI dan Ekosistem Multi-Platform: Asisten Baris Perintah Berbasis Rust untuk Manajemen Dokumen Belajar dan Pengujian Kode Multi-Model AI  
-            **Penulis:** Ahmad Zakky Nurfauzan (NPM: 714250028) & Izat Ibrahimovic Irawan (NPM: 714250024)  
-            **Dosen Pembimbing:** Rolly Maulana Awangga, S.T., M.T., CAIP.  
-            
-            ### 📥 Unduh Dokumen Resmi
-            - Berkas PDF: `Laporan-Proyek-2-Ahmad-Zakky-714250028-Izat-Ibrahimovic-714250024.pdf`
+            ## Laporan Proyek 2 & Draf Artikel IEEE Access — D4 Teknik Informatika ULBI
+
+            **Judul:** Rancang Bangun Lontar CLI dan Ekosistem Multi-Platform: Asisten Baris Perintah Berbasis Rust untuk Manajemen Dokumen Belajar dan Pengujian Kode Multi-Model AI
+            **Penulis:** Ahmad Zakky Nurfauzan (NPM: 714250028) & Izat Ibrahimovic Irawan (NPM: 714250024)
+            **Dosen Pembimbing:** Rolly Maulana Awangga, S.T., M.T., CAIP. (NIK: 117.86.219 / NIDN: 0410118609)
+            **Ketua Program Studi:** Roni Andarsyah, S.T., M.Kom. (NIK: 115.88.193 / NIDN: 0420058801)
+
+            ### Unduh Dokumen Resmi
+            - Laporan Proyek II: `Laporan-Proyek-2-Ahmad-Zakky-714250028-Izat-Ibrahimovic-714250024.pdf`
+            - Draf Artikel IEEE Access: `Artikel-IEEE-Access-Lontar-CLI-v4.2.pdf`
           files: release-dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

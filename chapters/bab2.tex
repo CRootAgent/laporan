@@ -1,4 +1,4 @@
-Landasan teori pada bab ini merangkum konsep, metode, dan standar ilmiah mutakhir dari literatur jurnal, prosiding konferensi bereputasi, buku teks, dan spesifikasi standar resmi yang menjadi dasar pengambilan keputusan arsitektural pada ekosistem Lontar versi 4.2.
+Landasan teori pada bab ini merangkum konsep, metode, formulasi matematis, serta standar ilmiah mutakhir dari literatur jurnal, prosiding konferensi bereputasi, buku teks, dan spesifikasi standar resmi yang menjadi dasar pengambilan keputusan arsitektural pada ekosistem Lontar versi 4.2.
 
 \subsection{Large Language Models, Agen ReAct, dan Protokol MCP}
 
@@ -19,16 +19,49 @@ Ketergantungan pada satu penyedia LLM komersial menciptakan risiko biaya tinggi 
 
 Di sisi lain, kemajuan model multimodal berjendela konteks panjang seperti keluarga Gemini yang mampu memproses jutaan token teks, gambar, audio, dan video secara terpadu \cite{gemini2024longcontext} membuka peluang sintesis dokumen tebal secara menyeluruh di dalam satu panggilan inferensi. Namun, perbedaan skema protokol antar penyedia (OpenAI Chat Completions, Anthropic Messages, dan Google Gemini \textit{native}) serta perbedaan dukungan modalitas menuntut lapisan abstraksi perutean yang sadar kapabilitas. Lontar mengadopsi prinsip tersebut melalui Smart Multi-LLM Router yang menyusun daftar kandidat aktif dan cadangan berdasarkan kelayakan modalitas (\textit{vision}/\textit{video}), ketersediaan CORS pada peramban web, serta status kesehatan \textit{endpoint} di HealthRegistry agar pengalihan saat HTTP 429 berjalan cepat dan transparan.
 
-\subsection{Retrieval-Augmented Generation dan Strategi Pemotongan Dokumen}
+\subsection{Retrieval-Augmented Generation dan Model Matematis Pemotongan Dokumen}
 
 Model bahasa besar menyimpan pengetahuan secara parametrik dari data latih statis sehingga tidak memiliki akses langsung terhadap dokumen privat pengguna seperti buku kuliah, draf spesifikasi produk, maupun berkas sumber terbaru. Fan dkk. \cite{fan2024rag} memetakan arsitektur \textit{Retrieval-Augmented Generation} (RAG) ke dalam tiga tahapan inti: pengindeksan dokumen ke dalam basis pengetahuan non-parametrik, pengambilan potongan informasi paling relevan berdasarkan kueri, serta pembangkitan jawaban yang ditambatkan (\textit{grounded}) pada bukti rujukan tersebut guna menekan tingkat halusinasi.
 
-Salah satu keputusan desain terpenting dalam jalur RAG lokal adalah strategi pemotongan dokumen (\textit{document chunking}). Evaluasi empiris komprehensif oleh Qu dkk. pada NAACL 2025 \cite{qu2025chunking} menunjukkan bahwa metode pemotongan semantik berbasis model \textit{embedding} berat tidak selalu menghasilkan peningkatan kualitas pengambilan yang sebanding dengan lonjakan biaya komputasi dan latensinya dibandingkan pemotongan ukuran tetap (\textit{fixed-size chunking}) yang dirancang dengan baik. Temuan ilmiah ini melandasi rancangan Lontar CLI yang memilih pendekatan \textit{lexical-chunked grounding} ringan tanpa server vektor tambahan: dokumen PDF, DOCX, Markdown, dan teks diekstraksi, dinormalisasi dari karakter kontrol tak valid, lalu dipecah dengan ukuran potongan baku $W_c = 800$ kata dan tumpang tindih $W_o = 100$ kata menggunakan panjang langkah aman:
+Salah satu keputusan desain terpenting dalam jalur RAG lokal adalah strategi pemotongan dokumen (\textit{document chunking}). Evaluasi empiris komprehensif oleh Qu dkk. pada NAACL 2025 \cite{qu2025chunking} menunjukkan bahwa metode pemotongan semantik berbasis model \textit{embedding} berat tidak selalu menghasilkan peningkatan kualitas pengambilan yang sebanding dengan lonjakan biaya komputasi dan latensinya dibandingkan pemotongan ukuran tetap (\textit{fixed-size chunking}) yang dirancang dengan baik. Temuan ilmiah ini melandasi rancangan Lontar CLI yang memilih pendekatan \textit{lexical-chunked grounding} ringan tanpa server vektor tambahan.
+
+Misalkan sebuah dokumen teks hasil ekstraksi memiliki total $L$ kata berurutan ($L \in \mathbb{Z}_{\ge 0}$), ukuran jendela potongan $W_c$ kata (nilai baku $W_c = 800$), dan ukuran tumpang tindih antarpotongan $W_o$ kata (nilai baku $W_o = 100$). Pergeseran indeks awal antarpotongan ($\Delta_{\text{step}}$) dan total potongan yang dihasilkan ($N_{\text{chunk}}$) dirumuskan secara formal pada Persamaan~\eqref{eq:chunk-step} dan Persamaan~\eqref{eq:chunk-count}:
 \begin{equation}
 \label{eq:chunk-step}
-\Delta_{\text{step}} = \max(1,\; W_c - W_o)
+\Delta_{\text{step}} = \max\!\left(1,\; W_c - W_o\right)
 \end{equation}
-Persamaan~\eqref{eq:chunk-step} menjamin batas kalimat antar segmen tidak terputus sekaligus mencegah perulangan tak hingga apabila parameter tumpang tindih lebih besar atau sama dengan ukuran potongan.
+\begin{equation}
+\label{eq:chunk-count}
+N_{\text{chunk}} =
+\begin{cases}
+0, & \text{jika } L = 0 \text{ atau } W_c = 0, \\
+1, & \text{jika } 0 < L \le W_c, \\
+\left\lceil \dfrac{L - W_c}{\Delta_{\text{step}}} \right\rceil + 1, & \text{jika } L > W_c.
+\end{cases}
+\end{equation}
+
+Penjelasan rinci tiap variabel dan mekanisme pada Persamaan~\eqref{eq:chunk-step} dan Persamaan~\eqref{eq:chunk-count} adalah sebagai berikut:
+\begin{itemize}[leftmargin=0.8cm,itemsep=2pt]
+    \item $L$: jumlah total kata bersih hasil tokenisasi spasi (\textit{whitespace splitting}) setelah tahap normalisasi teks dokumen.
+    \item $W_c$: kapasitas maksimum kata dalam satu potongan (\textit{chunk\_words}), ditetapkan baku sebesar $800$ kata agar satu blok tetap ringkas di dalam batas jendela konteks LLM.
+    \item $W_o$: jumlah kata tumpang tindih (\textit{overlap\_words}) yang disalin ulang di akhir potongan ke-$k$ dan awal potongan ke-$(k+1)$, ditetapkan baku sebesar $100$ kata guna mencegah kalimat atau definisi penting terputus di perbatasan segmen.
+    \item $\Delta_{\text{step}}$: panjang langkah pergeseran jendela geser (\textit{sliding window}). Operator $\max(1, \cdot)$ bersama pengurangan tersaturasi (\textit{saturating subtraction}) menjamin $\Delta_{\text{step}} \ge 1$ pada segala kondisi masukan, termasuk kasus batas $W_o \ge W_c$, sehingga perulangan pemotongan selalu berhenti dalam waktu linear $O(L)$ tanpa risiko perulangan tak hingga.
+    \item $N_{\text{chunk}}$: banyaknya potongan teks yang disimpan ke tabel document\_chunks. Sebagai contoh numerik, untuk sebuah makalah berpanjang $L = 2.200$ kata dengan konfigurasi baku $W_c = 800$ dan $W_o = 100$, diperoleh $\Delta_{\text{step}} = \max(1, 800 - 100) = 700$ kata, sehingga $N_{\text{chunk}} = \lceil (2.200 - 800)/700 \rceil + 1 = \lceil 2 \rceil + 1 = 3$ potongan (mencakup indeks kata $[0, 800)$, $[700, 1.500)$, dan $[1.400, 2.200)$).
+\end{itemize}
+
+Pada fase pengambilan konteks (\textit{retrieval}), setiap kueri pengguna $q$ dinormalisasi ke huruf kecil, dipecah berdasarkan spasi, dibersihkan tanda baca non-alfanumeriknya, dan disaring agar hanya menyisakan himpunan kata kunci bermakna $Q = \{ t_1, t_2, \dots, t_m \}$ dengan panjang karakter $|t_j| > 2$. Untuk setiap potongan dokumen $c_i$ di SQLite, fungsi retrieve\_context menghitung skor relevansi leksikal $S(c_i, Q)$ menggunakan Persamaan~\eqref{eq:relevance-score}:
+\begin{equation}
+\label{eq:relevance-score}
+S(c_i, Q) = \sum_{t \in Q} \mathbb{I}\!\left(f(t, c_i) > 0\right) \cdot \left(2 + \min\!\left(f(t, c_i),\; 3\right)\right)
+\end{equation}
+
+Adapun makna setiap komponen pada Persamaan~\eqref{eq:relevance-score} dijabarkan sebagai berikut:
+\begin{itemize}[leftmargin=0.8cm,itemsep=2pt]
+    \item $f(t, c_i) \in \mathbb{Z}_{\ge 0}$: frekuensi kemunculan substring kata kunci $t$ di dalam teks potongan $c_i$ yang telah dikonversi ke huruf kecil.
+    \item $\mathbb{I}(f(t, c_i) > 0)$: fungsi indikator biner bernilai $1$ apabila kata kunci $t$ muncul minimal satu kali dalam $c_i$, dan bernilai $0$ apabila tidak ditemukan.
+    \item Bobot dasar $+2$: memberi penghargaan terhadap keragaman kecocokan kata kunci berbeda (\textit{query term coverage}), sehingga potongan yang memuat dua kata kunci berbeda memperoleh minimal skor $6$ dibandingkan potongan yang hanya mengulang satu kata kunci berkali-kali (maksimal skor $5$).
+    \item Faktor saturasi $\min(f(t, c_i), 3)$: membatasi kontribusi pengulangan satu istilah hingga maksimal $3$ kemunculan (total kontribusi maksimum $2 + 3 = 5$ poin per kata kunci), mencegah dominasi kata berfrekuensi tinggi yang tidak mencerminkan relevansi tematik. Seluruh potongan kemudian diurutkan secara menurun berdasarkan $S(c_i, Q)$ dan diambil sebanyak $K$ potongan teratas (misalnya $K = 4$) untuk disisipkan sebagai blok GROUNDED CONTEXT.
+\end{itemize}
 
 \subsection{Bahasa Pemrograman Sistem Rust untuk Perangkat Lunak Andal}
 
@@ -44,33 +77,68 @@ Pada perancangan basis data relasional modern, keutuhan data lintas entitas dite
 
 \subsection{Kriptografi Terautentikasi PBKDF2-HMAC-SHA256 dan AES-256-GCM}
 
-Pertukaran kredensial kunci API dari komputer kerja ke peramban web dan aplikasi Android tanpa perantara server awan menuntut skema enkripsi ujung-ke-ujung yang tahan terhadap penyadapan maupun modifikasi muatan, sekaligus memiliki implementasi baku yang 100\% kompatibel di tiga lingkungan eksekusi berbeda (crate Rust, API WebCrypto peramban, dan Java Cryptography Extension pada Android). Standar mutakhir NIST Special Publication 800-63B-4 tahun 2025 \cite{nist2025sp80063b4} merekomendasikan fungsi derivasi kunci berbasis kata sandi yang menggunakan fungsi hash kriptografis terkeyed seperti PBKDF2-HMAC-SHA256 dengan garam acak (\textit{salt}) unik dan jumlah iterasi tinggi untuk memperlambat serangan pencarian paksa (\textit{offline brute force}) terhadap rahasia pendek atau PIN pengguna.
+Pertukaran kredensial kunci API dari komputer kerja ke peramban web dan aplikasi Android tanpa perantara server awan menuntut skema enkripsi ujung-ke-ujung yang tahan terhadap penyadapan maupun modifikasi muatan, sekaligus memiliki implementasi baku yang 100\% kompatibel di tiga lingkungan eksekusi berbeda (crate Rust, API WebCrypto peramban, dan Java Cryptography Extension pada Android). Standar mutakhir NIST Special Publication 800-63B-4 tahun 2025 \cite{nist2025sp80063b4} merekomendasikan fungsi derivasi kunci berbasis kata sandi seperti PBKDF2-HMAC-SHA256 dengan garam acak (\textit{salt}) unik dan jumlah iterasi tinggi untuk memperlambat serangan pencarian paksa (\textit{offline brute force}) terhadap rahasia pendek atau PIN pengguna.
 
-Setelah kunci simetris 256-bit diturunkan melalui 210.000 iterasi PBKDF2-HMAC-SHA256, muatan konfigurasi dienkripsi menggunakan skema \textit{Authenticated Encryption with Associated Data} (AEAD) AES-256-GCM (\textit{Galois/Counter Mode}). Sebagaimana dikaji dalam analisis keamanan AEAD modern oleh Gueron dan Ristenpart \cite{gueron2025dndk}, AES-GCM menggabungkan kerahasiaan enkripsi mode penghitung dengan integritas tag autentikasi 128-bit yang turut mengikat \textit{Additional Authenticated Data} (AAD), dengan prasyarat mutlak bahwa setiap operasi enkripsi memakai \textit{nonce}/IV unik (96-bit acak kriptografis). Pada Lontar, pembedaan AAD antara profil teks standar (lontar-sync-v1) dan profil QR terkompresi deflate-raw (lontar-sync-v1z) mencegah serangan pertukaran profil dan memastikan satu bit perubahan pada kode QR ataupun PIN yang keliru langsung ditolak sebelum dekripsi diterapkan.
+Secara matematis, apabila pengguna memilih PIN dari ruang kandidat berukuran $N_{\text{PIN}}$ (misalnya $N_{\text{PIN}} = 10^6$ untuk PIN numerik 6 digit) dengan parameter iterasi $c = 210.000$ dan fungsi pseudorandom HMAC-SHA256 yang memerlukan $2$ pemanggilan fungsi kompresi SHA-256 per iterasi, maka total operasi hash SHA-256 yang wajib dieksekusi penyerang pada skenario pencarian paksa rata-rata ($W_{\text{avg}}$) dan kasus terburuk ($W_{\text{max}}$) dirumuskan pada Persamaan~\eqref{eq:pbkdf2-cost}:
+\begin{equation}
+\label{eq:pbkdf2-cost}
+W_{\text{max}} = 2 \cdot c \cdot N_{\text{PIN}}, \qquad W_{\text{avg}} = c \cdot N_{\text{PIN}}
+\end{equation}
+
+Pada Persamaan~\eqref{eq:pbkdf2-cost}, variabel $c = 210.000$ merepresentasikan jumlah putaran penguatan kunci (\textit{key stretching}) dan faktor $2$ berasal dari struktur bersarang HMAC (hash dalam dan hash luar). Untuk $N_{\text{PIN}} = 10^6$, penyerang harus melakukan $W_{\text{max}} = 4{,}2 \times 10^{11}$ operasi kompresi SHA-256 per satu paket yang dicuri, sementara kehadiran garam acak 128-bit ($2^{128}$ kemungkinan) menggagalkan penggunaan tabel pelangi (\textit{rainbow table}) prakomputasi.
+
+Setelah kunci simetris $K \in \{0,1\}^{256}$ diturunkan, muatan konfigurasi $P$ (atau hasil kompresi deflate-raw $P_z$) dienkripsi memakai skema \textit{Authenticated Encryption with Associated Data} (AEAD) AES-256-GCM \cite{gueron2025dndk} dengan IV acak unik 96-bit ($12\text{ byte}$) dan \textit{Additional Authenticated Data} (AAD) terpisah (lontar-sync-v1 atau lontar-sync-v1z). Ukuran total keluaran paket biner terenkripsi $|C|$ dan estimasi panjang karakter terkode Base64url ($L_{\text{QR}}$) dinyatakan pada Persamaan~\eqref{eq:aead-size}:
+\begin{equation}
+\label{eq:aead-size}
+|C| = |P_z| + |T_{\text{auth}}|, \qquad L_{\text{QR}} = L_{\text{prefix}} + \left\lceil \dfrac{4 \cdot |S_{\text{salt}}|}{3} \right\rceil + \left\lceil \dfrac{4 \cdot |V_{\text{IV}}|}{3} \right\rceil + \left\lceil \dfrac{4 \cdot |C|}{3} \right\rceil + 2
+\end{equation}
+
+Pada Persamaan~\eqref{eq:aead-size}, $|P_z|$ adalah ukuran byte muatan setelah kompresi deflate-raw, $|T_{\text{auth}}| = 16\text{ byte}$ adalah ukuran tag autentikasi 128-bit AES-GCM, $|S_{\text{salt}}| = 16\text{ byte}$ (22 karakter Base64url), $|V_{\text{IV}}| = 12\text{ byte}$ (16 karakter Base64url), $L_{\text{prefix}} = 9$ karakter untuk awalan lontar1z., serta $+2$ untuk dua karakter pemisah titik. Apabila satu bit saja pada ciphertext, IV, salt, atau AAD berubah, verifikasi tag 128-bit langsung gagal dengan probabilitas pemalsuan acak maksimum $2^{-128}$.
 
 \subsection{Pengujian Perangkat Lunak, Code Coverage, CI/CD, dan Human-in-the-Loop}
 
-Penjaminan mutu perangkat lunak modern menuntut integrasi antara pengujian otomatis, pengukuran cakupan kode, alur integrasi berkelanjutan, serta pengawasan manusia atas tindakan berisiko tinggi. Wang dkk. \cite{wang2024testing} meninjau secara komprehensif peran pengujian otomatis berbantuan model bahasa untuk mempercepat pembuatan kasus uji, isolasi ketergantungan eksternal melalui \textit{mock server}, serta deteksi regresi pada fungsi bisnis. Sementara itu, Ganji dkk. \cite{ganji2023coverage} dalam penelitian mengenai kriteria \textit{Code Coverage} pada program asinkron menekankan bahwa pengukuran cakupan kode (\textit{line}, \textit{function}, dan \textit{region coverage}) harus dianalisis secara proporsional dengan membedakan logika domain inti dari lapisan loop peristiwa I/O asinkron yang memerlukan simulasi lingkungan interaktif.
+Penjaminan mutu perangkat lunak modern menuntut integrasi antara pengujian otomatis, pengukuran cakupan kode, alur integrasi berkelanjutan, serta pengawasan manusia atas tindakan berisiko tinggi. Wang dkk. \cite{wang2024testing} meninjau secara komprehensif peran pengujian otomatis berbantuan model bahasa untuk mempercepat pembuatan kasus uji, isolasi ketergantungan eksternal melalui \textit{mock server}, serta deteksi regresi pada fungsi bisnis. Sementara itu, Ganji dkk. \cite{ganji2023coverage} dalam penelitian mengenai kriteria \textit{Code Coverage} pada program asinkron menekankan bahwa pengukuran cakupan kode harus dianalisis secara proporsional dengan membedakan logika domain inti dari lapisan loop peristiwa I/O asinkron.
+
+Secara kuantitatif, persentase cakupan baris ($Cov_{\text{line}}$), cakupan fungsi ($Cov_{\text{func}}$), dan cakupan wilayah instruksi ($Cov_{\text{reg}}$) yang dilaporkan oleh instrumentasi kompiler LLVM (cargo-llvm-cov) maupun Node.js Test Runner didefinisikan pada Persamaan~\eqref{eq:coverage-metric}, sedangkan rasio penghematan memori RAM relatif ($\eta_{\text{RAM}}$) terhadap perangkat lunak pembanding dirumuskan pada Persamaan~\eqref{eq:ram-efficiency}:
+\begin{equation}
+\label{eq:coverage-metric}
+Cov_{\text{line}} = \dfrac{L_{\text{exec}}}{L_{\text{total}}} \times 100\%, \qquad
+Cov_{\text{func}} = \dfrac{F_{\text{exec}}}{F_{\text{total}}} \times 100\%, \qquad
+Cov_{\text{reg}} = \dfrac{R_{\text{exec}}}{R_{\text{total}}} \times 100\%
+\end{equation}
+\begin{equation}
+\label{eq:ram-efficiency}
+\eta_{\text{RAM}} = \dfrac{M_{\text{baseline}} - M_{\text{Lontar}}}{M_{\text{baseline}}} \times 100\%
+\end{equation}
+
+Penjelasan rinci tiap variabel pada Persamaan~\eqref{eq:coverage-metric} dan Persamaan~\eqref{eq:ram-efficiency} adalah sebagai berikut:
+\begin{itemize}[leftmargin=0.8cm,itemsep=2pt]
+    \item $L_{\text{exec}}, F_{\text{exec}}, R_{\text{exec}}$: jumlah baris dapat dieksekusi, fungsi, dan wilayah cabang instruksi (\textit{regions}) yang benar-benar dilewati selama seluruh rangkaian pengujian otomatis dijalankan.
+    \item $L_{\text{total}}, F_{\text{total}}, R_{\text{total}}$: total baris dapat dieksekusi, fungsi, dan wilayah cabang instruksi yang terdeteksi oleh kompiler pada modul atau keseluruhan proyek ($L_{\text{total}}, F_{\text{total}}, R_{\text{total}} > 0$).
+    \item $M_{\text{baseline}}$ dan $M_{\text{Lontar}}$: konsumsi memori siaga (\textit{Resident Set Size} / RSS dalam satuan MB) masing-masing pada agen pembanding berbasis \textit{runtime} Node.js/Python (batas bawah literatur $150\text{ MB}$) dan biner \textit{native} Rust Lontar CLI ($8{,}66\text{ MB}$). Nilai $\eta_{\text{RAM}}$ mendekati $100\%$ menandakan efisiensi jejak memori yang sangat tinggi.
+\end{itemize}
 
 Pada aspek distribusi perangkat lunak lintas sistem operasi, studi empiris Decan dkk. \cite{decan2022gha} terhadap puluhan ribu repositori perangkat lunak menunjukkan bahwa pemanfaatan alur kerja CI/CD GitHub Actions secara signifikan meningkatkan konsistensi verifikasi pengujian otomatis dan keterulangan proses rilis. Terakhir, dari perspektif keselamatan interaksi manusia dan kecerdasan buatan, Mosqueira-Rey dkk. \cite{mosqueira2023hitl} mengklasifikasikan pendekatan \textit{Human-in-the-Loop} (HITL) sebagai mekanisme krusial untuk menempatkan kendali persetujuan, transparansi audit, dan hak penolakan di tangan pengguna manusia. Prinsip HITL inilah yang diterapkan Lontar CLI pada setiap pemanggilan perkakas destruktif (write\_file, edit\_file, run\_command) melalui pratinjau \textit{unified diff} berwarna sebelum perubahan apa pun ditulis ke disk.
 
 Sebagai sintesis dari seluruh kajian pustaka pada bab ini, pemetaan hubungan antara tujuh domain teori dan penerapan arsitekturalnya pada ekosistem Lontar versi 4.2 disajikan pada Tabel~\ref{tab:pemetaan-teori}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Pemetaan Landasan Teori Mutakhir terhadap Keputusan Arsitektur Lontar v4.2}
 \label{tab:pemetaan-teori}
-\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{3.0cm} >{\RaggedRight\arraybackslash}p{2.3cm} X}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{L{3.0cm} L{2.4cm} Y}
 \toprule
 \textbf{Domain Teori} & \textbf{Rujukan Utama} & \textbf{Penerapan Konkret pada Ekosistem Lontar v4.2} \\
 \midrule
-Agen ReAct, ACI, dan MCP & \cite{yao2023react,schick2023toolformer,hou2024llm4se,yang2024sweagent,hou2025mcp} & Siklus penalaran-aksi di agent.rs (batas 25 iterasi), 13 perkakas lokal terstruktur, pemadatan konteks otomatis, dan klien MCP stdio. \\
+Agen ReAct, ACI, dan MCP & \cite{hou2024llm4se,yao2023react,hou2025mcp,yang2024sweagent,schick2023toolformer} & Siklus penalaran-aksi di agent.rs (batas 25 iterasi), 13 perkakas lokal terstruktur, pemadatan konteks otomatis, dan klien MCP stdio. \\
 Perutean Multi-Model dan Long-Context & \cite{chen2024frugalgpt,ong2025routellm,gemini2024longcontext} & Smart Multi-LLM Router di router.rs dengan 8+ penyedia gratis, tapis modalitas visi/video, dan failover otomatis HTTP 429/404. \\
-RAG dan Pemotongan Dokumen & \cite{fan2024rag,qu2025chunking} & Pipeline lexical-chunked grounding di document.rs dengan ekstraksi PDF/DOCX/MD, hash SHA-256, dan potongan bertumpuk 800/100 kata. \\
+RAG dan Pemotongan Dokumen & \cite{fan2024rag,qu2025chunking} & Pipeline lexical-chunked grounding di document.rs dengan ekstraksi PDF/DOCX/MD, hash SHA-256, potongan 800/100 kata, dan skor relevansi. \\
 Rekayasa Sistem Rust & \cite{klabnik2023rust,louka2024rust,zhang2024rustbugs} & Biner tunggal native bebas GC (8,66~MB RAM, 4,98~ms startup) dengan runtime tokio, rustls, dan pengujian logika ketat. \\
-Basis Data Tersemat SQLite & \cite{gaffney2022sqlite} & Skema 6 tabel relasional ACID di db.rs dengan PRAGMA foreign\_keys = ON, ON DELETE CASCADE, ensure\_session, dan migrasi kolom. \\
+Basis Data Tersemat SQLite & \cite{gaffney2022sqlite} & Skema 6 tabel relasional ACID di db.rs dengan PRAGMA foreign\_keys = ON, ON DELETE CASCADE, ensure\_\allowbreak session, dan migrasi kolom. \\
 Kriptografi AEAD dan KDF & \cite{nist2025sp80063b4,gueron2025dndk} & Protokol sinkronisasi lontar1. dan lontar1z. (PBKDF2-HMAC-SHA256 210k iterasi + AES-256-GCM + AAD terpisah) lintas Rust, Web, Android. \\
-Testing, Coverage, CI/CD, HITL & \cite{wang2024testing,ganji2023coverage,decan2022gha,mosqueira2023hitl} & 153 kasus uji lintas 3 platform, pengukuran llvm-cov dan Node coverage, rilis CI/CD multi-OS GitHub Actions, dan konfirmasi HITL diff preview. \\
+Testing, Coverage, CI/CD, dan HITL & \cite{mosqueira2023hitl,ganji2023coverage,decan2022gha,wang2024testing} & 153 kasus uji lintas 3 platform, pengukuran llvm-cov dan Node coverage, rilis CI/CD multi-OS GitHub Actions, dan konfirmasi HITL diff preview. \\
 \bottomrule
 \end{tabularx}
 \end{table}

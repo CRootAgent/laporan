@@ -8,7 +8,8 @@ Laporan Proyek II Sarjana Terapan Teknik Informatika Universitas Logistik dan Bi
 - **Penyusun:** Ahmad Zakky Nurfauzan (NPM: 714250028) & Izat Ibrahimovic Irawan (NPM: 714250024)
 - **Kelas:** D4 Teknik Informatika 2B
 - **Institusi:** Universitas Logistik dan Bisnis Internasional (ULBI), Bandung
-- **Dosen Pembimbing:** Rolly Maulana Awangga, S.T., M.T., CAIP.
+- **Dosen Pembimbing:** Rolly Maulana Awangga, S.T., M.T., CAIP. (NIK: 117.86.219 / NIDN: 0410118609)
+- **Ketua Program Studi D4 Teknik Informatika:** Roni Andarsyah, S.T., M.Kom. (NIK: 115.88.193 / NIDN: 0420058801)
 
 ## Cara Kompilasi Dokumen LaTeX
 
@@ -34,6 +35,7 @@ chmod +x compile-latex.sh
 - `chapters/bab4.tex` : BAB IV IMPLEMENTASI DAN PENGUJIAN (`4.1` kode per modul + IPO, `4.2` 153 kasus uji & tolok ukur empiris).
 - `chapters/bab5.tex` : BAB V KESIMPULAN DAN SARAN (`5.1` dan `5.2`).
 - **Bagian Akhir (`references.bib`, `chapters/lampiran_coverage.tex`, `chapters/glosarium.tex`):** Daftar Pustaka IEEE (20 referensi mutakhir 2022–2025), Lampiran Code Coverage Lengkap (`llvm-cov` 56 berkas Rust, Web 83,77%, dan 28 uji Android), serta Glosarium Teknis dan Non Teknis sesuai Lampiran 3 Pedoman.
+- **Draf Artikel Ilmiah IEEE Access (`artikel_ieee_access/`):** Manuskrip artikel berbahasa Inggris menggunakan template resmi IEEE Access (`ieeeaccess.cls`), dilengkapi formulasi matematis, gambar vektor dan tangkapan layar 300 DPI, serta 20 referensi ilmiah mutakhir (2022–2025). Dikompilasi otomatis bersama laporan melalui GitHub Actions.
 
 ## Lisensi
 
