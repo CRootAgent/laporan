@@ -33,7 +33,7 @@ chmod +x compile-latex.sh
 - `chapters/bab3.tex` : BAB III ANALISIS DAN PERANCANGAN (`3.1` s/d `3.2.4` lengkap dengan diagram alir & ERD SQLite).
 - `chapters/bab4.tex` : BAB IV IMPLEMENTASI DAN PENGUJIAN (`4.1` kode per modul + IPO, `4.2` 153 kasus uji & tolok ukur empiris).
 - `chapters/bab5.tex` : BAB V KESIMPULAN DAN SARAN (`5.1` dan `5.2`).
-- **Bagian Akhir (`references.bib`, `chapters/lampiran_coverage.tex`, `chapters/glosarium.tex`, `chapters/lampiran.tex`):** Daftar Pustaka IEEE, Lampiran Code Coverage Lengkap (`llvm-cov` 56 berkas Rust & Web 83,77%), Glosarium Teknis dan Non Teknis, serta tautan repositori/rilis.
+- **Bagian Akhir (`references.bib`, `chapters/lampiran_coverage.tex`, `chapters/glosarium.tex`):** Daftar Pustaka IEEE (20 referensi mutakhir 2022–2025), Lampiran Code Coverage Lengkap (`llvm-cov` 56 berkas Rust, Web 83,77%, dan 28 uji Android), serta Glosarium Teknis dan Non Teknis sesuai Lampiran 3 Pedoman.
 
 ## Lisensi
 

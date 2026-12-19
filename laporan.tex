@@ -1,21 +1,22 @@
 % Laporan Proyek II - Program Studi D4 Teknik Informatika ULBI
-% Disusun mengikuti Pedoman Penyusunan Laporan BAB IV & Lampiran Glosarium
+% Disusun mengikuti Pedoman Penyusunan Laporan BAB IV & Lampiran 1-3
 
 \documentclass[12pt,a4paper]{article}
 
-% ==================== PAKET INTI ====================
+% ==================== PAKET INTI & FONT SERAGAM ====================
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{mathptmx} % Font Times New Roman ukuran 12 (judul bab 14)
-\usepackage{courier}  % Monospace untuk cuplikan kode
-\usepackage{helvet}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath} % Font Times New Roman seragam untuk teks dan matematika
+\renewcommand{\sfdefault}{\rmdefault}
+\renewcommand{\ttdefault}{\rmdefault}
 \usepackage[english,indonesian]{babel}
 \usepackage{geometry}
 \usepackage{fancyhdr}
 \usepackage{setspace}
 \usepackage{titlesec}
 \usepackage{graphicx}
+\usepackage{flafter} % Mencegah tabel/gambar mengambang sebelum paragraf perujuknya
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
@@ -23,7 +24,7 @@
 \usepackage{makecell}
 \usepackage{multirow}
 \usepackage[table]{xcolor}
-\usepackage[tableposition=top,figureposition=bottom,format=hang,font=small,labelfont=bf,labelsep=space]{caption}
+\usepackage[tableposition=top,figureposition=bottom,format=hang,font={rm,normalsize},labelfont=normalfont,labelsep=space]{caption}
 \usepackage{enumitem}
 \usepackage{ragged2e}
 \usepackage{listings}
@@ -50,13 +51,16 @@
 \onehalfspacing
 
 % ==================== FORMAT JUDUL & SUBBAB ====================
-% Judul bab ukuran 14pt bold, subbab 12pt bold
+% Judul bab ukuran 14pt bold, subbab & sub-subbab 12pt bold (hanya judul/section yang bold)
 \titleformat{\section}
     {\normalfont\fontsize{14}{17}\selectfont\bfseries\centering}{\thesection}{1em}{}
 \titleformat{\subsection}
     {\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{1em}{}
 \titleformat{\subsubsection}
     {\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsubsection}{1em}{}
+\titleformat{\paragraph}[block]
+    {\normalfont\fontsize{12}{15}\selectfont}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{8pt}{2pt}
 
 \renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
 \renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
@@ -65,14 +69,18 @@
 
 % ==================== FORMAT TABEL & GAMBAR (BAB IV B.2-B.4) ====================
 % Judul tabel di atas tabel tanpa jarak spasi (skip=0pt); gambar di bawah gambar
-\captionsetup[table]{position=top,skip=0pt,singlelinecheck=false}
-\captionsetup[longtable]{position=top,skip=0pt,singlelinecheck=false}
-\captionsetup[figure]{position=bottom,skip=6pt,justification=centering}
+\captionsetup[table]{position=top,skip=0pt,singlelinecheck=false,font={rm,normalsize},labelfont=normalfont}
+\captionsetup[longtable]{position=top,skip=0pt,singlelinecheck=false,font={rm,normalsize},labelfont=normalfont}
+\captionsetup[figure]{position=bottom,skip=6pt,justification=centering,font={rm,normalsize},labelfont=normalfont}
+\captionsetup[lstlisting]{position=top,skip=2pt,singlelinecheck=false,font={rm,normalsize},labelfont=normalfont}
 
-% Tabel selalu memakai spasi 1 dan font <= 10pt
-\AtBeginEnvironment{tabular}{\linespread{1.0}\fontsize{9.2}{11.0}\selectfont\sloppy}
-\AtBeginEnvironment{tabularx}{\linespread{1.0}\fontsize{9.2}{11.0}\selectfont\sloppy}
-\AtBeginEnvironment{longtable}{\linespread{1.0}\fontsize{9.0}{10.8}\selectfont\sloppy}
+% Tabel selalu memakai spasi 1 dan font <= 10pt Times New Roman
+\AtBeginEnvironment{tabular}{\normalfont\rmfamily\linespread{1.0}\fontsize{9.5}{11.4}\selectfont\sloppy}
+\AtBeginEnvironment{tabularx}{\normalfont\rmfamily\linespread{1.0}\fontsize{9.5}{11.4}\selectfont\sloppy}
+\AtBeginEnvironment{longtable}{\normalfont\rmfamily\linespread{1.0}\fontsize{9.2}{11.0}\selectfont\sloppy}
+
+% Pastikan seluruh diagram TikZ memakai font seragam Times New Roman
+\tikzset{every picture/.append style={font=\normalfont\rmfamily}}
 
 % ==================== KONFIGURASI LISTINGS KODE ====================
 \definecolor{codebg}{RGB}{248,249,250}
@@ -82,7 +90,9 @@
 \definecolor{codestr}{RGB}{3,47,98}
 
 \lstset{
-    basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+    basicstyle=\normalfont\rmfamily\fontsize{9}{11}\selectfont,
+    columns=flexible,
+    keepspaces=true,
     backgroundcolor=\color{codebg},
     frame=single,
     rulecolor=\color{codeborder},
@@ -91,14 +101,16 @@
     tabsize=4,
     showstringspaces=false,
     numbers=left,
-    numberstyle=\tiny\color{codecomment},
+    numberstyle=\normalfont\rmfamily\fontsize{8}{10}\selectfont\color{codecomment},
     numbersep=6pt,
-    keywordstyle=\color{codekw}\bfseries,
+    keywordstyle=\color{codekw},
     commentstyle=\color{codecomment}\itshape,
     stringstyle=\color{codestr},
+    captionpos=t,
     aboveskip=6pt,
     belowskip=6pt
 }
+\renewcommand{\lstlistingname}{Kode Program}
 
 % ==================== GAYA PENOMORAN HALAMAN (BAB IV B.5-B.6) ====================
 \def\curBabPrefix{front}
@@ -106,21 +118,21 @@
 % Bagian Awal: angka romawi kecil di tengah bawah
 \fancypagestyle{frontroman}{
     \fancyhf{}
-    \fancyfoot[C]{\fontsize{11}{13}\selectfont\thepage}
+    \fancyfoot[C]{\normalfont\rmfamily\fontsize{12}{14}\selectfont\thepage}
     \renewcommand{\headrulewidth}{0pt}
 }
 
 % Awal setiap Bab / Lampiran: tengah bawah
 \fancypagestyle{babfirst}{
     \fancyhf{}
-    \fancyfoot[C]{\fontsize{11}{13}\selectfont\thepage}
+    \fancyfoot[C]{\normalfont\rmfamily\fontsize{12}{14}\selectfont\thepage}
     \renewcommand{\headrulewidth}{0pt}
 }
 
 % Halaman lanjutan Bab / Lampiran: kanan atas
 \fancypagestyle{babnext}{
     \fancyhf{}
-    \fancyhead[R]{\fontsize{11}{13}\selectfont\thepage}
+    \fancyhead[R]{\normalfont\rmfamily\fontsize{12}{14}\selectfont\thepage}
     \renewcommand{\headrulewidth}{0pt}
 }
 
@@ -129,23 +141,30 @@
     \renewcommand{\contentsname}{DAFTAR ISI}%
     \renewcommand{\listfigurename}{DAFTAR GAMBAR}%
     \renewcommand{\listtablename}{DAFTAR TABEL}%
+    \renewcommand{\lstlistingname}{Kode Program}%
 }
 \renewcommand{\contentsname}{DAFTAR ISI}
-\renewcommand{\cfttoctitlefont}{\hfill\fontsize{14}{17}\selectfont\bfseries}
+\renewcommand{\cfttoctitlefont}{\hfill\normalfont\rmfamily\fontsize{14}{17}\selectfont\bfseries}
 \renewcommand{\cftaftertoctitle}{\hfill}
-\renewcommand{\cftlottitlefont}{\hfill\fontsize{14}{17}\selectfont\bfseries}
+\renewcommand{\cftlottitlefont}{\hfill\normalfont\rmfamily\fontsize{14}{17}\selectfont\bfseries}
 \renewcommand{\cftafterlottitle}{\hfill}
 \renewcommand{\listtablename}{DAFTAR TABEL}
-\renewcommand{\cftloftitlefont}{\hfill\fontsize{14}{17}\selectfont\bfseries}
+\renewcommand{\cftloftitlefont}{\hfill\normalfont\rmfamily\fontsize{14}{17}\selectfont\bfseries}
 \renewcommand{\cftafterloftitle}{\hfill}
 \renewcommand{\listfigurename}{DAFTAR GAMBAR}
+\renewcommand{\cftsecfont}{\normalfont\rmfamily}
+\renewcommand{\cftsecpagefont}{\normalfont\rmfamily}
+\renewcommand{\cftsubsecfont}{\normalfont\rmfamily}
+\renewcommand{\cftsubsecpagefont}{\normalfont\rmfamily}
+\renewcommand{\cftsubsubsecfont}{\normalfont\rmfamily}
+\renewcommand{\cftsubsubsecpagefont}{\normalfont\rmfamily}
 
 % Pastikan ukuran nomor halaman di TOC/LOT/LOF muat untuk format II-10 / L1-10
 \cftsetpnumwidth{2.8em}
 \cftsetrmarg{3.4em}
 
 \newlistof{lampiran}{lmp}{DAFTAR LAMPIRAN}
-\renewcommand{\cftlmptitlefont}{\hfill\fontsize{14}{17}\selectfont\bfseries}
+\renewcommand{\cftlmptitlefont}{\hfill\normalfont\rmfamily\fontsize{14}{17}\selectfont\bfseries}
 \renewcommand{\cftafterlmptitle}{\hfill}
 
 % Makro pembuka BAB I..V (awal bab tengah bawah, lanjutan kanan atas, reset nomor halaman Bab-1)
@@ -166,7 +185,7 @@
     \phantomsection
     \addcontentsline{toc}{section}{BAB #1 #3}%
     \begin{center}
-        {\fontsize{14}{17}\selectfont\bfseries BAB #1 \\ #3\par}
+        {\normalfont\rmfamily\fontsize{14}{17}\selectfont\bfseries BAB #1 \\ #3\par}
     \end{center}
     \vspace{0.5cm}
 }
@@ -187,7 +206,7 @@
     \addcontentsline{toc}{section}{Lampiran #1. #3}%
     \addcontentsline{lmp}{lampiran}{Lampiran #1. #3}%
     \begin{center}
-        {\fontsize{14}{17}\selectfont\bfseries Lampiran #1. #3\par}
+        {\normalfont\rmfamily\fontsize{14}{17}\selectfont\bfseries Lampiran #1. #3\par}
     \end{center}
     \vspace{0.4cm}
 }
@@ -208,7 +227,7 @@
 \setcounter{biburllcpenalty}{7000}
 \setcounter{biburlucpenalty}{8000}
 \emergencystretch=1.5em
-\appto{\bibsetup}{\sloppy\RaggedRight}
+\appto{\bibsetup}{\normalfont\rmfamily\sloppy\RaggedRight}
 
 % Hyperref setup
 \hypersetup{
@@ -237,32 +256,33 @@
 \newcommand{\docKaprodiNIDN}{0425098901}
 
 \begin{document}
-\rmfamily
+\normalfont\rmfamily
 \sloppy
 \emergencystretch=3em
 
-% ==================== 1. LEMBAR MUKA (SAMPUL) ====================
+% ==================== BAGIAN AWAL (BAB IV 4.1.1.1) ====================
+% 1. LEMBAR MUKA (SAMPUL)
 \pagenumbering{roman}
 \setcounter{page}{1}
 \input{chapters/lembar_muka}
 
-% ==================== 2. LEMBAR PENGESAHAN ====================
+% 2. LEMBAR PENGESAHAN
 \pagestyle{frontroman}
 \input{chapters/pengesahan}
 
-% ==================== 3. SURAT PERNYATAAN TIDAK MELAKUKAN PLAGIARISME ====================
+% 3. SURAT PERNYATAAN TIDAK MELAKUKAN PLAGIARISME
 \input{chapters/plagiarisme}
 
-% ==================== 4. ABSTRAK (BAHASA INDONESIA) ====================
+% 4. ABSTRAK (BAHASA INDONESIA)
 \input{chapters/abstrak}
 
-% ==================== 5. ABSTRACT (BAHASA INGGRIS, ITALIC) ====================
+% 5. ABSTRACT (BAHASA INGGRIS, ITALIC)
 \input{chapters/abstract}
 
-% ==================== 6. KATA PENGANTAR ====================
+% 6. KATA PENGANTAR
 \input{chapters/kata_pengantar}
 
-% ==================== 7. DAFTAR ISI, GAMBAR, TABEL, SIMBOL, LAMPIRAN ====================
+% 7. DAFTAR ISI, DAFTAR GAMBAR, DAFTAR TABEL, DAFTAR SIMBOL, DAFTAR LAMPIRAN
 \clearpage
 \phantomsection
 \addcontentsline{toc}{section}{DAFTAR ISI}
@@ -287,7 +307,7 @@
 \listoflampiran
 \clearpage
 
-% ==================== BAGIAN ISI: BAB I - BAB V ====================
+% ==================== BAGIAN ISI: BAB I - BAB V (BAB IV 4.1.1.2) ====================
 \beginchapter{I}{1}{PENDAHULUAN}
 \input{chapters/bab1}
 
@@ -303,8 +323,8 @@
 \beginchapter{V}{5}{KESIMPULAN DAN SARAN}
 \input{chapters/bab5}
 
-% ==================== BAGIAN AKHIR ====================
-% 1. DAFTAR PUSTAKA
+% ==================== BAGIAN AKHIR (BAB IV 4.1.1.3) ====================
+% 1. DAFTAR PUSTAKA (STANDAR IEEE)
 \clearpage
 \gdef\curBabPrefix{DP}
 \setcounter{page}{1}
@@ -314,19 +334,17 @@
 \phantomsection
 \addcontentsline{toc}{section}{DAFTAR PUSTAKA}
 \begin{center}
-    {\fontsize{14}{17}\selectfont\bfseries DAFTAR PUSTAKA\par}
+    {\normalfont\rmfamily\fontsize{14}{17}\selectfont\bfseries DAFTAR PUSTAKA\par}
 \end{center}
 \vspace{0.4cm}
 \printbibliography[heading=none]
 
-% 2. LAMPIRAN (CODE COVERAGE LENGKAP, GLOSARIUM TEKNIS & NON TEKNIS, TAUTAN RILIS)
+% 2. LAMPIRAN (CODE COVERAGE LENGKAP)
 \beginappendix{1}{L1}{Hasil Pengujian dan Code Coverage Lengkap}
 \input{chapters/lampiran_coverage}
 
+% 3. GLOSARIUM TEKNIS DAN NON TEKNIS
 \beginappendix{2}{L2}{Glosarium Teknis dan Non Teknis}
 \input{chapters/glosarium}
-
-\beginappendix{3}{L3}{Tautan Repositori, Rilis Multi-OS, dan Skrip Instalasi}
-\input{chapters/lampiran}
 
 \end{document}

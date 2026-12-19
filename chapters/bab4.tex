@@ -1,15 +1,33 @@
 \subsection{Pembahasan Hasil Implementasi}
 
-Implementasi ekosistem Lontar versi 4.2 dibangun di atas Rust edisi 2021 dengan dukungan runtime asinkronus \texttt{tokio} 1.38, klien HTTP \texttt{reqwest} 0.12 (\texttt{rustls-tls}), antarmuka terminal \texttt{ratatui} 0.29 + \texttt{crossterm} 0.28 + \texttt{rustyline} 14.0, basis data tersemat \texttt{rusqlite} 0.31, parser PDF \texttt{lopdf} 0.47, kriptografi \texttt{aes-gcm} 0.10 + \texttt{pbkdf2} 0.12 + \texttt{sha2} 0.10, serta pembangkit QR \texttt{qrcode} 0.14. Kode sumber Rust terdiri atas 56 berkas modul di direktori \texttt{src/} (total 28.317 baris) dan 11 berkas integrasi di \texttt{tests/} (4.212 baris), didampingi 10.281 baris kode Lontar Web Console serta 8.614 baris kode Kotlin pada Lontar Android Client.
+Implementasi ekosistem Lontar versi 4.2 dibangun di atas bahasa pemrograman Rust edisi 2021 dengan memanfaatkan runtime asinkronus tokio 1.38, klien HTTP reqwest 0.12 (berbasis TLS murni rustls-tls), pustaka antarmuka terminal ratatui 0.29, crossterm 0.28, dan rustyline 14.0, mesin basis data tersemat rusqlite 0.31, parser PDF lopdf 0.47, pustaka kompresi flate2, pustaka selisih baris similar, primitif kriptografi aes-gcm 0.10, pbkdf2 0.12, dan sha2 0.10, serta pembangkit kode QR qrcode 0.14. Secara keseluruhan, basis kode Rust pada repositori crootagent terdiri atas 57 berkas sumber di direktori src/ (56 berkas terukur instrumentasi LLVM ditambah lib.rs, total 28.317 baris kode) dan 11 berkas pengujian integrasi di direktori tests/ (4.212 baris kode), didampingi 10.281 baris kode Lontar Web Console (React 19 dan Vite 6) serta 8.614 baris kode Kotlin pada Lontar Android Client.
+
+Distribusi perangkat lunak ekosistem Lontar dikelola secara modular melalui repositori sumber terbuka pada organisasi GitHub CRootAgent dengan otomatisasi kompilasi lintas sistem operasi melalui GitHub Actions \cite{decan2022gha}. Pemetaan komponen repositori, tumpukan teknologi, serta artefak rilis multi-OS yang dihasilkan disajikan pada Tabel~\ref{tab:repositori-rilis}.
+
+\begin{table}[htbp]
+\centering
+\caption{Rincian Repositori dan Artefak Rilis Multi-OS Ekosistem Lontar v4.2}
+\label{tab:repositori-rilis}
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{3.0cm} >{\RaggedRight\arraybackslash}p{3.6cm} X}
+\toprule
+\textbf{Komponen Ekosistem} & \textbf{Repositori / Tautan} & \textbf{Artefak Rilis dan Skrip Distribusi} \\
+\midrule
+Lontar CLI Inti (Modul A dan Modul B) & \url{https://github.com/CRootAgent/crootagent} & Biner mandiri lontar-linux-x86\_64.tar.gz, lontar-macos-arm64.tar.gz, lontar-macos-x86\_64.tar.gz, dan lontar-windows-x86\_64.zip beserta checksum .sha256 serta laporan coverage LCOV/HTML. \\
+Lontar Web Console & \url{https://github.com/CRootAgent/lontar} & Bundel aplikasi web statis React 19 + Vite 6 dengan WebCrypto SubtleCrypto, deteksi CORS, dan generator QR browser. \\
+Lontar Android Client & \url{https://github.com/CRootAgent/crootagent-mobile} & Paket instalasi aplikasi Android native (lontar-v4.2.apk, SDK 26--34) dengan pemindai QR potret dan kunci biometrik. \\
+Portal Instalasi dan Dokumentasi & \url{https://crootagent.github.io} & Deteksi otomatis sistem operasi pengguna via GitHub Releases API serta skrip pemasangan satu baris install.sh (Bash) dan install.ps1 (PowerShell). \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsubsection{Modul A: Mesin Inti CLI, Router Multi-LLM, SQLite CRUD, Sinkronisasi QR, dan Diagnostik}
 
-Pengembangan Modul A mencakup fondasi arsitektur baris perintah, persistensi relasional SQLite, perutean multi-model beserta pencatatan kesehatannya, protokol sinkronisasi terenkripsi lintas perangkat, dan utilitas diagnostik.
+Implementasi Modul A membangun fondasi arsitektur baris perintah Rust, lapisan persistensi basis data relasional SQLite, mesin perutean multi-model beserta pelacakan kesehatan endpoint, protokol enkripsi sinkronisasi lintas perangkat, serta perangkat diagnostik lingkungan.
 
-\paragraph{1. Pengelola Basis Data Relasional SQLite (\texttt{src/db.rs} dan \texttt{src/commands/mod.rs})}
-Modul \texttt{Database} membuka koneksi SQLite dengan mengaktifkan kendala relasional \texttt{PRAGMA foreign\_keys = ON}, menginisialisasi enam tabel inti, menambahkan kolom \texttt{file\_hash} pada basis data lama melalui \texttt{ensure\_documents\_file\_hash\_column}, melakukan \textit{seeding} 8 penyedia gratis, serta menyediakan \texttt{ensure\_session} agar pelampiran dokumen maupun media ke sesi JSON lama tidak gagal melanggar kunci asing. Cuplikan inti fungsi CRUD dan migrasi skema ditunjukkan pada Listing di bawah.
+\paragraph{1. Pengelola Basis Data Relasional SQLite (src/db.rs dan src/commands/mod.rs)}
+Kelas struktur Database bertugas membuka koneksi berkas lontar.db, menegakkan integritas referensial dengan perintah PRAGMA foreign\_keys = ON, menginisialisasi enam tabel inti melalui init\_schema, serta mengeksekusi ensure\_documents\_file\_hash\_column guna menambahkan kolom file\_hash secara aman apabila basis data berasal dari versi terdahulu. Selain itu, metode seed\_free\_providers mengisi delapan penyedia gratis bawaan secara otomatis pada instalasi perdana, sedangkan ensure\_session menyisipkan rekaman sesi secara idempoten (INSERT OR IGNORE) sehingga pelampiran dokumen ataupun media pada sesi JSON lama tidak pernah memicu galat pelanggaran kunci asing. Struktur inisialisasi koneksi dan sinkronisasi sesi pada berkas src/db.rs ditunjukkan pada Kode Program~\ref{lst:db-init}.
 
-\begin{lstlisting}[language=C,caption={Cuplikan Inisialisasi Foreign Key, Migrasi Kolom, dan Sinkronisasi Sesi (\texttt{src/db.rs})}]
+\begin{lstlisting}[language=C,caption={Inisialisasi Foreign Key, Skema Awal, dan Sinkronisasi Sesi Idempoten (src/db.rs)},label={lst:db-init}]
 pub fn open(path: PathBuf) -> Result<Self> {
     let conn = Connection::open(path)?;
     let _ = conn.execute_batch("PRAGMA foreign_keys = ON;");
@@ -32,16 +50,40 @@ pub fn ensure_session(&self, session: &DbSession) -> Result<()> {
 }
 \end{lstlisting}
 
-\paragraph{2. Perutean Multi-Model dan Pelacakan Kesehatan (\texttt{src/router.rs} dan \texttt{src/provider/*})}
-\texttt{HealthRegistry} mencatat status setiap pasangan \texttt{(provider, model)} dalam lima keadaan: \texttt{Ready}, \texttt{QuotaExhausted}, \texttt{Unavailable}, \texttt{AuthError}, dan \texttt{NetworkError}, sekaligus mengakumulasi metrik \texttt{prompt\_tokens}, \texttt{completion\_tokens}, dan \texttt{total\_tokens}. Ketika adaptor OpenAI, Anthropic, atau Gemini menerima galat batas laju atau model tidak tersedia, \texttt{LlmRouter} memilih kandidat penyedia cadangan yang mendukung modalitas lampiran aktif (\textit{vision}/\textit{video}).
+Pada Kode Program~\ref{lst:db-init}, baris 1--8 memperlihatkan masukan berupa PathBuf menuju lokasi berkas basis data lokal. Pemanggilan Connection::open membuka atau menciptakan berkas SQLite secara atomik, diikuti pengaktifan PRAGMA foreign\_keys = ON pada baris 3 agar aturan ON DELETE CASCADE pada tabel documents, document\_chunks, dan media\_assets selalu aktif. Selanjutnya, fungsi ensure\_session pada baris 10--20 menerima referensi entitas DbSession dan menjalankan pernyataan terparameterisasi guna mencegah injeksi SQL sambil menjamin keberadaan kunci primer sesi sebelum operasi penyimpanan anak dijalankan.
 
-\paragraph{3. Sinkronisasi Terenkripsi dan Kode QR Terminal (\texttt{src/sync.rs})}
-Modul \texttt{sync.rs} mengekspor konfigurasi menjadi string \texttt{lontar1.} maupun versi kompresi \texttt{deflate-raw} berawalan \texttt{lontar1z.} menggunakan PBKDF2-HMAC-SHA256 sebanyak 210.000 iterasi dan enkripsi autentik AES-256-GCM. Untuk kenyamanan pemindaian ke Android pada layar terminal berukuran kecil, \texttt{lontar config export --qr --open} merender kartu HTML/SVG 260 piksel berlatar kontras tinggi.
+\paragraph{2. Perutean Multi-Model dan Pelacakan Kesehatan (src/router.rs dan src/provider/*)}
+Modul perutean menyatukan adaptor tiga protokol API (OpenAI Chat Completions, Anthropic Messages, dan Google Gemini native) di balik satu antarmuka sifat asinkron LlmProvider. Struktur HealthRegistry memetakan setiap pasangan (provider, model) ke dalam lima keadaan status kesehatan, yakni Ready, QuotaExhausted, Unavailable, AuthError, dan NetworkError, sembari mengakumulasi pemakaian prompt\_tokens, completion\_tokens, dan total\_tokens. Ketika adaptor mengembalikan galat batas laju (HTTP 429) atau model tidak tersedia (HTTP 404), fungsi classify\_health\_error mengklasifikasikan penyebab kegagalan agar LlmRouter segera mengalihkan permintaan ke kandidat cadangan berikutnya yang sesuai modalitas lampiran. Implementasi klasifikasi galat kesehatan endpoint pada src/router.rs ditampilkan pada Kode Program~\ref{lst:router-health}.
 
-\paragraph{4. Diagnostik Lingkungan dan Cek Rilis Bebas Limit 403 (\texttt{src/commands/doctor.rs})}
-Subperintah \texttt{lontar doctor} mengaudit keberadaan \texttt{config.toml}, jumlah penyedia aktif, kesehatan \texttt{lontar.db}, berkas instruksi \texttt{LONTAR.md}/\texttt{.lontarignore}, serta ketersediaan \texttt{ffmpeg}/\texttt{ffprobe}. Sementara \texttt{lontar update} memeriksa tag rilis terbaru melalui pengalihan \texttt{HEAD releases/latest} sehingga terbebas dari pembatasan kuota REST API GitHub (HTTP 403).
+\begin{lstlisting}[language=C,caption={Klasifikasi Status Kesehatan Endpoint untuk Failover HTTP 429 (src/router.rs)},label={lst:router-health}]
+pub fn classify_health_error(err_msg: &str) -> EndpointHealthState {
+    let lower = err_msg.to_lowercase();
+    if lower.contains("401") || lower.contains("403")
+        || lower.contains("unauthorized") || lower.contains("api key")
+    {
+        EndpointHealthState::AuthError
+    } else if is_model_unavailable_error(err_msg) {
+        EndpointHealthState::Unavailable
+    } else if is_account_exhausted_error(err_msg)
+        || lower.contains("429") || lower.contains("rate limit")
+        || lower.contains("quota") || lower.contains("exhausted")
+    {
+        EndpointHealthState::QuotaExhausted
+    } else {
+        EndpointHealthState::NetworkError
+    }
+}
+\end{lstlisting}
 
-Rangkuman spesifikasi Input, Proses, dan Output fungsi-fungsi Modul A tersaji pada Tabel~\ref{tab:ipo-modul-a}.
+Sebagaimana terlihat pada Kode Program~\ref{lst:router-health}, masukan berupa string pesan galat dari respons HTTP atau lapisan jaringan dinormalisasi ke huruf kecil terlebih dahulu pada baris 2, lalu dievaluasi secara berjenjang mulai dari galat autentikasi (401/403), ketersediaan model (404), batas kuota (429/rate limit), hingga kegagalan jaringan umum. Keluaran berupa enum EndpointHealthState digunakan langsung oleh router untuk memprioritaskan penyedia cadangan yang berstatus Ready pada kueri berikutnya.
+
+\paragraph{3. Sinkronisasi Terenkripsi dan Kode QR Terminal (src/sync.rs)}
+Modul sync.rs menyediakan enkripsi dan dekripsi deterministik bagi paket teks standar lontar1. serta paket kode QR terkompresi deflate-raw lontar1z. menggunakan 210.000 iterasi PBKDF2-HMAC-SHA256, garam acak 16-byte, IV 12-byte, dan AES-256-GCM dengan AAD terpisah (lontar-sync-v1 dan lontar-sync-v1z). Saat pengguna mengeksekusi lontar config export --qr --open, modul ini menyusun halaman HTML lokal dengan blok SVG kode QR 260$\times$260 piksel berlatar kontras tinggi sehingga pemindaian dari kamera ponsel berjalan mulus meskipun jendela terminal berukuran sempit.
+
+\paragraph{4. Diagnostik Lingkungan dan Cek Pembaruan Bebas Limit 403 (src/commands/doctor.rs)}
+Subperintah lontar doctor mengaudit keberadaan berkas config.toml, jumlah penyedia AI aktif beserta validitas kunci dasarnya, keterbacaan lontar.db, keberadaan berkas pedoman proyek LONTAR.md dan .lontarignore, serta ketersediaan utilitas ffmpeg dan ffprobe untuk pemrosesan media. Adapun subperintah lontar update memeriksa rilis terbaru GitHub melalui permintaan HTTP HEAD ke alamat releases/latest dan membaca tajuk Location pengalihan, sehingga sepenuhnya kebal terhadap batas kuota REST API GitHub (HTTP 403) pada jaringan kampus bersama.
+
+Rangkuman spesifikasi masukan (Input), proses detail modul, dan keluaran (Output) seluruh fungsi utama Modul A disajikan pada Tabel~\ref{tab:ipo-modul-a}.
 
 \begin{longtable}{>{\RaggedRight\arraybackslash}p{2.5cm} >{\RaggedRight\arraybackslash}p{2.5cm} >{\RaggedRight\arraybackslash}p{4.2cm} >{\RaggedRight\arraybackslash}p{2.8cm}}
 \caption{Rincian Input, Proses, dan Output Modul Fungsi Bagian A} \label{tab:ipo-modul-a} \\
@@ -49,28 +91,28 @@ Rangkuman spesifikasi Input, Proses, dan Output fungsi-fungsi Modul A tersaji pa
 \textbf{Modul / Fungsi} & \textbf{Masukan (\textit{Input})} & \textbf{Proses Detail Modul} & \textbf{Keluaran (\textit{Output})} \\
 \midrule
 \endfirsthead
-\multicolumn{4}{@{}l}{\small\textbf{Tabel \thetable\ Rincian Input, Proses, dan Output Modul Fungsi Bagian A (Lanjutan)}} \\
+\multicolumn{4}{@{}l}{\normalsize Tabel \thetable\ Rincian Input, Proses, dan Output Modul Fungsi Bagian A (Lanjutan)} \\
 \toprule
 \textbf{Modul / Fungsi} & \textbf{Masukan (\textit{Input})} & \textbf{Proses Detail Modul} & \textbf{Keluaran (\textit{Output})} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-\texttt{Cli::parse} (\texttt{cli.rs}) & Argumen terminal, flag global (\texttt{--json}, \texttt{-q}, \texttt{-y}) & Mengurai 16 subperintah \texttt{clap} dan mengarahkan prompt \textit{one-shot} maupun REPL/TUI. & Struktur perintah tervalidasi atau mode \textit{headless JSON}. \\
-\texttt{Database::\allowbreak open}, \texttt{ensure\_\allowbreak session}, CRUD (\texttt{db.rs}) & Path berkas \texttt{lontar.db}, entitas \texttt{DbSession}, \texttt{Db\allowbreak Document}, \texttt{DbMedia\allowbreak Asset} & Mengaktifkan kunci asing, memeriksa migrasi kolom \texttt{file\_hash}, menjalankan \texttt{INSERT OR IGNORE}, kueri berurut, dan penghapusan kaskade. & Rekaman relasional persisten dan statistik DB. \\
-\texttt{Health\allowbreak Registry}, \texttt{LlmRouter} (\texttt{router.rs}) & Nama penyedia, model, lampiran media, konfigurasi & Menyaring dukungan visi/video, mengirim kueri streaming, menangkap HTTP 429, lalu memindahkan permintaan ke penyedia cadangan. & \texttt{Provider\allowbreak Response} beserta jejak \texttt{FailoverInfo} dan token. \\
-\texttt{sync.rs} (\texttt{lontar1.} \& \texttt{lontar1z.}) & \texttt{Config}, PIN ($\ge 4$ karakter), tipe impor (\texttt{Merge}/\texttt{Replace}) & Menyaring kunci terisi, mengompresi JSON dengan \texttt{flate2} untuk QR, menurunkan kunci 256-bit via PBKDF2 210k, lalu mengenkripsi AES-GCM. & Token terautentikasi atau kode QR terminal/HTML 260px. \\
-\texttt{handle\_doctor\_\allowbreak command} (\texttt{doctor.rs}) & Konfigurasi lokal, CWD, koneksi HTTPS ke GitHub & Mengaudit berkas konfigurasi, SQLite, \texttt{LONTAR.md}, \texttt{ffmpeg}, serta membaca header \texttt{Location} rilis terbaru. & Laporan diagnostik dan pembanding versi semantik. \\
+Cli::parse (cli.rs) & Argumen baris perintah dan flag global (--json, -q, -y) & Mengurai 16 subperintah clap, memvalidasi parameter, dan mengarahkan eksekusi one-shot, REPL, atau TUI. & Struktur perintah tervalidasi atau keluaran headless JSON. \\
+Database::open, ensure\_session, CRUD (db.rs) & Path lontar.db, objek DbSession, DbDocument, DbMediaAsset & Mengaktifkan kunci asing, migrasi kolom file\_hash, menjalankan INSERT OR IGNORE, kueri berurut, dan hapus kaskade. & Rekaman relasional ACID persisten dan statistik basis data. \\
+HealthRegistry, LlmRouter (router.rs) & Nama penyedia, model, lampiran media, objek konfigurasi & Menyaring dukungan vision/video, mengirim stream API, mengklasifikasi galat HTTP 429/404, lalu mengalihkan ke cadangan. & ProviderResponse lengkap beserta FailoverInfo dan metrik token. \\
+sync.rs (lontar1. dan lontar1z.) & Config, PIN ($\ge 4$ karakter), mode impor (Merge/Replace) & Menyaring penyedia terisi kunci, kompresi deflate-raw untuk QR, PBKDF2 210.000 iterasi, dan enkripsi AES-256-GCM. & String paket terautentikasi atau kartu QR SVG 260 piksel. \\
+handle\_doctor\_\allowbreak command (doctor.rs) & Konfigurasi lokal, CWD, koneksi HTTPS ke GitHub & Mengaudit config.toml, SQLite, LONTAR.md, ffmpeg, serta mengekstrak tag versi dari tajuk Location HEAD releases/latest. & Laporan diagnostik kesehatan sistem dan pembanding semver. \\
 \end{longtable}
 
 \subsubsection{Modul B: Ingesti Dokumen SHA-256, Generator Artefak, OpenCode TUI, dan Perkakas Aman HITL}
 
-Pengembangan Modul B menangani pemrosesan dokumen rujukan, pengindeksan cerdas berbasis hash, sintesis dokumen belajar dan perancangan, interaksi terminal OpenCode-style, serta keamanan eksekusi perkakas manipulasi berkas lokal.
+Implementasi Modul B berfokus pada rantai pemrosesan dokumen rujukan, pengindeksan cerdas bervalidasi hash kriptografis, sintesis otomatis artefak belajar dan perancangan perangkat lunak, penyempurnaan antarmuka TUI bergaya OpenCode, serta pengamanan eksekusi perkakas manipulasi berkas lokal.
 
-\paragraph{1. Pipeline Ekstraksi, Hash SHA-256, dan Chunking (\texttt{src/document.rs})}
-Fungsi \texttt{DocumentEngine::compute\_sha256} membaca byte berkas masukan dan menghasilkan hash SHA-256 64-heksadesimal. Pada \texttt{ingest\_file}, sistem memeriksa \texttt{find\_document\_by\_exact\_path}: jika path identik dan hash sama, pemrosesan berulang dilewati; bila berkas berubah, indeks lama dihapus lalu teks diekstrak ulang (\texttt{lopdf} per halaman berlabel \texttt{[Halaman N]} dengan pembersihan karakter anomali oleh \texttt{normalize\_extracted\_text}, serta ekstraktor XML \texttt{.docx}). Pemotongan teks oleh \texttt{chunk\_text} menjaga batas langkah aman bahkan saat nilai \textit{overlap} lebih besar dari ukuran potongan.
+\paragraph{1. Pipeline Ekstraksi, Hash SHA-256, dan Pemotongan Teks (src/document.rs)}
+Fungsi DocumentEngine::compute\_sha256 membaca aliran byte berkas masukan untuk menghasilkan digest SHA-256 sepanjang 64 karakter heksadesimal. Di dalam ingest\_file, sistem memanggil db.find\_document\_by\_exact\_path guna membandingkan jalur berkas penuh dan nilai hash: bila identik, proses ekstraksi dilewati secara idempoten; bila berkas telah dimodifikasi, indeks lama dihapus lebih dahulu lalu isi berkas diekstrak ulang melalui lopdf (memberikan label [Halaman N] pada setiap halaman PDF beserta fallback parser aliran mentah), ekstraktor XML berkas .docx, atau pembaca teks langsung. Selanjutnya, teks dibersihkan oleh normalize\_extracted\_text dan dipotong oleh chunk\_text memakai batas langkah aman saturating\_sub(overlap).max(1) agar tidak terjadi \textit{panic} maupun perulangan tak hingga. Cuplikan kode inti ingesti SHA-256 dan pemotongan teks pada src/document.rs diperlihatkan pada Kode Program~\ref{lst:doc-ingest}.
 
-\begin{lstlisting}[language=C,caption={Cuplikan Ingesti Hash SHA-256 dan Pemotongan Teks Aman (\texttt{src/document.rs})}]
+\begin{lstlisting}[language=C,caption={Ingesti Dokumen Bervalidasi SHA-256 dan Pemotongan Teks Aman (src/document.rs)},label={lst:doc-ingest}]
 let file_hash = Self::compute_sha256(&path)?;
 let path_lossy = path.to_string_lossy().to_string();
 
@@ -85,20 +127,52 @@ pub fn chunk_text(text: &str, chunk_words: usize, overlap_words: usize) -> Vec<S
     let words: Vec<&str> = text.split_whitespace().collect();
     if words.is_empty() || chunk_words == 0 { return vec![]; }
     let step = chunk_words.saturating_sub(overlap_words).max(1);
-    ...
+    let mut chunks = Vec::new();
+    let mut idx = 0;
+    while idx < words.len() {
+        let end = (idx + chunk_words).min(words.len());
+        chunks.push(words[idx..end].join(" "));
+        if end == words.len() { break; }
+        idx += step;
+    }
+    chunks
 }
 \end{lstlisting}
 
-\paragraph{2. Generator Artefak Lokal dan Sinkronisasi Checklist (\texttt{src/document.rs}, \texttt{src/commands/synth.rs})}
-Ketiga subperintah \texttt{study-guide}, \texttt{prd}, dan \texttt{tasklist} (serta perintah inline \texttt{/study-guide}, \texttt{/prd}, \texttt{/tasklist}) mengambil konteks relevan dari SQLite lewat \texttt{retrieve\_context}, menyuntikkan prompt terstruktur sesuai mode kerja, lalu menulis hasil ke disk lewat \texttt{write\_artifact\_file} yang menolak keluaran kosong. Fungsi \texttt{parse\_tasklist\_markdown} membaca baris checklist \texttt{- [ ]} dan \texttt{- [x]} pada \texttt{TASKLIST.md} untuk ditampilkan langsung pada modal \textit{Grounded Sources \& Tasklist} (\texttt{Ctrl+T}) di TUI.
+Pada Kode Program~\ref{lst:doc-ingest}, baris 1--9 memproses masukan path berkas dan session\_id untuk memutuskan apakah berkas perlu dilewati atau diindeks ulang. Adapun fungsi chunk\_text pada baris 11--24 menerima string teks bersih, ukuran potongan chunk\_words, dan tumpang tindih overlap\_words, lalu menghasilkan vektor potongan teks berurutan dengan jaminan terminasi pada kondisi batas ekstrem seperti chunk\_words = 0 maupun overlap\_words > chunk\_words.
 
-\paragraph{3. Antarmuka OpenCode TUI, Lencana Biaya, \texttt{@doc}, dan \texttt{/test} (\texttt{src/tui/*}, \texttt{src/agent.rs})}
-Fungsi \texttt{provider\_cost\_badge} di \texttt{src/tui/mod.rs} memetakan penyedia aktif menjadi lencana \texttt{(Free · Rp0)} atau \texttt{(Paid · BYOK)} pada header REPL dan kartu komposer. Saat pengguna mengetik \texttt{@nama\_file}, \texttt{Agent::process\_inline\_mentions\_with\_db} terlebih dahulu mencari berkas di sistem berkas lokal; bila tidak ditemukan di direktori kerja aktif, ia otomatis mengambil maksimal 4 potongan teks terindeks dari SQLite. Pengetikan \texttt{/context remove <target>} dan \texttt{/test} berjalan baik lewat CLI, REPL klasik, maupun \texttt{spawn\_test\_task} asinkron di TUI tanpa memblokir antarmuka.
+\paragraph{2. Generator Artefak Belajar dan Sinkronisasi Checklist (src/document.rs dan src/commands/synth.rs)}
+Subperintah study-guide, prd, dan tasklist (beserta padanan inline /study-guide, /prd, dan /tasklist pada TUI) memanggil retrieve\_context untuk menghimpun potongan paling relevan dari SQLite, membentuk prompt terstruktur sesuai persona mode Study atau Plan, dan menyimpan keluaran model ke berkas fisik melalui write\_artifact\_file yang menolak keluaran kosong. Fungsi parse\_tasklist\_markdown kemudian mengurai setiap item checklist bertanda [ ] atau [x] pada TASKLIST.md untuk disinkronkan langsung ke modal Grounded Sources dan Tasklist (Ctrl+T) di antarmuka TUI.
 
-\paragraph{4. Perkakas Lokal Atomik dan HITL Unified Diff (\texttt{src/tools/*}, \texttt{src/diff.rs})}
-\texttt{WriteFileTool} memastikan penulisan atomik dengan membuat berkas sementara di direktori induk yang sama (\texttt{.lontar\_tmp\_<uuid>}) diikuti panggilan \texttt{fs::rename} dan perlindungan \texttt{overwrite: false}. \texttt{EditFileTool} menyediakan validasi keunikan target serta penyuntingan berantai (\textit{multi-hunk edits}) via \texttt{compute\_edited\_content}. Sebelum eksekusi berlangsung, \texttt{DiffViewer::build\_diff\_lines} dan modal HITL di TUI meminta konfirmasi eksplisit \texttt{[Y/n]} sehingga perubahan destruktif dapat ditolak pengguna tanpa mengubah isi berkas di disk.
+\paragraph{3. Antarmuka OpenCode TUI, Lencana Biaya, @doc, dan /test (src/tui/* dan src/agent.rs)}
+Fungsi provider\_cost\_badge di src/tui/mod.rs memetakan profil penyedia aktif menjadi lencana transparan (Free \textperiodcentered\ Rp0) atau (Paid \textperiodcentered\ BYOK) pada bilah status header maupun kartu komposer. Saat pengguna mengetikkan referensi @nama\_berkas di dalam prompt, Agent::process\_inline\_mentions\_with\_db memeriksa berkas pada ruang kerja lokal terlebih dahulu dan secara otomatis beralih mengambil maksimal empat potongan teks terindeks dari SQLite apabila berkas tidak berada di direktori kerja aktif. Perintah /context remove <target> dan /test juga dijalankan langsung melalui tugas latar belakang asinkron spawn\_test\_task di TUI sehingga jalannya pengujian tidak membekukan antarmuka terminal.
 
-Rincian spesifikasi Input, Proses, dan Output fungsi-fungsi Modul B dirangkum pada Tabel~\ref{tab:ipo-modul-b}.
+\paragraph{4. Perkakas Lokal Atomik dan HITL Unified Diff (src/tools/* dan src/diff.rs)}
+Untuk menjamin keselamatan modifikasi berkas lokal, WriteFileTool menerapkan penulisan atomik dengan menuliskan seluruh konten ke berkas sementara tersembunyi di direktori induk yang sama (.lontar\_tmp\_<uuid>) lalu menukarnya secara atomik dengan fs::rename, sekaligus menghormati parameter perlindungan overwrite: false. Implementasi penulisan atomik tersebut pada berkas src/tools/write\_file.rs disajikan pada Kode Program~\ref{lst:write-atomic}. Sementara itu, EditFileTool memvalidasi keunikan string target sebelum mengeksekusi penyuntingan multi-hunk di memori, dan seluruh operasi destruktif wajib melewati perhitungan selisih baris DiffViewer::build\_diff\_lines serta persetujuan eksplisit manusia [Y/n] pada modal HITL.
+
+\begin{lstlisting}[language=C,caption={Penulisan Berkas Atomik dan Proteksi Overwrite pada WriteFileTool (src/tools/write\_file.rs)},label={lst:write-atomic}]
+if path.exists() && !overwrite {
+    anyhow::bail!("File '{}' sudah ada dan overwrite diset ke false.", path_str);
+}
+let parent_dir = path.parent()
+    .filter(|p| !p.as_os_str().is_empty())
+    .unwrap_or_else(|| Path::new("."));
+if !parent_dir.exists() {
+    fs::create_dir_all(parent_dir)?;
+}
+let tmp_name = format!(".lontar_tmp_{}", Uuid::new_v4());
+let tmp_path = parent_dir.join(tmp_name);
+fs::write(&tmp_path, content)?;
+if let Err(rename_err) = fs::rename(&tmp_path, path) {
+    let fallback_res = fs::write(path, content);
+    let _ = fs::remove_file(&tmp_path);
+    fallback_res.with_context(|| format!("Gagal menulis '{}': {}", path_str, rename_err))?;
+}
+\end{lstlisting}
+
+Kode Program~\ref{lst:write-atomic} menerima argumen JSON berupa path, content, dan bendera opsional overwrite. Pada baris 1--3, berkas lama dilindungi dari penimpaan tak disengaja saat overwrite bernilai false. Baris 10--17 menuliskan seluruh byte ke berkas sementara seruangan dan melakukan fs::rename atomik (disertai mekanisme pembersihan berkas sementara bila sistem berkas lintas partisi memerlukan fallback), sehingga tidak pernah meninggalkan berkas sumber terpotong setengah.
+
+Rangkuman spesifikasi masukan (Input), proses detail modul, dan keluaran (Output) seluruh fungsi utama Modul B disajikan pada Tabel~\ref{tab:ipo-modul-b}.
 
 \begin{longtable}{>{\RaggedRight\arraybackslash}p{2.5cm} >{\RaggedRight\arraybackslash}p{2.5cm} >{\RaggedRight\arraybackslash}p{4.2cm} >{\RaggedRight\arraybackslash}p{2.8cm}}
 \caption{Rincian Input, Proses, dan Output Modul Fungsi Bagian B} \label{tab:ipo-modul-b} \\
@@ -106,112 +180,113 @@ Rincian spesifikasi Input, Proses, dan Output fungsi-fungsi Modul B dirangkum pa
 \textbf{Modul / Fungsi} & \textbf{Masukan (\textit{Input})} & \textbf{Proses Detail Modul} & \textbf{Keluaran (\textit{Output})} \\
 \midrule
 \endfirsthead
-\multicolumn{4}{@{}l}{\small\textbf{Tabel \thetable\ Rincian Input, Proses, dan Output Modul Fungsi Bagian B (Lanjutan)}} \\
+\multicolumn{4}{@{}l}{\normalsize Tabel \thetable\ Rincian Input, Proses, dan Output Modul Fungsi Bagian B (Lanjutan)} \\
 \toprule
 \textbf{Modul / Fungsi} & \textbf{Masukan (\textit{Input})} & \textbf{Proses Detail Modul} & \textbf{Keluaran (\textit{Output})} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-\texttt{ingest\_file}, \texttt{extract\_text} (\texttt{document.rs}) & Path berkas \texttt{.pdf}, \texttt{.docx}, \texttt{.md}, \texttt{.txt}, \texttt{session\_id} & Menghitung SHA-256, mengecek perubahan isi, mengekstrak halaman PDF berlabel, membuang karakter kontrol, dan menyimpan potongan. & Entitas \texttt{DbDocument} beserta seluruh baris \texttt{DbChunk}. \\
-\texttt{retrieve\_\allowbreak context}, \texttt{parse\_\allowbreak tasklist\_\allowbreak markdown} & Kueri teks atau isi berkas \texttt{TASKLIST.md} & Membersihkan tanda baca kueri, memberi skor relevansi kemunculan kata kunci, dan mengurai status centang tugas. & Blok sitasi \texttt{GROUNDED \allowbreak CONTEXT} atau daftar \texttt{(bool, String)}. \\
-\texttt{WriteFileTool}, \texttt{EditFileTool} (\texttt{tools/}) & Argumen JSON \texttt{path}, \texttt{content}, \texttt{target}/\texttt{edits} & Memeriksa flag \texttt{overwrite}, memvalidasi target tidak ambigu, menulis ke file sementara seruangan, lalu menukar atomik. & Konfirmasi jumlah byte tertulis atau galat presisi yang aman. \\
-\texttt{DiffViewer}, \texttt{requires\_\allowbreak approval} (\texttt{diff.rs}, \texttt{tools/mod.rs}) & Path berkas, teks lama \& baru, \texttt{PermissionMode} & Menghitung selisih baris via \texttt{similar}, mengecek aturan risiko/mode izin, dan menunggu sinyal persetujuan manusia. & Daftar baris diff berwarna \& izin eksekusi \texttt{bool}. \\
-\texttt{TuiApp}, \texttt{spawn\_test\_\allowbreak task} (\texttt{tui/}) & Input papan ketik (\texttt{/}, \texttt{@}, pintasan), keluaran \texttt{cargo test} & Melengkapi perintah slash/\texttt{@doc}, menampilkan lencana \texttt{(Free · Rp0)}, menjalankan tes di \textit{thread} terpisah, dan mencatat \texttt{test\_logs}. & Antarmuka reaktif \& pesan hasil \texttt{PASS/FAIL} berdurasi ms. \\
+ingest\_file, extract\_text (document.rs) & Path berkas .pdf, .docx, .md, .txt, dan session\_id & Menghitung SHA-256, mengecek perubahan isi pada path penuh, mengekstrak halaman PDF berlabel, normalisasi, dan chunking. & Entitas DbDocument beserta seluruh baris DbChunk terindeks. \\
+retrieve\_context, parse\_tasklist\_\allowbreak markdown & Kueri teks pengguna atau konten berkas TASKLIST.md & Membersihkan tanda baca kueri, menghitung skor kemunculan kata kunci, serta mengurai status centang tugas. & Blok sitasi GROUNDED CONTEXT atau daftar tuple (bool, String). \\
+WriteFileTool, EditFileTool (tools/) & Argumen JSON path, content, target, edits, overwrite & Memeriksa flag overwrite, memvalidasi keunikan target, menulis berkas sementara seruangan, lalu menukar secara atomik. & Pesan jumlah byte tertulis atau galat presisi tanpa korup. \\
+DiffViewer, requires\_approval (diff.rs, tools/) & Path berkas, teks lama dan baru, PermissionMode & Menghitung selisih baris via similar, mengevaluasi tingkat risiko dan mode izin, lalu menunggu konfirmasi manusia. & Daftar baris diff berwarna serta status izin eksekusi bool. \\
+TuiApp, spawn\_test\_\allowbreak task (tui/) & Masukan papan ketik (/, @, pintasan) dan keluaran cargo test & Menampilkan autocomplete / dan @doc, lencana (Free \textperiodcentered\ Rp0), menjalankan uji asinkron, dan menyimpan test\_logs. & Antarmuka terminal reaktif serta catatan PASS/FAIL berdurasi ms. \\
 \end{longtable}
 
 \subsubsection{Integrasi Ekosistem: Lontar Web Console dan Aplikasi Android Client}
 
-Keterhubungan antarperangkat dalam ekosistem Lontar versi 4.2 diwujudkan tanpa server tengah melalui keseragaman protokol penyedia dan paket enkripsi pada kedua klien berikut:
+Keterhubungan operasional antarperangkat pada ekosistem Lontar versi 4.2 dicapai tanpa server backend tengah melalui keseragaman vektor kriptografi, struktur konfigurasi penyedia, serta tambalan integrasi lintas modul (commit f73e9c4 dan 283d167):
 
-\begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
-    \item \textbf{Lontar Web Console (\texttt{lontar/src/core/*}):} Modul \texttt{syncBundle.js} mengimplementasikan dekripsi dan enkripsi AES-256-GCM + PBKDF2 (210.000 iterasi) menggunakan \texttt{globalThis.crypto.subtle} serta kompresi aliran \texttt{CompressionStream('deflate-raw')} untuk menghasilkan paket \texttt{lontar1z.} dan tombol \textit{Buat QR \& Salin} di antarmuka web. Modul \texttt{providers.js} menangani panggilan API langsung dari peramban (termasuk header \texttt{x-goog-api-key} pada Gemini dan blok \texttt{<think>}), sekaligus memeriksa matriks kompabilitas CORS melalui \texttt{checkBrowserCorsSupport} agar penyedia yang memblokir browser seperti DeepSeek ditandai dengan jelas untuk dijalankan melalui CLI atau Android.
-    \item \textbf{Lontar Android Client (\texttt{crootagent-mobile}):} Dirancang secara tegas sebagai klien \textit{import-only} (tanpa menu pengisian API key manual, ekspor kunci, maupun pengalih mode pengembang). \texttt{SyncBundleCodec.kt} memanfaatkan \texttt{PBKDF2WithHmacSHA256} dan \texttt{Deflater}/\texttt{Inflater} yang 100\% kompatibel dengan vektor kriptografi CLI serta Web. \texttt{PortraitCaptureActivity.kt} mengunci orientasi pemindai QR ZXing ke posisi potret, sementara \texttt{MainActivity.kt} mengaktifkan penguncian otomatis lewat \texttt{BiometricPrompt} saat aplikasi berpindah ke latar belakang serta mengecek pembaruan APK ke GitHub menggunakan pengalihan \texttt{HEAD releases/latest} tanpa menguras kuota REST API.
+\begin{enumerate}[leftmargin=0.8cm,itemsep=3pt]
+    \item Lontar Web Console (lontar/src/core/*): Modul syncBundle.js mengimplementasikan derivasi kunci PBKDF2-HMAC-SHA256 (210.000 iterasi) dan enkripsi/dekripsi AES-256-GCM menggunakan WebCrypto API bawaan (globalThis.crypto.subtle) bersama kompresi aliran CompressionStream('deflate-raw') guna menghasilkan paket QR lontar1z. langsung di peramban. Modul providers.js menangani aliran Server-Sent Events (SSE), penyaringan blok penalaran <think>, tajuk x-goog-api-key Gemini, serta evaluasi matriks kompabilitas CORS melalui checkBrowserCorsSupport sehingga penyedia yang menolak permintaan langsung peramban (seperti DeepSeek atau endpoint lokal) ditandai dengan jelas bagi pengguna.
+    \item Lontar Android Client (crootagent-mobile): Dirancang secara ketat sebagai klien \textit{import-only} tanpa formulir pengisian maupun ekspor kunci manual guna meminimalkan risiko kebocoran kredensial di perangkat seluler. Modul SyncBundleCodec.kt memanfaatkan PBKDF2WithHmacSHA256 dan Deflater/Inflater pada Java Cryptography Extension (JCE) yang 100\% kompatibel dengan vektor uji CLI Rust dan Web Console. Kelas PortraitCaptureActivity.kt mengunci orientasi pemindai QR ZXing pada posisi tegak potret, sementara MainActivity.kt mengaktifkan penguncian layar otomatis lewat BiometricPrompt ketika aplikasi berpindah ke latar belakang serta mengecek pembaruan APK melalui pengalihan HEAD releases/latest bebas batas kuota API.
+    \item Integrasi akhir Modul A dan Modul B: Penggabungan kode kedua modul dilengkapi tiga penyelarasan krusial, yakni pemanggilan ensure\_session sebelum penyimpanan dokumen atau media agar sesi JSON lama tetap sah terhadap kunci asing SQLite, pencocokan path penuh melalui find\_document\_by\_exact\_path agar berkas bernama sama lintas direktori tidak saling menimpa saat re-indeks, serta dukungan langsung subperintah /context remove di dalam loop acara TUI.
 \end{enumerate}
 
 \subsection{Pengujian dan Hasil Pengujian}
 
-Pengujian dilakukan secara berlapis mencakup 10 skenario utama yang ditetapkan pada Modul A dan Modul B (\textbf{TC-01 hingga TC-10}), keseluruhan rangkaian pengujian unit dan integrasi pada ketiga platform (\textbf{153 kasus uji}), tolok ukur performa biner di perangkat target, serta pengukuran \textit{Code Coverage} berbasis instrumentasi kompiler.
+Verifikasi kualitas ekosistem Lontar dilaksanakan secara berlapis menggunakan metodologi pengujian unit terisolasi, pengujian integrasi dengan mock HTTP server lokal untuk simulasi galat jaringan dan HTTP 429, pengujian vektor kriptografi deterministik lintas tiga bahasa pemrograman (Rust, JavaScript, dan Kotlin), pengukuran kinerja biner langsung di perangkat keras target, serta audit kuantitatif \textit{Code Coverage} berbasis instrumentasi kompiler \cite{wang2024testing,ganji2023coverage}.
 
 \subsubsection{Pengujian Skenario Modul A dan Modul B (TC-01 hingga TC-10)}
 
-Sepuluh skenario fungsional pokok diimplementasikan dan dijalankan melalui \texttt{cargo test}. Ringkasan masukan, proses uji, dan keluaran terverifikasi disajikan pada Tabel~\ref{tab:tc-01-10}.
+Sepuluh skenario pengujian utama yang ditetapkan pada rancangan Modul A (TC-01 hingga TC-05) dan Modul B (TC-06 hingga TC-10) diimplementasikan sebagai pengujian otomatis dan dijalankan melalui perintah cargo test. Rincian submodul uji, masukan dan skenario proses pengujian, keluaran yang teramati, serta status kelulusannya disajikan pada Tabel~\ref{tab:tc-01-10}.
 
 \begin{longtable}{>{\RaggedRight\arraybackslash}p{1.05cm} >{\RaggedRight\arraybackslash}p{2.7cm} >{\RaggedRight\arraybackslash}p{3.6cm} >{\RaggedRight\arraybackslash}p{3.3cm} c}
 \caption{Hasil Pengujian Sepuluh Skenario Utama Modul A dan Modul B} \label{tab:tc-01-10} \\
 \toprule
-\textbf{Kode} & \textbf{Submodul Uji} & \textbf{Masukan \& Proses Uji} & \textbf{Keluaran Teramati} & \textbf{Status} \\
+\textbf{Kode} & \textbf{Submodul Uji} & \textbf{Masukan dan Proses Uji} & \textbf{Keluaran Teramati} & \textbf{Status} \\
 \midrule
 \endfirsthead
-\multicolumn{5}{@{}l}{\small\textbf{Tabel \thetable\ Hasil Pengujian Sepuluh Skenario Utama Modul A dan Modul B (Lanjutan)}} \\
+\multicolumn{5}{@{}l}{\normalsize Tabel \thetable\ Hasil Pengujian Sepuluh Skenario Utama Modul A dan Modul B (Lanjutan)} \\
 \toprule
-\textbf{Kode} & \textbf{Submodul Uji} & \textbf{Masukan \& Proses Uji} & \textbf{Keluaran Teramati} & \textbf{Status} \\
+\textbf{Kode} & \textbf{Submodul Uji} & \textbf{Masukan dan Proses Uji} & \textbf{Keluaran Teramati} & \textbf{Status} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-TC-01 & Konfigurasi \& CLI (\texttt{test\_config.rs}) & Set \texttt{default\_provider}, custom URL, roundtrip TOML, pemulihan file korup. & Konfigurasi tersimpan aman dengan izin Unix 0600 & Lulus \\
-TC-02 & Sesi \& \texttt{test\_logs} (\texttt{test\_\allowbreak session.rs}, \texttt{test\_db.rs}) & Buat/muat/hapus sesi JSON \& SQLite, serta log \texttt{DbTestLog}. & Kaskade delete bersih; migrasi DB lama sukses & Lulus \\
-TC-03 & Multi-LLM Router \& HTTP 429 Failover (\texttt{test\_router.rs}) & Mock HTTP server 429 \& 404 pada provider primer dalam failover. & Kueri dialihkan otomatis ke provider cadangan & Lulus \\
-TC-04 & Sinkronisasi AES-GCM \& QR (\texttt{test\_sync.rs}, \texttt{sync.rs}) & Vektor uji deterministik \texttt{lontar1.} \& paket kompresi \texttt{lontar1z.} \& Kode QR. & Vektor dekripsi identik; PIN salah ditolak & Lulus \\
-TC-05 & Doctor, Update, Media \& MCP (\texttt{doctor.rs}, \texttt{test\_media.rs}) & Header redirect rilis GitHub, probe media, mock klien stdio MCP. & Versi rilis terbaca tanpa 403; media terregistrasi & Lulus \\
-TC-06 & Ekstraksi PDF/MD \& Hash SHA-256 (\texttt{test\_modul\_b\_\allowbreak izat.rs}) & PDF multi-halaman \texttt{lopdf}, fallback stream, teks >1.600 kata, file diubah. & Label \texttt{[Halaman N]} tepat; re-index otomatis via hash & Lulus \\
-TC-07 & Chunking Engine \& Retrieval (\texttt{test\_modul\_b\_\allowbreak izat.rs}) & Edge case \texttt{chunk\_words=0}, \texttt{overlap>chunk}, kueri bertanda baca. & Tidak panic; peringkat sitasi dokumen akurat & Lulus \\
-TC-08 & Generator Artefak \& Checklist Sync & Ingesti lalu panggil agen mode Study/Plan hasilkan \texttt{STUDY\_GUIDE.md}, \texttt{PRD.md}, \texttt{TASKLIST.md}. & Berkas tertulis valid; item checklist tersinkron & Lulus \\
-TC-09 & OpenCode TUI \& Fallback \texttt{@doc} & Uji \texttt{provider\_cost\_badge}, siklus mode, autocomplete \texttt{/test}, dan fallback \texttt{@doc} SQLite. & Lencana \texttt{(Free · Rp0)} \& fallback SQLite valid & Lulus \\
-TC-10 & Safe Tools \& HITL Diff Preview & Penulisan atomik, proteksi \texttt{overwrite: false}, serta skenario HITL setuju vs tolak. & Berkas utuh saat ditolak; berubah presisi saat disetujui & Lulus \\
+TC-01 & Konfigurasi dan CLI (test\_config.rs) & Mengatur default\_provider, endpoint URL kustom, roundtrip serialisasi TOML, dan pemulihan berkas konfigurasi korup. & Konfigurasi tersimpan valid dengan izin Unix 0600 dan pemulihan aman. & Lulus \\
+TC-02 & Sesi dan test\_logs (test\_session.rs, test\_db.rs) & Membuat, memuat, mengubah, dan menghapus sesi JSON dan SQLite, serta mencatat entitas DbTestLog. & Penghapusan kaskade bersih; migrasi kolom DB lama dan ensure\_session sukses. & Lulus \\
+TC-03 & Multi-LLM Router dan Failover 429 (test\_router.rs) & Menjalankan mock HTTP server dengan respons galat 429 dan 404 pada penyedia primer dalam mode failover. & Kueri dialihkan otomatis ke penyedia cadangan dengan FailoverInfo tercatat. & Lulus \\
+TC-04 & Sinkronisasi AES-GCM dan QR (test\_sync.rs, sync.rs) & Menjalankan vektor uji deterministik paket lontar1., paket kompresi lontar1z., serta pembangkit kode QR. & Dekripsi lintas vektor identik; PIN keliru dan tag termodifikasi ditolak. & Lulus \\
+TC-05 & Doctor, Update, Media, dan MCP (doctor.rs, test\_media.rs) & Simulasi tajuk Location rilis GitHub, pemeriksaan metadata media, serta pengujian mock server MCP stdio. & Versi rilis terbaca bebas HTTP 403; aset media dan perkakas MCP teregistrasi. & Lulus \\
+TC-06 & Ekstraksi PDF/MD dan Hash SHA-256 (test\_modul\_b\_izat.rs) & Ingesti PDF multi-halaman via lopdf, fallback stream, dokumen di atas 1.600 kata, dan modifikasi isi berkas. & Penanda [Halaman N] akurat; hash identik dilewati dan perubahan memicu re-index. & Lulus \\
+TC-07 & Chunking Engine dan Retrieval (test\_modul\_b\_izat.rs) & Pengujian batas ekstrem chunk\_words=0, overlap lebih besar dari chunk, serta kueri bertanda baca acak. & Bebas panic dan perulangan tak hingga; peringkat sitasi dokumen akurat. & Lulus \\
+TC-08 & Generator Artefak dan Checklist Sync & Menjalankan sintesis mode Study dan Plan dari konteks terindeks untuk membuat STUDY\_GUIDE.md, PRD.md, dan TASKLIST.md. & Berkas fisik tertulis valid tidak kosong; item checklist tersinkron ke TUI. & Lulus \\
+TC-09 & OpenCode TUI dan Fallback @doc & Memverifikasi provider\_cost\_badge, siklus mode kerja, autocomplete /test, serta fallback rujukan @doc SQLite. & Lencana (Free \textperiodcentered\ Rp0) tampil konsisten dan fallback SQLite valid. & Lulus \\
+TC-10 & Safe Tools dan HITL Diff Preview & Pengujian penulisan atomik, proteksi overwrite: false, serta skenario HITL persetujuan lawan penolakan. & Berkas asli utuh saat ditolak; berubah presisi saat disetujui pengguna. & Lulus \\
 \end{longtable}
 
 \subsubsection{Rekapitulasi Pengujian Unit dan Integrasi Ekosistem (153 Kasus Uji)}
 
-Seluruh rangkaian pengujian otomatis pada ketiga repositori dijalankan ulang setelah penggabungan Modul A dan Modul B beserta tambalan integrasi (commit \texttt{f73e9c4}). Total \textbf{153 skenario pengujian} (98 uji Rust, 27 uji Web Console, dan 28 uji Android Kotlin) berhasil lulus seratus persen dengan nol kegagalan seperti dirinci pada Tabel~\ref{tab:test-ekosistem}.
+Seluruh rangkaian pengujian otomatis pada ketiga repositori dijalankan kembali secara menyeluruh pasca penggabungan Modul A, Modul B, serta tambalan integrasi akhir. Total 153 kasus pengujian (terdiri atas 98 pengujian Rust pada 13 biner uji, 27 pengujian JavaScript ESM pada Lontar Web Console, dan 28 pengujian unit Kotlin pada Lontar Android Client) lulus seratus persen dengan nol kegagalan. Rincian distribusi seluruh rangkaian pengujian tersebut ditampilkan pada Tabel~\ref{tab:test-ekosistem}.
 
 \begin{table}[htbp]
 \centering
 \caption{Rekapitulasi Hasil Pengujian Unit dan Integrasi Seluruh Ekosistem Lontar v4.2}
 \label{tab:test-ekosistem}
-\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{3.6cm} c c c X}
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{3.5cm} c c c X}
 \toprule
 \textbf{Platform / Berkas Uji} & \textbf{Runner} & \textbf{Uji} & \textbf{Gagal} & \textbf{Cakupan Fungsional Teruji} \\
 \midrule
-Unit Internal (\texttt{lib.rs}, \texttt{main.rs}) & \texttt{cargo test} & 10 & 0 & UTF-8 TUI, syntax highlight, \texttt{LONTAR.md}, \texttt{.lontarignore}, QR \texttt{lontar1z.}, semver \\
-\texttt{test\_config}, \texttt{test\_sync} & \texttt{cargo test} & 10 & 0 & Konfigurasi TOML, pemulihan korup, enkripsi/dekripsi lintas platform \\
-\texttt{test\_db}, \texttt{test\_session} & \texttt{cargo test} & 8 & 0 & CRUD 6 tabel SQLite, migrasi kolom, \texttt{ensure\_session}, serialisasi JSON \\
-\texttt{test\_document}, \texttt{modul\_b} & \texttt{cargo test} & 12 & 0 & Ekstraksi PDF/DOCX/MD, hash SHA-256, chunking, artefak, TC-06 s/d TC-10 \\
-\texttt{test\_media}, \texttt{test\_tools} & \texttt{cargo test} & 25 & 0 & Multimodal Gemini/ffmpeg, 13 tools, sandbox macOS, MCP stdio, HITL diff \\
-\texttt{test\_router.rs} & \texttt{cargo test} & 17 & 0 & Streaming OpenAI/Anthropic/Gemini, failover HTTP 429, skill, checkpoint/undo \\
-\texttt{test\_tui\_*} (2 berkas) & \texttt{cargo test} & 16 & 0 & Rendering tabel/link, dropdown \texttt{/} dan \texttt{@}, antrean prompt, seleksi drag \\
-Lontar Web (\texttt{*.test.mjs}) & \texttt{node --test} & 27 & 0 & CORS, stream SSE, WebCrypto \texttt{lontar1.}/\texttt{lontar1z.}, \texttt{.docx}, penyorotan sintaks \\
-Lontar Android (\texttt{test/*.kt}) & \texttt{gradlew} & 28 & 0 & Dekripsi Kotlin \texttt{lontar1z.}, failover repository, \texttt{ViewModel}, \texttt{SessionBackupCodec} \\
+Unit Internal (lib.rs, main.rs) & cargo test & 10 & 0 & Pemotongan UTF-8 TUI, penyorot sintaks, LONTAR.md, .lontarignore, QR lontar1z., semver \\
+test\_config, test\_sync & cargo test & 10 & 0 & Serialisasi TOML, pemulihan korup, enkripsi dan dekripsi lintas platform \\
+test\_db, test\_session & cargo test & 8 & 0 & Operasi CRUD 6 tabel SQLite, migrasi kolom, ensure\_session, serialisasi JSON \\
+test\_document, modul\_b & cargo test & 12 & 0 & Ekstraksi PDF/DOCX/MD, hash SHA-256, chunking, artefak belajar, TC-06 s/d TC-10 \\
+test\_media, test\_tools & cargo test & 25 & 0 & Multimodal Gemini/ffmpeg, 13 perkakas, sandbox macOS, MCP stdio, HITL diff \\
+test\_router.rs & cargo test & 17 & 0 & Streaming OpenAI/Anthropic/Gemini, failover HTTP 429, skill, checkpoint/undo \\
+test\_tui\_* (2 berkas) & cargo test & 16 & 0 & Perenderan tabel dan tautan, dropdown / dan @, antrean prompt, seleksi drag \\
+Lontar Web (*.test.mjs) & node --test & 27 & 0 & Matriks CORS, stream SSE, WebCrypto lontar1./lontar1z., .docx, penyorot sintaks \\
+Lontar Android (test/*.kt) & gradlew & 28 & 0 & Dekripsi Kotlin lontar1z., failover repository, ViewModel, SessionBackupCodec \\
 \midrule
-\textbf{Total Ekosistem v4.2} & \textbf{3 Platform} & \textbf{153} & \textbf{0} & \textbf{Tingkat Kelulusan Empiris: 100\%} \\
+Total Ekosistem v4.2 & 3 Platform & 153 & 0 & Tingkat kelulusan empiris: 100\% (0 kegagalan) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsubsection{Pengujian Kinerja Biner dan Tolok Ukur Sumber Daya}
 
-Pengukuran empiris dilakukan secara langsung terhadap biner rilis \texttt{/Users/zakky/.local/bin/lontar} (\texttt{lontar 4.2}, target \texttt{aarch64-apple-darwin}) pada macOS Apple Silicon. Penggunaan memori siaga (\textit{Resident Set Size} / RSS) diukur pada proses aktif \texttt{lontar chat --classic} menggunakan utilitas \texttt{ps -o rss=}, sedangkan waktu inisialisasi diukur dari 10 eksekusi berulang \texttt{lontar --version}. Tabel~\ref{tab:benchmark-v42} memperlihatkan perbandingan hasil pengukuran nyata terhadap agen berbasis runtime Node.js dan Python yang dilaporkan dalam literatur \cite{pereira2021energy}.
+Pengujian kinerja empiris dilaksanakan secara langsung terhadap berkas biner rilis lontar versi 4.2 (target kompilasi aarch64-apple-darwin) pada lingkungan macOS Apple Silicon. Penggunaan memori siaga (\textit{Resident Set Size} / RSS) diukur pada proses aktif lontar chat --classic menggunakan utilitas sistem ps -o rss=, sementara latensi inisialisasi diukur dari 10 kali eksekusi berulang perintah lontar --version, disertai pemeriksaan kesehatan basis data aktif menggunakan perintah lontar db stats. Hasil tolok ukur kinerja nyata beserta perbandingannya terhadap karakteristik agen berbasis \textit{runtime} Node.js maupun Python \cite{klabnik2023rust,louka2024rust} disajikan pada Tabel~\ref{tab:benchmark-v42}.
 
 \begin{table}[htbp]
 \centering
 \caption{Tolok Ukur Empiris Kinerja Biner Lontar CLI v4.2 (macOS ARM64)}
 \label{tab:benchmark-v42}
-\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{2.9cm} c >{\RaggedRight\arraybackslash}p{2.5cm} >{\RaggedRight\arraybackslash}p{2.3cm} X}
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{2.9cm} c >{\RaggedRight\arraybackslash}p{2.6cm} >{\RaggedRight\arraybackslash}p{2.3cm} X}
 \toprule
 \textbf{Metrik Pengujian} & \textbf{Batas} & \textbf{Lontar v4.2} & \textbf{Node / Python} & \textbf{Keterangan Evaluasi} \\
 \midrule
-Memori Siaga (RSS) & $<$ 20 MB & \textbf{8,66 MB} (8.864 KB) & 150--300 MB & Memenuhi target, hemat $>$ 94\% \\
-Waktu \textit{Startup} & $<$ 50 ms & \textbf{4,98 ms} rata-rata & 200--600 ms & Rentang 3,94--10,99 ms (10 uji) \\
-Ukuran Biner Rilis & Ringkas & \textbf{15,7 MB} & 80--120 MB & 1 berkas tunggal tanpa runtime \\
-Kesehatan SQLite & Aktif & \textbf{18 sesi (0 error)} & N/A & Verifikasi \texttt{lontar db stats} \\
+Memori Siaga (RSS) & $<$ 20 MB & 8,66 MB (8.864 KB) & 150--300 MB & Memenuhi target dengan penghematan memori di atas 94\%. \\
+Waktu \textit{Startup} & $<$ 50 ms & 4,98 ms rata-rata & 200--600 ms & Rentang pengukuran 3,94--10,99 ms dari 10 eksekusi berulang. \\
+Ukuran Biner Rilis & Ringkas & 15,7 MB (14,99 MiB) & 80--120 MB & Berkas biner tunggal mandiri tanpa runtime eksternal. \\
+Kesehatan SQLite & Aktif & 18 sesi (0 galat) & N/A & Diverifikasi langsung melalui perintah lontar db stats. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsubsection{Ringkasan Pengukuran Code Coverage}
 
-Pengukuran cakupan kode dilakukan dengan instrumentasi LLVM (\texttt{rustc -C instrument-coverage}, \texttt{llvm-profdata}, dan \texttt{llvm-cov report}) terhadap seluruh 56 berkas kode di \texttt{src/} pada Rust serta pengujian bawaan \texttt{node --experimental-test-coverage} pada Lontar Web Console. Ringkasan capaian per kelompok modul disajikan pada Tabel~\ref{tab:coverage-summary}, sedangkan tabel rinci 56 berkas disajikan lengkap pada \textbf{Lampiran 1}.
+Pengukuran cakupan kode dilakukan menggunakan instrumentasi kompiler LLVM (rustc -C instrument-coverage, llvm-profdata, dan llvm-cov report) terhadap seluruh 56 berkas kode sumber di direktori src/ pada Rust serta utilitas bawaan node --experimental-test-coverage pada Lontar Web Console. Evaluasi cakupan pada perangkat lunak sistem Rust sangat penting mengingat jaminan keamanan memori waktu-kompilasi tidak menggantikan kebutuhan verifikasi jalur logika bisnis dan penanganan kondisi galat \cite{zhang2024rustbugs}. Ringkasan capaian \textit{Code Coverage} per kelompok modul disajikan pada Tabel~\ref{tab:coverage-summary}, sedangkan rincian lengkap ke-56 berkas Rust, seluruh modul Web Console, rekapitulasi uji JUnit Android, serta cuplikan keluaran terminal pengujian dilampirkan pada Lampiran 1 (Tabel~\ref{tab:cov-rust-full}, Tabel~\ref{tab:cov-web-full}, dan Tabel~\ref{tab:cov-android-full}).
 
 \begin{table}[htbp]
 \centering
@@ -221,16 +296,16 @@ Pengukuran cakupan kode dilakukan dengan instrumentasi LLVM (\texttt{rustc -C in
 \toprule
 \textbf{Kelompok Modul / Platform} & \textbf{Teruji} & \textbf{Total} & \textbf{Line \%} & \textbf{Keterangan Capaian} \\
 \midrule
-Basis Data CRUD (\texttt{db.rs}) & 432 & 464 & \textbf{93,10\%} & Seluruh operasi CRUD 6 tabel \& migrasi teruji \\
-Registri \& Perkakas (\texttt{tools/}) & 1.384 & 1.732 & \textbf{79,91\%} & \texttt{find\_files} 93,15\%, \texttt{edit\_file} 88,81\%, \texttt{read\_file} 90,62\% \\
-Enkripsi \& QR (\texttt{sync.rs}) & 527 & 647 & \textbf{81,45\%} & Protokol \texttt{lontar1.} dan \texttt{lontar1z.} teruji penuh \\
-Ekstraksi (\texttt{document.rs}) & 446 & 562 & \textbf{79,36\%} & PDF \texttt{lopdf}, DOCX XML, SHA-256, chunking \\
-Router \& MCP (\texttt{router}, \texttt{mcp}) & 599 & 811 & \textbf{73,86\%} & Failover 429, health registry, MCP stdio \\
-Subtotal Inti (37 berkas) & 8.120 & 12.875 & \textbf{63,07\%} & Logika domain inti di luar loop I/O interaktif \\
-Total Rust (\texttt{src/}, 56 berkas) & 8.172 & 19.838 & \textbf{41,19\%} & Termasuk 6.963 baris renderer TUI \& event TTY \\
-Lontar Web Console (ESM) & 27 uji & 8 berkas & \textbf{83,77\%} & \texttt{i18n.js} 97,94\%, \texttt{storage.js} 97,49\% \\
+Basis Data CRUD (db.rs) & 432 & 464 & 93,10\% & Seluruh operasi CRUD enam tabel dan migrasi skema teruji. \\
+Registri dan Perkakas (tools/) & 1.384 & 1.732 & 79,91\% & find\_files 93,15\%, edit\_file 88,81\%, read\_file 90,62\%. \\
+Enkripsi dan QR (sync.rs) & 527 & 647 & 81,45\% & Protokol lontar1. dan lontar1z. terverifikasi penuh. \\
+Ekstraksi Dokumen (document.rs) & 446 & 562 & 79,36\% & Ekstraktor PDF lopdf, DOCX XML, SHA-256, dan chunking. \\
+Router dan MCP (router, mcp) & 599 & 811 & 73,86\% & Failover HTTP 429, health registry, dan klien MCP stdio. \\
+Subtotal Domain Inti (37 berkas) & 8.120 & 12.875 & 63,07\% & Logika domain inti di luar loop I/O terminal interaktif. \\
+Total Rust (src/, 56 berkas) & 8.172 & 19.838 & 41,19\% & Mencakup 6.963 baris renderer TUI dan loop event TTY. \\
+Lontar Web Console (ESM) & 27 uji & 8 berkas & 83,77\% & i18n.js 97,94\%, storage.js 97,49\%, syncBundle.js 93,37\%. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Berdasarkan Tabel~\ref{tab:coverage-summary}, modul logika domain dan basis data inti telah mencapai cakupan baris tinggi antara 73,86\% hingga 93,10\%, dan Lontar Web Console melampaui target 80\% dengan capaian \textbf{83,77\%}. Sementara itu, rata-rata keseluruhan crate Rust tercatat sebesar \textbf{41,19\%} karena sebanyak 6.963 baris pada submodul rendering terminal langsung (\texttt{src/tui/render/*}), loop event papan ketik (\texttt{src/tui/events.rs}), serta pembungkus I/O CLI (\texttt{src/commands/*}) memerlukan sesi terminal interaktif langsung (\textit{pseudo-TTY}). Untuk memfasilitasi pemantauan berkelanjutan secara otomatis, alur kerja \texttt{.github/workflows/coverage.yml} turut ditambahkan guna menjalankan \texttt{cargo-llvm-cov} dan \texttt{cargo-tarpaulin} pada lingkungan Linux setiap kali terjadi perubahan kode di repositori utama.
+Berdasarkan data pada Tabel~\ref{tab:coverage-summary}, modul logika domain dan basis data inti telah mencapai cakupan baris tinggi antara 73,86\% hingga 93,10\%, dan Lontar Web Console melampaui target 80\% dengan capaian keseluruhan sebesar 83,77\%. Sementara itu, rata-rata keseluruhan crate Rust tercatat pada angka 41,19\% karena sebanyak 6.963 baris pada submodul perenderan terminal langsung (src/tui/render/*), pengendali loop peristiwa papan ketik (src/tui/events.rs), serta pembungkus I/O antarmuka baris perintah (src/commands/*) beroperasi di atas sesi terminal interaktif (\textit{pseudo-TTY}), sejalan dengan temuan studi cakupan kode program asinkron bahwa lapisan antarmuka I/O memerlukan harness simulasi terpisah \cite{ganji2023coverage}. Untuk menjaga pemantauan cakupan kode secara berkelanjutan, alur kerja otomatis .github/workflows/coverage.yml telah dikonfigurasi guna menjalankan cargo-llvm-cov dan cargo-tarpaulin di lingkungan Linux pada setiap pembaruan repositori utama \cite{decan2022gha}.

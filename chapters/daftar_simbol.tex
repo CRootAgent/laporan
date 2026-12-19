@@ -8,16 +8,16 @@
 \end{center}
 \vspace{0.4cm}
 
-Simbol-simbol diagram alir (\textit{flowchart}) dan diagram relasi entitas (\textit{Entity Relationship Diagram} / ERD) yang digunakan dalam penyusunan perancangan sistem pada laporan ini tercantum pada daftar berikut.
+Seluruh notasi grafis diagram alir (\textit{flowchart}) dan diagram relasi entitas (\textit{Entity Relationship Diagram} / ERD) yang digunakan untuk memodelkan alur bisnis, mekanisme algoritma, dan struktur basis data pada Bab III laporan ini disajikan secara sistematis pada daftar simbol berikut.
 
 \vspace{0.3cm}
 \renewcommand{\arraystretch}{1.25}
-\begin{longtable}{c l p{8.2cm}}
+\begin{longtable}{c l p{8.1cm}}
 \toprule
 \textbf{Simbol} & \textbf{Nama Simbol} & \textbf{Keterangan Fungsi dalam Sistem} \\
 \midrule
 \endfirsthead
-\multicolumn{3}{@{}l}{\small\textbf{Daftar Simbol (Lanjutan)}} \\
+\multicolumn{3}{@{}l}{\normalsize Daftar Simbol (Lanjutan)} \\
 \toprule
 \textbf{Simbol} & \textbf{Nama Simbol} & \textbf{Keterangan Fungsi dalam Sistem} \\
 \midrule
@@ -25,29 +25,35 @@ Simbol-simbol diagram alir (\textit{flowchart}) dan diagram relasi entitas (\tex
 \bottomrule
 \endfoot
 
-\tikz[baseline=-0.5ex]{\node[draw,rectangle,rounded corners=6pt,minimum width=1.6cm,minimum height=0.55cm,font=\scriptsize]{Start/End};}
-& Terminator & Menunjukkan titik awal dimulainya proses atau titik berakhirnya suatu alur eksekusi fungsi. \\
+\tikz[baseline=-0.5ex]{\node[draw,rectangle,rounded corners=6pt,minimum width=1.6cm,minimum height=0.55cm,font=\scriptsize]{Mulai/Selesai};}
+& Terminator & Menunjukkan titik awal dimulainya suatu alur proses atau titik berakhirnya eksekusi fungsi pada sistem. \\
 
 \tikz[baseline=-0.5ex]{\node[draw,rectangle,minimum width=1.6cm,minimum height=0.55cm,font=\scriptsize]{Proses};}
-& Process & Menyatakan langkah pengolahan data, kalkulasi hash, perutean API, atau manipulasi basis data. \\
+& Process & Menyatakan langkah pengolahan data, penghitungan hash SHA-256, perutean API, enkripsi kriptografi, atau operasi CRUD. \\
 
-\tikz[baseline=-0.5ex]{\node[draw,diamond,aspect=2.2,minimum width=1.4cm,inner sep=1pt,font=\scriptsize]{Uji};}
-& Decision & Menyatakan titik percabangan kondisi logika (\textit{true/false}), misalnya pengecekan HTTP 429 atau konfirmasi HITL. \\
+\tikz[baseline=-0.5ex]{\node[draw,diamond,aspect=2.2,minimum width=1.4cm,inner sep=1pt,font=\scriptsize]{Kondisi};}
+& Decision & Menyatakan titik percabangan logika biner (\textit{true/false}), seperti deteksi galat HTTP 429, kecocokan hash, atau persetujuan HITL. \\
 
 \tikz[baseline=-0.5ex]{\node[draw,trapezium,trapezium left angle=70,trapezium right angle=110,minimum width=1.4cm,minimum height=0.5cm,font=\scriptsize]{I/O};}
-& Input / Output & Menyatakan masukan perintah pengguna, pembacaan berkas disk, atau pencetakan keluaran ke terminal. \\
+& Input / Output & Menyatakan masukan perintah pengguna, pembacaan berkas lokal, pembacaan kode QR, atau tampilan keluaran ke terminal. \\
+
+\tikz[baseline=-0.5ex]{\node[draw,rectangle,minimum width=1.6cm,minimum height=0.55cm,font=\scriptsize] (sp) {Modul}; \draw (sp.north west) ++(0.18,0) -- ++(0,-0.55); \draw (sp.north east) ++(-0.18,0) -- ++(0,-0.55);}
+& Predefined Process & Menyatakan pemanggilan subproses atau modul terisolasi yang rincian logikanya dijabarkan pada fungsi terpisah. \\
 
 \tikz[baseline=-0.5ex]{\draw[-{Stealth[length=2.2mm]},thick] (0,0) -- (1.4,0);}
-& Garis Alir & Menunjukkan arah urutan perpindahan kendali antarblok proses di dalam diagram alir. \\
+& Garis Alir & Menunjukkan arah urutan perpindahan kendali maupun aliran data antarblok proses pada diagram alir. \\
 
-\tikz[baseline=-0.5ex]{\node[draw,cylinder,shape border rotate=90,aspect=0.25,minimum width=1.2cm,minimum height=0.65cm,font=\scriptsize]{DB};}
-& Basis Data & Menyatakan penyimpanan persisten SQLite maupun berkas konfigurasi TOML/JSON lokal. \\
+\tikz[baseline=-0.5ex]{\draw[-{Stealth[length=2.2mm]},thick,dashed] (0,0) -- (1.4,0);}
+& Alur Opsional / Audit & Menunjukkan relasi logis non-kaskade atau aliran pencatatan audit pengujian secara asinkron. \\
 
-\textbf{PK} & \textit{Primary Key} & Kolom kunci primer yang mengidentifikasi setiap baris entitas secara unik pada tabel SQLite. \\
+\tikz[baseline=-0.5ex]{\node[draw,cylinder,shape border rotate=90,aspect=0.25,minimum width=1.2cm,minimum height=0.65cm,font=\scriptsize]{SQLite};}
+& Basis Data & Menyatakan media penyimpanan persisten basis data relasional SQLite maupun berkas konfigurasi lokal. \\
 
-\textbf{FK} & \textit{Foreign Key} & Kolom kunci asing yang menghubungkan tabel anak ke kunci primer tabel induk. \\
+PK & \textit{Primary Key} & Kolom kunci primer yang mengidentifikasi setiap baris entitas secara unik pada tabel basis data SQLite. \\
+
+FK & \textit{Foreign Key} & Kolom kunci asing yang menghubungkan tabel anak ke kunci primer tabel induk guna menjaga integritas referensial. \\
 
 \tikz[baseline=-0.5ex]{\draw[thick] (0,0) -- node[above,font=\tiny]{1..N} (1.4,0); \draw[thick] (1.1,0.12) -- (1.4,0) -- (1.1,-0.12);}
-& Relasi Satu ke Banyak & Menyatakan hubungan kardinalitas satu catatan induk dapat berelasi dengan banyak catatan anak (\texttt{ON DELETE CASCADE}). \\
+& Relasi Satu ke Banyak & Menyatakan hubungan kardinalitas satu catatan induk yang berelasi dengan banyak catatan anak (ON DELETE CASCADE). \\
 
 \end{longtable}

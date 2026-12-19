@@ -9,11 +9,11 @@
 \vspace{0.4cm}
 
 {\singlespacing\fontsize{12}{15}\selectfont\itshape
-Student access to AI coding assistants is constrained by costly subscriptions, heavy runtimes, and the separation between document study tools and software testing utilities. This Project II report documents the design, implementation, and verification of the Lontar ecosystem version 4.2, centered on the native Rust Lontar CLI (\texttt{crootagent}) alongside an integrated Web Console and Android client requiring no backend server.
+Student access to artificial intelligence assistants for technical study and software engineering is constrained by subscription fees, heavy interpreted runtimes, and the separation between document analysis and code testing tools. This Project II report documents the analysis, design, implementation, and empirical verification of the Lontar ecosystem version 4.2, centered on the native Rust Lontar CLI (crootagent) alongside an integrated Web Console and Android client operating without intermediary servers.
 
-Lontar CLI combines an OpenCode-inspired terminal interface, a zero-cost multi-LLM router with automatic HTTP 429 failover, SHA-256 indexed document grounding for PDF, DOCX, Markdown, and code files over SQLite (\textit{sessions}, \textit{documents}, \textit{document\_chunks}, \textit{providers}, \textit{test\_logs}, \textit{media\_assets}), and automated synthesis of study guides, PRDs, and roadmaps. Local edits are safeguarded by atomic file writes, colorized diff previews, and Human-in-the-Loop confirmations. Cross-device credential synchronization uses PBKDF2-HMAC-SHA256 and AES-256-GCM encryption via compact \texttt{lontar1z.} QR codes. Automated test suites verify 153 passing cases across platforms (98 Rust tests, 27 Web tests with 83.77\% line coverage, and 28 Android unit tests), recording 8.66~MB idle RAM and 4.98~ms startup latency.
+Lontar CLI unites an OpenCode-inspired terminal interface, a zero-cost multi-LLM router with automatic HTTP 429 failover, SHA-256 validated document grounding for PDF, DOCX, Markdown, and source files over a six-table SQLite relational database with foreign-key integrity, and automated generation of study guides, PRDs, and task lists. Local file modifications are protected by atomic writes, unified diff previews, and Human-in-the-Loop confirmations. Cross-device credential synchronization employs PBKDF2-HMAC-SHA256 and AES-256-GCM via compact lontar1z. QR payloads. Empirical verification confirms 153 passing test cases across all platforms (98 Rust tests, 27 Web tests achieving 83.77\% line coverage, and 28 Android unit tests), 8.66~MB idle RAM usage, and 4.98~ms startup latency.
 
 \vspace{0.4cm}
-\noindent\textbf{\textit{Keywords:}} Lontar CLI, Rust, Multi-LLM Router, SQLite CRUD, Code Coverage.
+\noindent Keywords: Lontar CLI, Rust, Multi-LLM Router, SQLite CRUD, Code Coverage.
 \par}
 \clearpage
