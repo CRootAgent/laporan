@@ -46,7 +46,7 @@ jobs:
       - name: Rename output artifacts
         run: |
           cp laporan.pdf Laporan-Proyek-2-Ahmad-Zakky-714250028-Izat-Ibrahimovic-714250024.pdf
-          cp artikel_ieee_access/main.pdf Artikel-IEEE-Access-Lontar-CLI-v4.2.pdf
+          cp artikel_ieee_access/main.pdf Artikel-IEEE-Access-Lontar-CLI-v5.0.pdf
           ls -lh *.pdf
 
       - name: Upload PDF Artifacts
@@ -55,7 +55,7 @@ jobs:
           name: Laporan-Proyek-2-PDF
           path: |
             Laporan-Proyek-2-Ahmad-Zakky-714250028-Izat-Ibrahimovic-714250024.pdf
-            Artikel-IEEE-Access-Lontar-CLI-v4.2.pdf
+            Artikel-IEEE-Access-Lontar-CLI-v5.0.pdf
 
   release-pdf:
     name: Auto Tag and Publish PDF Release
@@ -80,9 +80,9 @@ jobs:
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             TAG_NAME="${GITHUB_REF#refs/tags/}"
           else
-            TAG_NAME="v4.2"
+            TAG_NAME="v5.0"
             if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
-              TAG_NAME="v4.2.${{ github.run_number }}"
+              TAG_NAME="v5.0.${{ github.run_number }}"
             fi
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -106,7 +106,7 @@ jobs:
 
             ### Unduh Dokumen Resmi
             - Laporan Proyek II: `Laporan-Proyek-2-Ahmad-Zakky-714250028-Izat-Ibrahimovic-714250024.pdf`
-            - Draf Artikel IEEE Access: `Artikel-IEEE-Access-Lontar-CLI-v4.2.pdf`
+            - Draf Artikel IEEE Access: `Artikel-IEEE-Access-Lontar-CLI-v5.0.pdf`
           files: release-dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

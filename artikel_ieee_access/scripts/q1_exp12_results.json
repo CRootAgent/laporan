@@ -1,65 +1,65 @@
 {
   "exp1_runtime": {
-    "lontar_binary_mb": 15.44,
+    "lontar_binary_mb": 11.7,
     "startup": {
       "lontar_rust": {
         "n": 30,
-        "mean_ms": 4.27,
-        "std_ms": 0.23,
-        "median_ms": 4.2,
-        "p95_ms": 4.69,
-        "min_ms": 4.01,
-        "max_ms": 4.86
+        "mean_ms": 4.77,
+        "std_ms": 0.37,
+        "median_ms": 4.8,
+        "p95_ms": 5.14,
+        "min_ms": 4.25,
+        "max_ms": 5.88
       },
       "python3_bare": {
         "n": 30,
-        "mean_ms": 20.0,
-        "std_ms": 0.26,
-        "median_ms": 19.97,
-        "p95_ms": 20.46,
-        "min_ms": 19.62,
-        "max_ms": 20.71
+        "mean_ms": 20.68,
+        "std_ms": 1.82,
+        "median_ms": 20.11,
+        "p95_ms": 21.27,
+        "min_ms": 19.72,
+        "max_ms": 28.5
       },
       "node_bare": {
         "n": 30,
-        "mean_ms": 23.58,
-        "std_ms": 0.23,
-        "median_ms": 23.53,
-        "p95_ms": 23.95,
-        "min_ms": 23.16,
-        "max_ms": 24.17
+        "mean_ms": 23.88,
+        "std_ms": 0.45,
+        "median_ms": 23.7,
+        "p95_ms": 24.6,
+        "min_ms": 23.2,
+        "max_ms": 25.31
       },
       "npx_wrapper": {
         "n": 30,
-        "mean_ms": 79.09,
-        "std_ms": 12.31,
-        "median_ms": 73.26,
-        "p95_ms": 99.0,
-        "min_ms": 67.55,
-        "max_ms": 105.58
+        "mean_ms": 72.07,
+        "std_ms": 8.21,
+        "median_ms": 70.41,
+        "p95_ms": 72.05,
+        "min_ms": 68.78,
+        "max_ms": 115.15
       }
     },
     "idle_rss": {
       "lontar_rust": {
         "trials": 5,
-        "mean_mb": 9.51,
-        "std_mb": 0.46,
-        "min_mb": 8.88,
-        "max_mb": 9.98
+        "mean_mb": 9.17,
+        "std_mb": 0.52,
+        "min_mb": 8.77,
+        "max_mb": 9.94
       },
       "python3_repl": {
         "trials": 5,
-        "mean_mb": 18.81,
-        "std_mb": 1.25,
-        "min_mb": 18.08,
-        "max_mb": 21.02
+        "mean_mb": 18.51,
+        "std_mb": 0.39,
+        "min_mb": 18.17,
+        "max_mb": 19.17
       },
       "node_repl": {
         "trials": 5,
         "mean_mb": 43.51,
-        "std_mb": 0.27,
-        "min_mb": 43.3,
-        "max_mb": 43.97
+        "std_mb": 0.48,
+        "min_mb": 42.98,
+        "max_mb": 44.0
       }
     }
   },

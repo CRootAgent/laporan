@@ -59,7 +59,7 @@ F-04 & Pemotongan dan Grounding Konteks & Memecah teks dokumen hasil ekstraksi m
 F-05 & Generator Artefak Belajar & Menyediakan perintah study-guide, prd, dan tasklist baik melalui subperintah CLI maupun perintah garis miring TUI untuk menghasilkan berkas fisik STUDY\_\allowbreak GUIDE.md, PRD.md, dan TASKLIST.md serta menyinkronkan checklist tugas. \\
 F-06 & Perutean Multi-LLM Gratis & Menghubungkan pengguna ke kolam awal tanpa kunci (lontar-free), delapan penyedia gratis bawaan (Groq, Gemini, OpenRouter, DeepSeek, GitHub Models, SambaNova, Mistral, Ollama), serta penyedia kustom kompatibel OpenAI, Anthropic, dan Gemini. \\
 F-07 & Failover Cerdas HTTP 429 & Mendeteksi galat batas laju permintaan (HTTP 429), model tidak tersedia (HTTP 404), maupun gangguan jaringan dan secara otomatis mengalihkan kueri ke penyedia cadangan sehat sambil mencatat status kesehatan endpoint di memori. \\
-F-08 & Perkakas Lokal dan Klien MCP & Menyediakan 13 perkakas bawaan (read\_file, write\_file, edit\_file, run\_command, list\_dir, grep\_search, find\_files, web\_search, web\_fetch, utilitas media, repo\_outline) serta klien Model Context Protocol (MCP) berbasis transportasi stdio. \\
+F-08 & Perkakas Lokal dan Klien MCP & Menyediakan 14 perkakas bawaan (read\_file, write\_file, edit\_file, run\_command, list\_dir, grep\_search, find\_files, web\_search, web\_fetch, tiga utilitas media, repo\_outline, dan document\_search) serta klien Model Context Protocol (MCP) berbasis transportasi stdio. \\
 F-09 & Penulisan Atomik dan HITL & Melindungi berkas pengguna dengan penulisan ke berkas sementara seruangan sebelum pertukaran atomik, pratinjau \textit{unified diff} berwarna, titik pulih /undo, dan konfirmasi HITL lintas empat tingkat izin. \\
 F-10 & Dukungan Media Multimodal & Memeriksa metadata media, merender pratinjau gambar ANSI \textit{half-block} di terminal, mengekstrak bingkai dan audio video lewat ffmpeg, serta meneruskan lampiran gambar, audio, dan video ke model multimodal. \\
 F-11 & Pengujian dan Pencatatan Log & Menjalankan perintah lontar test atau /test di TUI untuk mengeksekusi rangkaian pengujian cargo test secara asinkron serta mencatat status kelulusan, keluaran konsol, dan durasi eksekusi ke basis data SQLite. \\
@@ -175,7 +175,7 @@ Struktur menu dan navigasi ekosistem Lontar dirancang secara hierarkis agar muda
         leaf/.style={level, fill=gray!6, minimum width=3.05cm, minimum height=1.25cm},
         arr/.style={-{Stealth[length=2mm]}, thick}
     ]
-        \node[root] (top) {Ekosistem Lontar v4.2\\(CLI, Web Console, Android)};
+        \node[root] (top) {Ekosistem Lontar v5.0\\(CLI, Web Console, Android)};
 
         \node[cat, below left=0.85cm and 2.5cm of top] (c1) {Eksekusi \& Sesi\\(CLI / TUI)};
         \node[cat, below left=0.85cm and -0.95cm of top] (c2) {Dokumen \& Sintesis\\(NotebookLM)};
@@ -201,7 +201,7 @@ Struktur menu dan navigasi ekosistem Lontar dirancang secara hierarkis agar muda
     \label{fig:hierarki-menu}
 \end{figure}
 
-Pemetaan terinci seluruh kelompok subperintah CLI berbasis pustaka clap (16 subperintah utama), pintasan papan ketik Ratatui TUI, perintah garis miring inline, serta navigasi grafis pada Web Console dan Android Client disajikan pada Tabel~\ref{tab:struktur-menu}.
+Pemetaan terinci seluruh kelompok subperintah CLI berbasis pustaka clap (20 subperintah utama), pintasan papan ketik Ratatui TUI, perintah garis miring inline, serta navigasi grafis pada Web Console dan Android Client disajikan pada Tabel~\ref{tab:struktur-menu}.
 
 \begingroup
 \setlength{\tabcolsep}{4pt}
@@ -222,7 +222,7 @@ Pemetaan terinci seluruh kelompok subperintah CLI berbasis pustaka clap (16 subp
 Eksekusi dan Sesi CLI & run, chat [-{}-classic], session \{list, new, show, delete, pin, rename, export\} & Menjalankan prompt satu baris (termasuk -{}-json dan -{}-quiet), membuka TUI atau REPL klasik, serta mengelola siklus hidup sesi percakapan. \\
 Autentikasi dan Konfigurasi & auth \{login, custom, guide, list, logout, remove-model\}, config \{show, set, init, language, export, import\}, models & Mengatur kunci API delapan penyedia gratis maupun endpoint kustom, mengubah bahasa, serta mengekspor/mengimpor paket terenkripsi dan kode QR. \\
 Konteks dan Artefak Belajar & context \{add, list, remove, clear\}, study-guide, prd, tasklist, guide & Mengindeks berkas PDF/DOCX/MD ke SQLite, membersihkan dokumen rujukan, dan membangkitkan berkas fisik STUDY\_\allowbreak GUIDE.md, PRD.md, dan TASKLIST.md. \\
-Basis Data, Uji, dan Diagnostik & db \{stats, providers, logs\}, test [-{}-coverage], skill \{list, install, mode, remove\}, media \{inspect, preview, extract-frames, extract-audio, trim, convert, generate, list\}, doctor, update [-{}-check] & Menampilkan statistik SQLite dan riwayat uji, mengeksekusi cargo test dan coverage, mengelola paket keahlian (skills), mengolah media multimodal, mengaudit lingkungan, dan memeriksa rilis terbaru. \\
+Basis Data, Uji, dan Diagnostik & db \{stats, providers, logs\}, usage, serve, qr, test [-{}-coverage], skill \{list, install, mode, remove\}, media \{inspect, preview, extract-frames, extract-audio, trim, convert, generate, list\}, doctor, update [-{}-check] & Menampilkan statistik SQLite dan riwayat uji, mengeksekusi cargo test dan coverage, mengelola paket keahlian (skills), mengolah media multimodal, mengaudit lingkungan, dan memeriksa rilis terbaru. \\
 Pintasan Interaktif Ratatui TUI & Ctrl+P, Tab, Ctrl+X m, Ctrl+S, Ctrl+T, Ctrl+G, Ctrl+O, Ctrl+U, Ctrl+V & Membuka palet perintah, mengalihkan mode Build/Plan/Study, memilih model instan, mengelola sesi, melihat dokumen dan tasklist, meninjau media, mengatur tingkat izin HITL, memantau token, dan menempel gambar papan klip. \\
 Perintah Inline TUI dan REPL & /help, /model, /context add|list|remove, /study-guide, /prd, /tasklist, /test, /qr, /undo, /compact & Mengeksekusi seluruh operasi utama langsung dari kotak komposer terminal disertai pelengkapan otomatis (autocomplete) perintah dan rujukan @doc. \\
 Navigasi Web dan Android & Bilah sisi sesi, Pemilih Model/Mode, Modal Ekspor/Impor QR, Pemindai QR Potret, Kunci Biometrik & Web Console menyediakan deteksi CORS, tombol Buat QR dan Salin, serta pratinjau KaTeX/Mermaid; Android Client memusatkan pengaturan pada impor QR/berkas dan penguncian layar biometrik. \\
@@ -241,7 +241,7 @@ Perancangan antarmuka terminal Lontar CLI mengadopsi pola tata letak modular ber
         \draw[thick, rounded corners=3pt, fill=gray!5] (0,0) rectangle (14.4,6.3);
         % Header Status Bar
         \draw[fill=blue!10] (0.2,5.45) rectangle (14.2,6.1);
-        \node[anchor=west] at (0.35,5.78) {LONTAR v4.2 | Sesi: Riset-Proyek2 | Mode: Build};
+        \node[anchor=west] at (0.35,5.78) {LONTAR v5.0 | Sesi: Riset-Proyek2 | Mode: Build};
         \node[anchor=east] at (14.05,5.78) {[groq] (Free \textperiodcentered\ Rp0)};
 
         % Main Chat Viewport

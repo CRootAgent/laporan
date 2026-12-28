@@ -1,4 +1,4 @@
-Landasan teori pada bab ini merangkum konsep, metode, formulasi matematis, serta standar ilmiah mutakhir dari literatur jurnal, prosiding konferensi bereputasi, buku teks, dan spesifikasi standar resmi yang menjadi dasar pengambilan keputusan arsitektural pada ekosistem Lontar versi 4.2.
+Landasan teori pada bab ini merangkum konsep, metode, formulasi matematis, serta standar ilmiah mutakhir dari literatur jurnal, prosiding konferensi bereputasi, buku teks, dan spesifikasi standar resmi yang menjadi dasar pengambilan keputusan arsitektural pada ekosistem Lontar versi 5.0.
 
 \subsection{Large Language Models, Agen ReAct, dan Protokol MCP}
 
@@ -120,30 +120,30 @@ Penjelasan rinci tiap variabel pada Persamaan~\eqref{eq:coverage-metric} dan Per
 
 Pada aspek distribusi perangkat lunak lintas sistem operasi, studi empiris Decan dkk. \cite{decan2022gha} terhadap puluhan ribu repositori perangkat lunak menunjukkan bahwa pemanfaatan alur kerja CI/CD GitHub Actions secara signifikan meningkatkan konsistensi verifikasi pengujian otomatis dan keterulangan proses rilis. Terakhir, dari perspektif keselamatan interaksi manusia dan kecerdasan buatan, Mosqueira-Rey dkk. \cite{mosqueira2023hitl} mengklasifikasikan pendekatan \textit{Human-in-the-Loop} (HITL) sebagai mekanisme krusial untuk menempatkan kendali persetujuan, transparansi audit, dan hak penolakan di tangan pengguna manusia. Prinsip HITL inilah yang diterapkan Lontar CLI pada setiap pemanggilan perkakas destruktif (write\_file, edit\_file, run\_command) melalui pratinjau \textit{unified diff} berwarna sebelum perubahan apa pun ditulis ke disk.
 
-Sebagai sintesis dari seluruh kajian pustaka pada bab ini, pemetaan hubungan antara tujuh domain teori dan penerapan arsitekturalnya pada ekosistem Lontar versi 4.2 disajikan pada Tabel~\ref{tab:pemetaan-teori}.
+Sebagai sintesis dari seluruh kajian pustaka pada bab ini, pemetaan hubungan antara tujuh domain teori dan penerapan arsitekturalnya pada ekosistem Lontar versi 5.0 disajikan pada Tabel~\ref{tab:pemetaan-teori}.
 
 \begingroup
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
 \begin{longtable}{L{2.85cm} L{2.85cm} L{7.85cm}}
-\caption{Pemetaan Landasan Teori terhadap Arsitektur Ekosistem Lontar v4.2} \label{tab:pemetaan-teori} \\
+\caption{Pemetaan Landasan Teori terhadap Arsitektur Ekosistem Lontar v5.0} \label{tab:pemetaan-teori} \\
 \toprule
-\textbf{Domain Teori} & \textbf{Rujukan Utama} & \textbf{Penerapan Konkret pada Ekosistem Lontar v4.2} \\
+\textbf{Domain Teori} & \textbf{Rujukan Utama} & \textbf{Penerapan Konkret pada Ekosistem Lontar v5.0} \\
 \midrule
 \endfirsthead
-\multicolumn{3}{@{}p{\textwidth}@{}}{\normalsize Tabel \thetable\ Pemetaan Landasan Teori terhadap Arsitektur Ekosistem Lontar v4.2 (Lanjutan)} \\
+\multicolumn{3}{@{}p{\textwidth}@{}}{\normalsize Tabel \thetable\ Pemetaan Landasan Teori terhadap Arsitektur Ekosistem Lontar v5.0 (Lanjutan)} \\
 \toprule
-\textbf{Domain Teori} & \textbf{Rujukan Utama} & \textbf{Penerapan Konkret pada Ekosistem Lontar v4.2} \\
+\textbf{Domain Teori} & \textbf{Rujukan Utama} & \textbf{Penerapan Konkret pada Ekosistem Lontar v5.0} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-Agen ReAct, ACI, dan MCP & \cite{hou2024llm4se,wei2022cot,yao2023react,shinn2023reflexion,hou2025mcp,yang2024sweagent,jimenez2024swebench,schick2023toolformer,qin2024toolllm,wang2024codeact,greshake2023injection} & Siklus penalaran-aksi di agent/mod.rs (batas adaptif hingga 150 langkah berdeteksi doom-loop, pruning proaktif output tool lama, dan sintesis akhir), 13 perkakas lokal terstruktur, pemadatan konteks otomatis, perlindungan injeksi, dan klien MCP stdio. \\
+Agen ReAct, ACI, dan MCP & \cite{hou2024llm4se,wei2022cot,yao2023react,shinn2023reflexion,hou2025mcp,yang2024sweagent,jimenez2024swebench,schick2023toolformer,qin2024toolllm,wang2024codeact,greshake2023injection} & Siklus penalaran-aksi di agent/mod.rs (batas adaptif hingga 150 langkah berdeteksi doom-loop, pruning proaktif output tool lama, dan sintesis akhir), 14 perkakas lokal terstruktur, pemadatan konteks otomatis, perlindungan injeksi, dan klien MCP stdio. \\
 Perutean Multi-Model dan Long-Context & \cite{chen2024frugalgpt,ong2025routellm,ding2024hybridllm,gemini2024longcontext,liu2024lostmiddle} & Smart Multi-LLM Router di router.rs dengan 8+ penyedia gratis, tapis modalitas visi/video, dan failover otomatis HTTP 429/404. \\
 RAG, BM25, dan Pemotongan Dokumen & \cite{lewis2020rag,fan2024rag,robertson2009bm25,qu2025chunking} & Pipeline lexical-chunked grounding dan FTS5 BM25 di document.rs dengan ekstraksi PDF/DOCX/MD, hash SHA-256, dan potongan 800/100 kata. \\
-Rekayasa Sistem Rust & \cite{klabnik2023rust,louka2024rust,evans2020rust,qin2020rust,zhang2024rustbugs} & Biner tunggal native bebas GC (8,66~MB RAM, 4,98~ms startup) dengan runtime tokio, rustls, dan pengujian logika ketat. \\
+Rekayasa Sistem Rust & \cite{klabnik2023rust,louka2024rust,evans2020rust,qin2020rust,zhang2024rustbugs} & Biner tunggal native bebas GC (9,17~MB RAM, 4,77~ms startup, LTO+strip) dengan runtime tokio, rustls, HTTP/2 pooling, dan pengujian logika ketat. \\
 Basis Data Tersemat dan Local-First & \cite{kleppmann2019localfirst,gaffney2022sqlite} & Skema relasional ACID di db.rs (v2 FTS5) dengan PRAGMA foreign\_keys = ON, ON DELETE CASCADE, ensure\_\allowbreak session, dan migrasi kolom. \\
 Kriptografi AEAD, KDF, dan QR & \cite{nist2025sp80063b4,nist2007sp80038d,rfc8018,fips1804,gueron2025dndk,rfc6750,iso18004} & Protokol sinkronisasi lontar1. dan lontar1z. (PBKDF2-HMAC-SHA256 210k iterasi + AES-256-GCM + AAD terpisah), Bearer token lokal, dan QR SVG. \\
-Testing, Coverage, CI/CD, dan HITL & \cite{mosqueira2023hitl,inozemtseva2014coverage,ivankovic2019coverage,ganji2023coverage,decan2022gha,wang2024testing} & 193 kasus uji lintas 3 platform, pengukuran llvm-cov, Node coverage, dan JaCoCo Android, audit \texttt{cargo audit}/\texttt{npm audit} (0 kerentanan), rilis CI/CD multi-OS, dan HITL diff preview. \\
+Testing, Coverage, CI/CD, dan HITL & \cite{mosqueira2023hitl,inozemtseva2014coverage,ivankovic2019coverage,ganji2023coverage,decan2022gha,wang2024testing} & 197 kasus uji lintas 3 platform, pengukuran llvm-cov, Node coverage, dan JaCoCo Android, audit \texttt{cargo audit}/\texttt{npm audit} (0 kerentanan), rilis CI/CD multi-OS, dan HITL diff preview. \\
 \end{longtable}
 \endgroup
