@@ -1,0 +1,71 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfplotsset{
+    every axis/.append style={
+        font=\normalfont\rmfamily\footnotesize,
+        label style={font=\normalfont\rmfamily\footnotesize},
+        tick label style={font=\normalfont\rmfamily\scriptsize},
+        legend style={font=\normalfont\rmfamily\scriptsize},
+        title style={font=\normalfont\rmfamily\footnotesize\bfseries},
+    }
+}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+    name=leftplot,
+    ybar,
+    width=8.2cm,
+    height=5.2cm,
+    bar width=14pt,
+    ylabel={Startup Latency (ms, $n=30$)},
+    symbolic x coords={Lontar,Python,Node,npx},
+    xtick=data,
+    ymin=0, ymax=95,
+    nodes near coords,
+    every node near coord/.append style={font=\normalfont\rmfamily\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=1},
+    grid=major,
+    grid style={dashed,gray!30},
+    title={(a) Head-to-Head Runtime Startup Latency}
+]
+\addplot[fill=blue!65!black, draw=blue!80!black] coordinates {
+    (Lontar,4.27) (Python,20.00) (Node,23.58) (npx,79.09)
+};
+\end{axis}
+
+\begin{axis}[
+    at={(leftplot.east)},
+    anchor=west,
+    xshift=1.65cm,
+    width=8.2cm,
+    height=5.2cm,
+    xlabel={Chunk Window Size $W_c$ (words, $W_o=100$)},
+    ylabel={Retrieval Metric Score},
+    xtick={400,600,800,1000},
+    ymin=0.78, ymax=1.01,
+    grid=major,
+    grid style={dashed,gray!30},
+    legend pos=south east,
+    title={(b) Retrieval Recall@4 and MRR vs. Chunk Size}
+]
+\addplot[color=blue!70!black, mark=square*, thick] coordinates {
+    (400,0.8833) (600,0.9333) (800,0.9833) (1000,0.9333)
+};
+\addlegendentry{Lexical R@4}
+\addplot[color=teal!75!black, mark=triangle*, thick, dashed] coordinates {
+    (400,0.9167) (600,0.9000) (800,0.9667) (1000,0.9500)
+};
+\addlegendentry{FTS5 BM25 R@4}
+\addplot[color=red!70!black, mark=*, thick] coordinates {
+    (400,0.9333) (600,0.9333) (800,0.9833) (1000,0.9667)
+};
+\addlegendentry{Hybrid R@4}
+\addplot[color=orange!80!black, mark=diamond*, dotted, thick] coordinates {
+    (400,0.9056) (600,0.9278) (800,0.9333) (1000,0.9500)
+};
+\addlegendentry{Hybrid MRR}
+\end{axis}
+\end{tikzpicture}
+\end{document}

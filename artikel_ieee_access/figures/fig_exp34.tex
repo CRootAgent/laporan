@@ -1,0 +1,70 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfplotsset{
+    every axis/.append style={
+        font=\normalfont\rmfamily\footnotesize,
+        label style={font=\normalfont\rmfamily\footnotesize},
+        tick label style={font=\normalfont\rmfamily\scriptsize},
+        legend style={font=\normalfont\rmfamily\scriptsize},
+        title style={font=\normalfont\rmfamily\footnotesize\bfseries},
+    }
+}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+    name=failplot,
+    ybar,
+    width=8.2cm,
+    height=5.2cm,
+    bar width=11pt,
+    xlabel={Injected HTTP 429/404 Fault Rate (\%)},
+    ylabel={Task Completion Rate (\%)},
+    symbolic x coords={0\%,25\%,50\%,75\%},
+    xtick=data,
+    ymin=0, ymax=115,
+    legend pos=south west,
+    grid=major,
+    grid style={dashed,gray!30},
+    title={(a) Failover Task Completion Rate ($n=40$/rate)}
+]
+\addplot[fill=gray!55, draw=gray!80] coordinates {
+    (0\%,100.0) (25\%,95.0) (50\%,35.0) (75\%,25.0)
+};
+\addlegendentry{Single Provider}
+\addplot[fill=blue!65!black, draw=blue!85!black] coordinates {
+    (0\%,100.0) (25\%,100.0) (50\%,100.0) (75\%,60.0)
+};
+\addlegendentry{Lontar 4-Provider Router}
+\end{axis}
+
+\begin{axis}[
+    at={(failplot.east)},
+    anchor=west,
+    xshift=1.65cm,
+    width=8.2cm,
+    height=5.2cm,
+    xlabel={Configured Providers ($k$)},
+    ylabel={Encoded Payload Length (chars)},
+    xtick={1,2,4,6,8,12,16},
+    ymin=0, ymax=5100,
+    legend pos=north west,
+    grid=major,
+    grid style={dashed,gray!30},
+    title={(b) Sync Payload Scaling vs. QR v40-L Ceiling}
+]
+\addplot[color=red!70!black, mark=square*, thick] coordinates {
+    (1,1383) (2,1604) (4,2047) (6,2490) (8,2932) (12,3834) (16,4740)
+};
+\addlegendentry{lontar1. (Uncompressed)}
+\addplot[color=teal!75!black, mark=*, thick] coordinates {
+    (1,288) (2,320) (4,355) (6,388) (8,423) (12,501) (16,575)
+};
+\addlegendentry{lontar1z. (Deflate-Raw)}
+\addplot[color=black, dashed, thick, domain=1:16] {2953};
+\addlegendentry{QR v40-L Limit (2,953)}
+\end{axis}
+\end{tikzpicture}
+\end{document}

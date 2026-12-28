@@ -1,0 +1,116 @@
+{
+  "exp3_failover_and_32k": {
+    "failover_matrix": [
+      {
+        "fault_rate_pct": 0,
+        "trials": 40,
+        "single_provider_tcr_pct": 100,
+        "lontar_router_tcr_pct": 100,
+        "failovers_triggered": 0,
+        "mean_latency_ms": 0.48
+      },
+      {
+        "fault_rate_pct": 25,
+        "trials": 40,
+        "single_provider_tcr_pct": 95,
+        "lontar_router_tcr_pct": 100,
+        "failovers_triggered": 24,
+        "mean_latency_ms": 0.55
+      },
+      {
+        "fault_rate_pct": 50,
+        "trials": 40,
+        "single_provider_tcr_pct": 35,
+        "lontar_router_tcr_pct": 100,
+        "failovers_triggered": 23,
+        "mean_latency_ms": 0.47
+      },
+      {
+        "fault_rate_pct": 75,
+        "trials": 40,
+        "single_provider_tcr_pct": 25,
+        "lontar_router_tcr_pct": 60,
+        "failovers_triggered": 24,
+        "mean_latency_ms": 0.59
+      }
+    ],
+    "overflow_32k": {
+      "trials": 20,
+      "recovered": 20,
+      "recovery_rate_pct": 100,
+      "mean_recovery_ms": 1.97
+    }
+  },
+  "exp4_crypto_scaling": [
+    {
+      "providers": 1,
+      "raw_json_bytes": 985,
+      "lontar1_chars": 1383,
+      "lontar1z_chars": 288,
+      "reduction_pct": 79.2,
+      "encrypt_std_ms": 28.3,
+      "encrypt_qr_ms": 27.3,
+      "fits_qr_v40_l": true
+    },
+    {
+      "providers": 2,
+      "raw_json_bytes": 1151,
+      "lontar1_chars": 1604,
+      "lontar1z_chars": 320,
+      "reduction_pct": 80,
+      "encrypt_std_ms": 25,
+      "encrypt_qr_ms": 25.2,
+      "fits_qr_v40_l": true
+    },
+    {
+      "providers": 4,
+      "raw_json_bytes": 1483,
+      "lontar1_chars": 2047,
+      "lontar1z_chars": 355,
+      "reduction_pct": 82.7,
+      "encrypt_std_ms": 25,
+      "encrypt_qr_ms": 25.1,
+      "fits_qr_v40_l": true
+    },
+    {
+      "providers": 6,
+      "raw_json_bytes": 1815,
+      "lontar1_chars": 2490,
+      "lontar1z_chars": 388,
+      "reduction_pct": 84.4,
+      "encrypt_std_ms": 25,
+      "encrypt_qr_ms": 25.1,
+      "fits_qr_v40_l": true
+    },
+    {
+      "providers": 8,
+      "raw_json_bytes": 2147,
+      "lontar1_chars": 2932,
+      "lontar1z_chars": 423,
+      "reduction_pct": 85.6,
+      "encrypt_std_ms": 25.2,
+      "encrypt_qr_ms": 25.3,
+      "fits_qr_v40_l": true
+    },
+    {
+      "providers": 12,
+      "raw_json_bytes": 2823,
+      "lontar1_chars": 3834,
+      "lontar1z_chars": 501,
+      "reduction_pct": 86.9,
+      "encrypt_std_ms": 24.9,
+      "encrypt_qr_ms": 25.4,
+      "fits_qr_v40_l": true
+    },
+    {
+      "providers": 16,
+      "raw_json_bytes": 3503,
+      "lontar1_chars": 4740,
+      "lontar1z_chars": 575,
+      "reduction_pct": 87.9,
+      "encrypt_std_ms": 25,
+      "encrypt_qr_ms": 25.1,
+      "fits_qr_v40_l": true
+    }
+  ]
+}

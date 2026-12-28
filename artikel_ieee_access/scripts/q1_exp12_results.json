@@ -1,0 +1,193 @@
+{
+  "exp1_runtime": {
+    "lontar_binary_mb": 15.44,
+    "startup": {
+      "lontar_rust": {
+        "n": 30,
+        "mean_ms": 4.27,
+        "std_ms": 0.23,
+        "median_ms": 4.2,
+        "p95_ms": 4.69,
+        "min_ms": 4.01,
+        "max_ms": 4.86
+      },
+      "python3_bare": {
+        "n": 30,
+        "mean_ms": 20.0,
+        "std_ms": 0.26,
+        "median_ms": 19.97,
+        "p95_ms": 20.46,
+        "min_ms": 19.62,
+        "max_ms": 20.71
+      },
+      "node_bare": {
+        "n": 30,
+        "mean_ms": 23.58,
+        "std_ms": 0.23,
+        "median_ms": 23.53,
+        "p95_ms": 23.95,
+        "min_ms": 23.16,
+        "max_ms": 24.17
+      },
+      "npx_wrapper": {
+        "n": 30,
+        "mean_ms": 79.09,
+        "std_ms": 12.31,
+        "median_ms": 73.26,
+        "p95_ms": 99.0,
+        "min_ms": 67.55,
+        "max_ms": 105.58
+      }
+    },
+    "idle_rss": {
+      "lontar_rust": {
+        "trials": 5,
+        "mean_mb": 9.51,
+        "std_mb": 0.46,
+        "min_mb": 8.88,
+        "max_mb": 9.98
+      },
+      "python3_repl": {
+        "trials": 5,
+        "mean_mb": 18.81,
+        "std_mb": 1.25,
+        "min_mb": 18.08,
+        "max_mb": 21.02
+      },
+      "node_repl": {
+        "trials": 5,
+        "mean_mb": 43.51,
+        "std_mb": 0.27,
+        "min_mb": 43.3,
+        "max_mb": 43.97
+      }
+    }
+  },
+  "exp2_retrieval": {
+    "corpus_files": 20,
+    "corpus_words": 36011,
+    "query_count": 30,
+    "configs": [
+      {
+        "w_c": 400,
+        "w_o": 100,
+        "total_chunks": 120,
+        "index_ms": 14.96,
+        "lexical": {
+          "p_at_1": 0.8667,
+          "p_at_4": 0.5,
+          "r_at_4": 0.8833,
+          "mrr": 0.9028,
+          "ndcg_at_4": 1.3414,
+          "mean_latency_ms": 2.661
+        },
+        "fts5_bm25": {
+          "p_at_1": 0.8,
+          "p_at_4": 0.5,
+          "r_at_4": 0.9167,
+          "mrr": 0.8889,
+          "ndcg_at_4": 1.3002,
+          "mean_latency_ms": 0.069
+        },
+        "hybrid": {
+          "p_at_1": 0.8333,
+          "p_at_4": 0.5167,
+          "r_at_4": 0.9333,
+          "mrr": 0.9056,
+          "ndcg_at_4": 1.3514,
+          "mean_latency_ms": 0.325
+        }
+      },
+      {
+        "w_c": 600,
+        "w_o": 100,
+        "total_chunks": 77,
+        "index_ms": 6.27,
+        "lexical": {
+          "p_at_1": 0.8333,
+          "p_at_4": 0.5333,
+          "r_at_4": 0.9333,
+          "mrr": 0.8944,
+          "ndcg_at_4": 1.3651,
+          "mean_latency_ms": 2.022
+        },
+        "fts5_bm25": {
+          "p_at_1": 0.8667,
+          "p_at_4": 0.4833,
+          "r_at_4": 0.9,
+          "mrr": 0.9167,
+          "ndcg_at_4": 1.2955,
+          "mean_latency_ms": 0.062
+        },
+        "hybrid": {
+          "p_at_1": 0.8667,
+          "p_at_4": 0.5083,
+          "r_at_4": 0.9333,
+          "mrr": 0.9278,
+          "ndcg_at_4": 1.3413,
+          "mean_latency_ms": 0.42
+        }
+      },
+      {
+        "w_c": 800,
+        "w_o": 100,
+        "total_chunks": 61,
+        "index_ms": 6.02,
+        "lexical": {
+          "p_at_1": 0.9333,
+          "p_at_4": 0.4917,
+          "r_at_4": 0.9833,
+          "mrr": 0.9583,
+          "ndcg_at_4": 1.3361,
+          "mean_latency_ms": 1.961
+        },
+        "fts5_bm25": {
+          "p_at_1": 0.8667,
+          "p_at_4": 0.4833,
+          "r_at_4": 0.9667,
+          "mrr": 0.9278,
+          "ndcg_at_4": 1.26,
+          "mean_latency_ms": 0.061
+        },
+        "hybrid": {
+          "p_at_1": 0.8667,
+          "p_at_4": 0.4917,
+          "r_at_4": 0.9833,
+          "mrr": 0.9333,
+          "ndcg_at_4": 1.2847,
+          "mean_latency_ms": 0.507
+        }
+      },
+      {
+        "w_c": 1000,
+        "w_o": 100,
+        "total_chunks": 46,
+        "index_ms": 6.01,
+        "lexical": {
+          "p_at_1": 0.8667,
+          "p_at_4": 0.4333,
+          "r_at_4": 0.9333,
+          "mrr": 0.9167,
+          "ndcg_at_4": 1.2045,
+          "mean_latency_ms": 1.893
+        },
+        "fts5_bm25": {
+          "p_at_1": 0.9,
+          "p_at_4": 0.4583,
+          "r_at_4": 0.95,
+          "mrr": 0.9444,
+          "ndcg_at_4": 1.2281,
+          "mean_latency_ms": 0.057
+        },
+        "hybrid": {
+          "p_at_1": 0.9,
+          "p_at_4": 0.45,
+          "r_at_4": 0.9667,
+          "mrr": 0.95,
+          "ndcg_at_4": 1.2282,
+          "mean_latency_ms": 0.592
+        }
+      }
+    ]
+  }
+}

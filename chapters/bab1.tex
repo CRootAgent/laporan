@@ -64,21 +64,26 @@ Pelaksanaan Proyek II dan rancang bangun ekosistem Lontar diarahkan untuk mencap
 
 Dokumentasi Laporan Proyek II ini membatasi ruang lingkup analisis kebutuhan, perancangan arsitektur, pembahasan implementasi kode sumber, pengujian unit dan integrasi, serta evaluasi \textit{Code Coverage} pada ekosistem Lontar versi 4.2. Pengembangan dikerjakan secara kolaboratif dengan pembagian beban kerja berimbang (50:50) ke dalam Modul A, Modul B, dan lapisan integrasi lintas platform. Rincian pembagian tanggung jawab dan luaran nyata tiap anggota tim disajikan pada Tabel~\ref{tab:pembagian-modul}.
 
-\begin{table}[!htbp]
-\centering
-\caption{Lingkup Pembagian Tugas dan Luaran Modul A serta Modul B Ekosistem Lontar}
-\label{tab:pembagian-modul}
+\begingroup
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{L{1.85cm} L{2.65cm} Y L{2.75cm}}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{L{1.75cm} L{2.45cm} L{6.75cm} L{2.4cm}}
+\caption{Lingkup Pembagian Tugas dan Luaran Modul A serta Modul B Ekosistem Lontar} \label{tab:pembagian-modul} \\
 \toprule
 \textbf{Modul} & \textbf{Penanggung Jawab} & \textbf{Ruang Lingkup Teknis yang Didokumentasikan} & \textbf{Skenario Uji Utama} \\
 \midrule
-Modul A & Ahmad Zakky Nurfauzan (NPM 714250028) & Arsitektur inti CLI Rust (cli.rs, main.rs, config.rs, session.rs), Smart Multi-LLM Router dan failover HTTP 429 (router.rs, provider/*), skema CRUD SQLite (db.rs), media multimodal dan klien MCP stdio (media.rs, mcp.rs), sinkronisasi kriptografi dan kode QR (sync.rs), diagnostik dan cek rilis bebas limit 403 (commands/\allowbreak doctor.rs), otomasi CI/CD multi-OS dan coverage GitHub Actions, serta pengembangan Lontar Web Console dan Lontar Android Client. & TC-01 hingga TC-05, uji Web Console (27 uji), dan uji Android (28 uji). \\
-Modul B & Izat Ibrahimovic Irawan (NPM 714250024) & Jalur ingesti dan ekstraksi teks dokumen .pdf, .docx, .md, dan .txt dengan validasi SHA-256 dan pelabelan halaman (document.rs), algoritma overlapping chunking dan pengambilan konteks grounding, generator berkas STUDY\_\allowbreak GUIDE.md, PRD.md, dan TASKLIST.md (commands/\allowbreak synth.rs), penyempurnaan TUI bergaya OpenCode dengan lencana biaya (Free \textperiodcentered\ Rp0), autocomplete @doc berbasis SQLite, perintah /context remove dan /test, serta penulisan atomik WriteFileTool dan HITL diff preview. & TC-06 hingga TC-10 dan pengujian integrasi Modul B (test\_\allowbreak modul\_\allowbreak b\_\allowbreak izat.rs). \\
-Integrasi Ekosistem & Kolaborasi Modul A dan Modul B & Penyelarasan kunci asing sesi JSON lama ke SQLite (ensure\_\allowbreak session), pencocokan path penuh dokumen lintas direktori, sinkronisasi paket enkripsi lintas tiga runtime (Rust, WebCrypto, Kotlin JCE), serta agregasi pelaporan 153 pengujian dan Code Coverage lengkap. & 153 kasus uji lintas 3 platform (100\% lulus). \\
+\endfirsthead
+\multicolumn{4}{@{}p{\textwidth}@{}}{\normalsize Tabel \thetable\ Lingkup Pembagian Tugas dan Luaran Modul A serta Modul B Ekosistem Lontar (Lanjutan)} \\
+\toprule
+\textbf{Modul} & \textbf{Penanggung Jawab} & \textbf{Ruang Lingkup Teknis yang Didokumentasikan} & \textbf{Skenario Uji Utama} \\
+\midrule
+\endhead
 \bottomrule
-\end{tabularx}
-\end{table}
+\endfoot
+Modul A & Ahmad Zakky Nurfauzan (NPM 714250028) & Arsitektur inti CLI Rust (cli.rs, main.rs, config.rs, session.rs), Smart Multi-LLM Router beserta retry sementara, cooldown, dan failover non-sticky (router.rs, provider/*), skema CRUD SQLite (db.rs), media multimodal dan klien MCP stdio (media.rs, mcp.rs), sinkronisasi kriptografi dan kode QR (sync.rs), diagnostik dan cek rilis bebas limit 403 (commands/\allowbreak doctor.rs), jembatan lokal \texttt{lontar serve}, otomasi CI/CD multi-OS dan coverage GitHub Actions, serta pengembangan dan penyatuan sistem desain Lontar Web Console dan Lontar Android Client. & TC-01 hingga TC-05, uji Web Console (34 uji), dan uji Android (42 uji). \\
+Modul B & Izat Ibrahimovic Irawan (NPM 714250024) & Jalur ingesti dan ekstraksi teks dokumen .pdf, .docx, .md, dan .txt dengan validasi SHA-256 dan pelabelan halaman (document.rs), algoritma overlapping chunking dan pengambilan konteks grounding, generator berkas STUDY\_\allowbreak GUIDE.md, PRD.md, dan TASKLIST.md (commands/\allowbreak synth.rs), penyempurnaan TUI bergaya OpenCode dengan lencana biaya (Free \textperiodcentered\ Rp0), autocomplete @doc berbasis SQLite, perintah /context remove dan /test, serta penulisan atomik WriteFileTool dan HITL diff preview. & TC-06 hingga TC-10 dan pengujian integrasi Modul B (test\_\allowbreak modul\_\allowbreak b\_\allowbreak izat.rs). \\
+Integrasi Ekosistem & Kolaborasi Modul A dan Modul B & Penyelarasan kunci asing sesi JSON lama ke SQLite (ensure\_\allowbreak session), pencocokan path penuh dokumen lintas direktori, sinkronisasi paket enkripsi lintas tiga runtime (Rust, WebCrypto, Kotlin JCE), jembatan lokal \texttt{lontar serve}, pelestarian progres parsial saat galat/interupsi, serta agregasi pelaporan 193 pengujian dan Code Coverage (LLVM, Node, JaCoCo). & 193 kasus uji lintas 3 platform (100\% lulus). \\
+\end{longtable}
+\endgroup
 
-Adapun batasan yang secara tegas berada di luar lingkup pengerjaan dan dokumentasi Proyek II ini mencakup tiga aspek utama: (1) pelatihan awal (\textit{pre-training}) maupun penyetelan ulang bobot (\textit{fine-tuning}) model fondasi LLM, karena sistem memanfaatkan inferensi model yang telah tersedia melalui antarmuka API resmi dan penyedia lokal Ollama; (2) penyediaan server backend terpusat untuk penyimpanan akun atau relai percakapan awan, mengingat ekosistem Lontar mengadopsi prinsip lokal-pertama (\textit{local-first}) dan pertukaran kunci peer-to-peer berbasis kode QR; serta (3) integrasi gerbang pembayaran komersial, karena sistem difokuskan pada pemanfaatan kuota gratis yang sah dan model \textit{Bring Your Own Key} (BYOK).
+Adapun batasan yang secara tegas berada di luar lingkup pengerjaan dan dokumentasi Proyek II ini mencakup tiga aspek utama: (1) pelatihan awal (\textit{pre-training}) maupun penyetelan ulang bobot (\textit{fine-tuning}) model fondasi LLM, karena sistem memanfaatkan inferensi model yang telah tersedia melalui antarmuka API resmi dan penyedia lokal Ollama; (2) penyediaan server backend terpusat untuk penyimpanan akun atau relai percakapan awan, mengingat ekosistem Lontar mengadopsi prinsip lokal-pertama (\textit{local-first}) \cite{kleppmann2019localfirst} dan pertukaran kunci peer-to-peer berbasis kode QR; serta (3) integrasi gerbang pembayaran komersial, karena sistem difokuskan pada pemanfaatan kuota gratis yang sah dan model \textit{Bring Your Own Key} (BYOK).

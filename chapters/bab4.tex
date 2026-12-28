@@ -1,6 +1,6 @@
 \subsection{Pembahasan Hasil Implementasi}
 
-Implementasi ekosistem Lontar versi 4.2 dibangun di atas bahasa pemrograman Rust edisi 2021 dengan memanfaatkan runtime asinkronus tokio 1.38, klien HTTP reqwest 0.12 (berbasis TLS murni rustls-tls), pustaka antarmuka terminal ratatui 0.29, crossterm 0.28, dan rustyline 14.0, mesin basis data tersemat rusqlite 0.31, parser PDF lopdf 0.47, pustaka kompresi flate2, pustaka selisih baris similar, primitif kriptografi aes-gcm 0.10, pbkdf2 0.12, dan sha2 0.10, serta pembangkit kode QR qrcode 0.14. Secara keseluruhan, basis kode Rust pada repositori crootagent terdiri atas 57 berkas sumber di direktori src/ (56 berkas terukur instrumentasi LLVM ditambah lib.rs, total 28.317 baris kode) dan 11 berkas pengujian integrasi di direktori tests/ (4.212 baris kode), didampingi 10.281 baris kode Lontar Web Console (React 19 dan Vite 6) serta 8.614 baris kode Kotlin pada Lontar Android Client.
+Implementasi ekosistem Lontar versi 4.2 dibangun di atas bahasa pemrograman Rust edisi 2021 dengan memanfaatkan runtime asinkronus tokio 1.38, klien HTTP reqwest 0.12 (berbasis TLS murni rustls-tls), pustaka antarmuka terminal ratatui 0.29, crossterm 0.28, dan rustyline 14.0, mesin basis data tersemat rusqlite 0.44.0 (libsqlite3-sys 0.41.0, skema v2 FTS5 BM25), parser PDF lopdf 0.47, pustaka kompresi flate2, pustaka selisih baris similar, primitif kriptografi aes-gcm 0.10, pbkdf2 0.12, dan sha2 0.10, serta pembangkit kode QR qrcode 0.14. Secara keseluruhan, basis kode Rust pada repositori crootagent terdiri atas 61 berkas sumber di direktori src/ (60 berkas terukur instrumentasi LLVM ditambah lib.rs, total 31.739 baris kode) dan 11 berkas pengujian integrasi di direktori tests/ (4.614 baris kode), didampingi 11.857 baris kode Lontar Web Console (React 19 dan Vite 6) serta 9.237 baris kode Kotlin pada Lontar Android Client.
 
 Distribusi perangkat lunak ekosistem Lontar dikelola secara modular melalui repositori sumber terbuka pada organisasi GitHub CRootAgent dengan otomatisasi kompilasi lintas sistem operasi melalui GitHub Actions \cite{decan2022gha}. Pemetaan komponen repositori, tautan resmi, serta artefak rilis multi-OS yang dihasilkan disajikan pada Tabel~\ref{tab:repositori-rilis}.
 
@@ -24,18 +24,18 @@ Portal Instalasi dan Dokumentasi & \url{https://crootagent.github.io} & Deteksi 
 
 Sebagai pembuktian implementasi antarmuka baris perintah secara langsung, hasil eksekusi nyata perintah lontar -{}-version, lontar -{}-help, serta audit lingkungan lontar doctor pada biner Lontar CLI versi 4.2 ditunjukkan pada Gambar~\ref{fig:ss-cli-doctor}.
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
     \centering
-    \includegraphics[width=\textwidth]{images/lontar_cli_doctor.png}
+    \includegraphics[width=0.94\textwidth,height=0.46\textheight,keepaspectratio]{images/lontar_cli_doctor.png}
     \caption{Tangkapan Layar Eksekusi Nyata Lontar CLI v4.2 (Versi, Subperintah, dan Diagnostik)}
     \label{fig:ss-cli-doctor}
 \end{figure}
 
 Selanjutnya, verifikasi langsung terhadap isi katalog delapan penyedia gratis bawaan serta statistik kesehatan basis data SQLite melalui perintah lontar db providers dan lontar db stats diperlihatkan pada Gambar~\ref{fig:ss-db-stats}.
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
     \centering
-    \includegraphics[width=\textwidth]{images/lontar_db_stats.png}
+    \includegraphics[width=0.94\textwidth,height=0.34\textheight,keepaspectratio]{images/lontar_db_stats.png}
     \caption{Tangkapan Layar Inspeksi Katalog Provider dan Statistik Basis Data SQLite Lontar CLI}
     \label{fig:ss-db-stats}
 \end{figure}
@@ -81,18 +81,20 @@ Anatomi bedah kode untuk Kode Program~\ref{lst:db-init} mencakup empat elemen se
 \paragraph{2. Perutean Multi-Model dan Pelacakan Kesehatan (src/router.rs dan src/provider/*)}
 Modul perutean menyatukan adaptor tiga protokol API (OpenAI Chat Completions, Anthropic Messages, dan Google Gemini native) di balik satu antarmuka sifat asinkron LlmProvider. Struktur HealthRegistry memetakan setiap pasangan (provider, model) ke dalam lima keadaan status kesehatan, yakni Ready, QuotaExhausted, Unavailable, AuthError, dan NetworkError, sembari mengakumulasi pemakaian prompt\_tokens, completion\_tokens, dan total\_tokens. Implementasi fungsi klasifikasi galat kesehatan endpoint pada src/router.rs ditampilkan pada Kode Program~\ref{lst:router-health}.
 
-\begin{lstlisting}[language=C,caption={Klasifikasi Status Kesehatan Endpoint untuk Failover HTTP 429 (src/router.rs)},label={lst:router-health}]
+\begin{lstlisting}[language=C,caption={Klasifikasi Status Kesehatan Endpoint Berbasis Status HTTP Eksak (src/router.rs)},label={lst:router-health}]
 pub fn classify_health_error(err_msg: &str) -> EndpointHealthState {
     let lower = err_msg.to_lowercase();
-    if lower.contains("401") || lower.contains("403")
-        || lower.contains("unauthorized") || lower.contains("api key")
+    let status = extract_http_status(err_msg);
+    if matches!(status, Some(401 | 403))
+        || lower.contains("unauthorized")
+        || lower.contains("invalid api key")
+        || lower.contains("belum diset")
     {
         EndpointHealthState::AuthError
     } else if is_model_unavailable_error(err_msg) {
         EndpointHealthState::Unavailable
     } else if is_account_exhausted_error(err_msg)
-        || lower.contains("429") || lower.contains("rate limit")
-        || lower.contains("quota") || lower.contains("exhausted")
+        || is_transient_rate_limit_error(err_msg)
     {
         EndpointHealthState::QuotaExhausted
     } else {
@@ -103,10 +105,10 @@ pub fn classify_health_error(err_msg: &str) -> EndpointHealthState {
 
 Anatomi bedah kode untuk Kode Program~\ref{lst:router-health} dirinci ke dalam empat komponen utama:
 \begin{itemize}[leftmargin=0.8cm,itemsep=2pt]
-    \item Variabel dan tipe data: err\_msg bertipe irisan string tak berubah \&str (pesan galat mentah dari respons HTTP atau klien reqwest), dan lower bertipe String (salinan huruf kecil untuk pencocokan tak peka kapitalisasi).
-    \item Fungsi dan method: classify\_health\_error berperan sebagai pengklasifikasi deterministik yang memanggil dua predikat bantu, yaitu is\_model\_unavailable\_error (deteksi HTTP 404/decommissioned) dan is\_account\_exhausted\_error (deteksi habis saldo/kuota).
-    \item Alur input dan proses: masukan err\_msg dinormalisasi ke huruf kecil pada baris 2, lalu diperiksa berurutan berdasarkan tingkat kekhususan galat: kegagalan autentikasi 401/403 (baris 3--6), ketidaktersediaan model (baris 7--8), pembatasan laju HTTP 429 atau kuota habis (baris 9--13), dan gangguan jaringan umum sebagai cabang cadangan (baris 14--16).
-    \item Output ke basis data dan antarmuka: mengembalikan nilai enum EndpointHealthState yang langsung disimpan pada peta HealthRegistry di memori dan ditampilkan sebagai indikator status pada panel pemilih model serta memicu pengalihan otomatis ke kandidat penyedia sehat berikutnya.
+    \item Variabel dan tipe data: err\_msg bertipe irisan string tak berubah \&str (pesan galat mentah dari respons HTTP atau klien reqwest), lower bertipe String (salinan huruf kecil), serta status bertipe Option<u16> hasil penguraian kode HTTP eksak oleh extract\_http\_status agar angka acak pada request\_id atau jumlah token tidak memicu salah klasifikasi.
+    \item Fungsi dan method: classify\_health\_error berperan sebagai pengklasifikasi deterministik yang memanggil tiga predikat bantu, yaitu is\_model\_unavailable\_error (deteksi HTTP 404/decommissioned), is\_account\_exhausted\_error (deteksi saldo habis HTTP 402/billing), dan is\_transient\_rate\_limit\_error (deteksi HTTP 429 RPM/TPM sementara).
+    \item Alur input dan proses: masukan err\_msg dinormalisasi ke huruf kecil dan diekstrak kode status HTTP-nya (baris 2--3), lalu diperiksa berurutan berdasarkan tingkat kekhususan galat: kegagalan autentikasi 401/403 (baris 4--9), ketidaktersediaan model (baris 10--11), habis saldo 402 atau batas laju sementara 429 (baris 12--15), dan gangguan jaringan atau timeout sebagai cabang cadangan (baris 16--18).
+    \item Output ke basis data dan antarmuka: mengembalikan nilai enum EndpointHealthState yang disimpan bersama penghitung kegagalan beruntun dan batas \textit{cooldown} pada HealthRegistry, ditampilkan pada panel pemilih model, serta memandu percobaan ulang 1x berjeda Retry-After maupun failover non-sticky yang menyertakan kode HTTP dan pesan galat asli.
 \end{itemize}
 
 \paragraph{3. Sinkronisasi Terenkripsi dan Kode QR Terminal (src/sync.rs)}
@@ -251,8 +253,9 @@ TuiApp, spawn\_\allowbreak test\_task (tui/) & Masukan papan ketik (/, @, pintas
 Keterhubungan operasional antarperangkat pada ekosistem Lontar versi 4.2 dicapai tanpa server backend tengah melalui keseragaman vektor kriptografi, struktur konfigurasi penyedia, serta tambalan integrasi lintas modul (commit f73e9c4 dan 283d167):
 
 \begin{enumerate}[leftmargin=0.8cm,itemsep=3pt]
-    \item Lontar Web Console (lontar/src/core/*): Modul syncBundle.js mengimplementasikan derivasi kunci PBKDF2-HMAC-SHA256 (210.000 iterasi) dan enkripsi/dekripsi AES-256-GCM menggunakan WebCrypto API bawaan (globalThis.crypto.subtle) bersama kompresi aliran CompressionStream('deflate-raw') guna menghasilkan paket QR lontar1z. langsung di peramban. Modul providers.js menangani aliran Server-Sent Events (SSE), penyaringan blok penalaran <think>, tajuk x-goog-api-key Gemini, serta evaluasi matriks kompabilitas CORS melalui checkBrowserCorsSupport sehingga penyedia yang menolak permintaan langsung peramban (seperti DeepSeek atau endpoint lokal) ditandai dengan jelas bagi pengguna.
-    \item Lontar Android Client (crootagent-mobile): Dirancang secara ketat sebagai klien \textit{import-only} tanpa formulir pengisian maupun ekspor kunci manual guna meminimalkan risiko kebocoran kredensial di perangkat seluler. Modul SyncBundleCodec.kt memanfaatkan PBKDF2WithHmacSHA256 dan Deflater/Inflater pada Java Cryptography Extension (JCE) yang 100\% kompatibel dengan vektor uji CLI Rust dan Web Console. Kelas PortraitCaptureActivity.kt mengunci orientasi pemindai QR ZXing pada posisi tegak potret, sementara MainActivity.kt mengaktifkan penguncian layar otomatis lewat BiometricPrompt ketika aplikasi berpindah ke latar belakang serta mengecek pembaruan APK melalui pengalihan HEAD releases/latest bebas batas kuota API.
+    \item Lontar Web Console (lontar/src/core/* dan src/styles/*): Modul syncBundle.js mengimplementasikan derivasi kunci PBKDF2-HMAC-SHA256 (210.000 iterasi) dan enkripsi/dekripsi AES-256-GCM menggunakan WebCrypto API bawaan (globalThis.crypto.subtle) bersama kompresi aliran CompressionStream('deflate-raw') guna menghasilkan paket QR lontar1z. langsung di peramban. Modul providers.js menangani aliran Server-Sent Events (SSE) berpenjaga idle progres token nyata (75 detik idle / 240 detik maks), penyaringan blok penalaran <think>, tajuk x-goog-api-key Gemini, percobaan ulang 1x pada galat 429/5xx sementara berjeda Retry-After, \textit{cooldown} kandidat, serta evaluasi matriks kompatibilitas CORS melalui checkBrowserCorsSupport. Dari sisi antarmuka, Web Console telah disatukan penuh dengan sistem desain \textit{Naskah Lontar Siang} (terang baku) dan \textit{Jelaga Kemiri} (gelap) memakai font terhosting mandiri (@fontsource Fraunces, Plus Jakarta Sans, IBM Plex Mono) dan tata letak \textit{Lembar Naskah Editorial}.
+    \item Lontar Android Client (crootagent-mobile): Dirancang secara ketat sebagai klien \textit{import-only} tanpa formulir pengisian maupun ekspor kunci manual guna meminimalkan risiko kebocoran kredensial di perangkat seluler. Modul SyncBundleCodec.kt memanfaatkan PBKDF2WithHmacSHA256 dan Deflater/Inflater pada Java Cryptography Extension (JCE) yang 100\% kompatibel dengan vektor uji CLI Rust dan Web Console. Modul AgentRepository.kt menerapkan batas baca 90 detik, idle SSE progres token 75 detik, percobaan ulang 1x berjeda Retry-After, dan penghapusan false-positive kata kunci galat HTTP 400. Kelas PortraitCaptureActivity.kt mengunci orientasi pemindai QR ZXing pada posisi tegak potret, sementara MainActivity.kt mengaktifkan penguncian layar otomatis lewat BiometricPrompt. Seluruh tema Siang/Malam, 8 berkas font OFL terbundel, 16 drawable latar, dan ikon bilah lontar telah disatukan dengan kontras WCAG 2.2 AA (42/42 pasangan warna lulus) disertai simulator pratinjau web perangkat (\texttt{preview/index.html}).
+    \item Ketangguhan loop tugas panjang dan pelestarian progres parsial (crootagent): Mesin agen (agent/mod.rs) memperluas batas iterasi adaptif hingga 150 langkah berdeteksi \textit{doom-loop}/osilasi A-B (tool\_turn\_signature), pemberitahuan batas 3 langkah terakhir, sintesis akhir bebas tool, serta pemangkasan proaktif output tool lama (>14 pesan atau $\ge 14.000$ token) agar latensi prefill tetap rendah. Pada TUI, \textit{watchdog} active\_task.is\_finished() mencegah timer macet, BgTaskOutput::AgentError serta pemulihan disk saat interupsi menyimpan seluruh langkah tool yang sudah tuntas sehingga \texttt{/retry} meneruskan langsung dari titik terakhir, dilengkapi perintah cepat \texttt{/failover [on|off]} dan format galat yang menampilkan nama penyedia serta detail asli.
     \item Integrasi akhir Modul A dan Modul B: Penggabungan kode kedua modul dilengkapi tiga penyelarasan krusial, yakni pemanggilan ensure\_session sebelum penyimpanan dokumen atau media agar sesi JSON lama tetap sah terhadap kunci asing SQLite, pencocokan path penuh melalui find\_document\_by\_exact\_path agar berkas bernama sama lintas direktori tidak saling menimpa saat re-indeks, serta dukungan langsung subperintah /context remove di dalam loop acara TUI.
 \end{enumerate}
 
@@ -273,7 +276,7 @@ Sepuluh skenario pengujian utama yang ditetapkan pada rancangan Modul A (TC-01 h
 \textbf{Kode} & \textbf{Submodul Uji} & \textbf{Masukan dan Proses Uji} & \textbf{Keluaran Teramati} & \textbf{Status} \\
 \midrule
 \endfirsthead
-\multicolumn{5}{@{}l}{\normalsize Tabel \thetable\ Hasil Pengujian Sepuluh Skenario Utama Modul A dan Modul B (Lanjutan)} \\
+\multicolumn{5}{@{}p{\textwidth}@{}}{\normalsize Tabel \thetable\ Hasil Pengujian Sepuluh Skenario Utama Modul A dan Modul B (Lanjutan)} \\
 \toprule
 \textbf{Kode} & \textbf{Submodul Uji} & \textbf{Masukan dan Proses Uji} & \textbf{Keluaran Teramati} & \textbf{Status} \\
 \midrule
@@ -293,31 +296,31 @@ TC-10 & Safe Tools dan HITL Diff Preview & Pengujian penulisan atomik, proteksi 
 \end{longtable}
 \endgroup
 
-\subsubsection{Rekapitulasi Pengujian Unit dan Integrasi Ekosistem (153 Kasus Uji)}
+\subsubsection{Rekapitulasi Pengujian Unit dan Integrasi Ekosistem (193 Kasus Uji)}
 
-Seluruh rangkaian pengujian otomatis pada ketiga repositori dijalankan kembali secara menyeluruh pasca penggabungan Modul A, Modul B, serta tambalan integrasi akhir. Total 153 kasus pengujian (terdiri atas 98 pengujian Rust pada 13 biner uji, 27 pengujian JavaScript ESM pada Lontar Web Console, dan 28 pengujian unit Kotlin pada Lontar Android Client) lulus seratus persen dengan nol kegagalan. Rincian distribusi seluruh rangkaian pengujian tersebut ditampilkan pada Tabel~\ref{tab:test-ekosistem}.
+Seluruh rangkaian pengujian otomatis pada ketiga repositori dijalankan kembali pasca penambahan fitur Fase 1--4, Wave 2 hardening, penyatuan sistem desain Web/Android (\textit{Naskah Lontar Siang} dan \textit{Jelaga Kemiri}), penjagaan loop agen hingga 150 langkah berdeteksi \textit{doom-loop} dan sintesis akhir, pemutus aliran SSE keep-alive-only, retry sementara berjeda \texttt{Retry-After}, \textit{cooldown} kandidat, failover non-sticky + \texttt{/failover}, serta pelestarian progres parsial pada \texttt{/retry}. Total 193 kasus pengujian (terdiri atas 117 pengujian Rust pada 13 biner uji, 34 pengujian JavaScript ESM pada Lontar Web Console, dan 42 pengujian unit Kotlin pada 8 kelas uji Lontar Android Client) lulus seratus persen dengan nol kegagalan. Rincian distribusi seluruh rangkaian pengujian tersebut ditampilkan pada Tabel~\ref{tab:test-ekosistem}.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
-\caption{Rekapitulasi Hasil Pengujian Unit dan Integrasi Seluruh Ekosistem Lontar v4.2}
+\caption{Rekapitulasi Hasil Pengujian Unit dan Integrasi Ekosistem Lontar v4.2}
 \label{tab:test-ekosistem}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{L{3.55cm} c c c Y}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{L{3.2cm} c c c Y}
 \toprule
 \textbf{Platform / Berkas Uji} & \textbf{Runner} & \textbf{Uji} & \textbf{Gagal} & \textbf{Cakupan Fungsional Teruji} \\
 \midrule
-Unit Internal (lib.rs, main.rs) & cargo test & 10 & 0 & Pemotongan UTF-8 TUI, penyorot sintaks, LONTAR.md, .lontarignore, QR lontar1z., semver \\
-test\_config, test\_sync & cargo test & 10 & 0 & Serialisasi TOML, pemulihan korup, enkripsi dan dekripsi lintas platform \\
-test\_db, test\_session & cargo test & 8 & 0 & Operasi CRUD 6 tabel SQLite, migrasi kolom, ensure\_\allowbreak session, serialisasi JSON \\
-test\_document, modul\_b & cargo test & 12 & 0 & Ekstraksi PDF/DOCX/MD, hash SHA-256, chunking, artefak belajar, TC-06 s/d TC-10 \\
-test\_media, test\_tools & cargo test & 25 & 0 & Multimodal Gemini/ffmpeg, 13 perkakas, sandbox macOS, MCP stdio, HITL diff \\
-test\_router.rs & cargo test & 17 & 0 & Streaming OpenAI/Anthropic/Gemini, failover HTTP 429, skill, checkpoint/undo \\
-test\_tui\_* (2 berkas) & cargo test & 16 & 0 & Perenderan tabel dan tautan, dropdown / dan @, antrean prompt, seleksi drag \\
-Lontar Web (*.test.mjs) & node -{}-test & 27 & 0 & Matriks CORS, stream SSE, WebCrypto lontar1./lontar1z., .docx, penyorot sintaks \\
-Lontar Android (test/*.kt) & gradlew & 28 & 0 & Dekripsi Kotlin lontar1z., failover repository, ViewModel, SessionBackupCodec \\
+Unit Internal (lib.rs, main.rs) & cargo test & 18 & 0 & UTF-8 TUI, reasoning/temp, auto-continue, sintesis step-cap 150, doom-loop break, SSE keep-alive, QR, semver \\
+test\_config, test\_sync & cargo test & 10 & 0 & Serialisasi TOML, pemulihan korup, enkripsi/dekripsi lintas platform \\
+test\_db, test\_session & cargo test & 11 & 0 & CRUD SQLite v2 (\texttt{rusqlite 0.44}), \texttt{token\_usage\_logs}, FTS5 BM25, \texttt{updated\_at} sesi \\
+test\_document, modul\_b & cargo test & 14 & 0 & PDF/DOCX/PPTX (+notes)/XLSX/EPUB (\texttt{<spine>})/ZIP aman, hash SHA-256, chunking, TC-06 s/d TC-10 \\
+test\_media, test\_tools & cargo test & 26 & 0 & Multimodal Gemini/ffmpeg, 13 perkakas, paginasi deep research, sandbox macOS, MCP stdio, HITL diff \\
+test\_router.rs & cargo test & 20 & 0 & Streaming OpenAI/Anthropic/Gemini, anti false-positive 400/ID, retry 429 + toggle failover, cooldown, 32k, undo \\
+test\_tui\_* (2 berkas) & cargo test & 18 & 0 & Render tabel/tautan, dropdown / dan @, edit/hapus antrean, failover non-sticky, smart \texttt{/retry} progres parsial \\
+Lontar Web (*.test.mjs) & node -{}-test & 34 & 0 & CORS, SSE idle-reset, retry 429, anti false-positive 400, auto-continue, 32k, PDF scan 4 hal, XLSX, WebCrypto, IndexedDB \\
+Lontar Android (test/*.kt) & gradlew & 42 & 0 & Dekripsi lontar1z., Room v2, PDF native, retry 429, anti false-positive 400, \texttt{attachmentContext}, 32k, backup, ViewModel \\
 \midrule
-Total Ekosistem v4.2 & 3 Platform & 153 & 0 & Tingkat kelulusan empiris: 100\% (0 kegagalan) \\
+Total Ekosistem v4.2 & 3 Platform & 193 & 0 & Tingkat kelulusan empiris: 100\% (0 kegagalan) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -346,28 +349,34 @@ Kesehatan SQLite & Aktif & 18 sesi (0 galat) & N/A & Diverifikasi langsung melal
 
 \subsubsection{Ringkasan Pengukuran Code Coverage}
 
-Pengukuran cakupan kode dilakukan menggunakan instrumentasi kompiler LLVM (rustc -C instrument-coverage, llvm-profdata, dan llvm-cov report) terhadap seluruh 56 berkas kode sumber di direktori src/ pada Rust serta utilitas bawaan node -{}-experimental-test-coverage pada Lontar Web Console. Evaluasi cakupan pada perangkat lunak sistem Rust sangat penting mengingat jaminan keamanan memori waktu-kompilasi tidak menggantikan kebutuhan verifikasi jalur logika bisnis dan penanganan kondisi galat \cite{zhang2024rustbugs}. Menerapkan Persamaan~\eqref{eq:coverage-metric}, modul basis data db.rs mencatat $Cov_{\text{line}} = \frac{432}{464} \times 100\% = 93{,}10\%$, subtotal 37 berkas domain inti mencatat $Cov_{\text{line}} = \frac{8.120}{12.875} \times 100\% = 63{,}07\%$, dan total 56 berkas Rust mencatat $Cov_{\text{line}} = \frac{8.172}{19.838} \times 100\% = 41{,}19\%$. Ringkasan capaian \textit{Code Coverage} per kelompok modul disajikan pada Tabel~\ref{tab:coverage-summary}, sedangkan rincian lengkap ke-56 berkas Rust, seluruh modul Web Console, rekapitulasi uji JUnit Android, serta cuplikan keluaran terminal pengujian dilampirkan pada Lampiran 1 (Tabel~\ref{tab:cov-rust-full}, Tabel~\ref{tab:cov-web-full}, dan Tabel~\ref{tab:cov-android-full}).
+Pengukuran cakupan kode dilakukan menggunakan instrumentasi kompiler LLVM (\texttt{rustc -C instrument-coverage}, \texttt{llvm-profdata}, dan \texttt{llvm-cov report}) terhadap seluruh 60 berkas kode sumber modular di direktori \texttt{src/} pada Rust (pasca pemisahan \texttt{agent/context.rs}, \texttt{document/archive.rs}, \texttt{tools/document\_search.rs}, dan \texttt{tui/notify.rs}), utilitas bawaan \texttt{node -{}-experimental-test-coverage} pada Lontar Web Console, serta \texttt{jacocoTestReport} Gradle pada Lontar Android Client. Evaluasi cakupan pada perangkat lunak sistem Rust sangat penting mengingat jaminan keamanan memori waktu-kompilasi tidak menggantikan kebutuhan verifikasi jalur logika bisnis dan penanganan kondisi galat \cite{zhang2024rustbugs}. Menerapkan Persamaan~\eqref{eq:coverage-metric}, modul basis data \texttt{db.rs} mencatat $Cov_{\text{line}} = \frac{605}{632} \times 100\% = 95{,}73\%$, subtotal 39 berkas domain inti mencatat $Cov_{\text{line}} = \frac{9.570}{14.893} \times 100\% = 64{,}26\%$, dan total 60 berkas Rust mencatat $Cov_{\text{line}} = \frac{9.622}{22.294} \times 100\% = 43{,}16\%$. Ringkasan capaian \textit{Code Coverage} per kelompok modul disajikan pada Tabel~\ref{tab:coverage-summary}, sedangkan rincian lengkap ke-60 berkas Rust, seluruh modul Web Console, rekapitulasi uji JUnit Android, serta cuplikan keluaran terminal pengujian dilampirkan pada Lampiran 1 (Tabel~\ref{tab:cov-rust-full}, Tabel~\ref{tab:cov-web-full}, dan Tabel~\ref{tab:cov-android-full}).
 
-\begin{table}[!htbp]
-\centering
-\caption{Ringkasan Capaian Code Coverage Ekosistem Lontar versi 4.2}
-\label{tab:coverage-summary}
+\begingroup
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{L{3.75cm} r r r Y}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{L{3.55cm} r r r L{4.95cm}}
+\caption{Ringkasan Capaian Code Coverage Ekosistem Lontar versi 4.2} \label{tab:coverage-summary} \\
 \toprule
 \textbf{Modul / Platform} & \textbf{Teruji} & \textbf{Total} & \textbf{Line \%} & \textbf{Keterangan Capaian} \\
 \midrule
-Basis Data CRUD (db.rs) & 432 & 464 & 93,10\% & Seluruh operasi CRUD enam tabel dan migrasi skema teruji. \\
-Registri dan Perkakas (tools/) & 1.384 & 1.732 & 79,91\% & find\_files 93,15\%, edit\_file 88,81\%, read\_file 90,62\%. \\
-Enkripsi dan QR (sync.rs) & 527 & 647 & 81,45\% & Protokol lontar1. dan lontar1z. terverifikasi penuh. \\
-Ekstraksi Dokumen (document.rs) & 446 & 562 & 79,36\% & Ekstraktor PDF lopdf, DOCX XML, SHA-256, dan chunking. \\
-Router dan MCP (router, mcp) & 599 & 811 & 73,86\% & Failover HTTP 429, health registry, dan klien MCP stdio. \\
-Subtotal Domain Inti (37 berkas) & 8.120 & 12.875 & 63,07\% & Logika domain inti di luar loop I/O terminal interaktif. \\
-Total Rust (src/, 56 berkas) & 8.172 & 19.838 & 41,19\% & Mencakup 6.963 baris renderer TUI dan loop event TTY. \\
-Lontar Web Console (ESM) & 27 uji & 8 berkas & 83,77\% & i18n.js 97,94\%, storage.js 97,49\%, syncBundle.js 93,37\%. \\
+\endfirsthead
+\multicolumn{5}{@{}l}{\normalsize Tabel \thetable\ Ringkasan Capaian Code Coverage Ekosistem Lontar versi 4.2 (Lanjutan)} \\
+\toprule
+\textbf{Modul / Platform} & \textbf{Teruji} & \textbf{Total} & \textbf{Line \%} & \textbf{Keterangan Capaian} \\
+\midrule
+\endhead
 \bottomrule
-\end{tabularx}
-\end{table}
+\endfoot
+Basis Data CRUD (db.rs) & 605 & 632 & 95,73\% & Seluruh operasi CRUD, skema v2 FTS5 BM25, dan \texttt{token\_usage\_logs}. \\
+Enkripsi dan QR (sync.rs) & 528 & 648 & 81,48\% & Protokol lontar1. dan lontar1z. terverifikasi penuh. \\
+Ekstraksi Dokumen (document/) & 966 & 1.295 & 74,59\% & PDF, DOCX, PPTX+notes, XLSX, EPUB \texttt{<spine>}, dan ZIP aman. \\
+Registri dan Perkakas (tools/) & 1.359 & 1.878 & 72,36\% & find\_files 95,06\%, tools/mod 93,42\%, grep\_search 92,36\%, read\_file 90,91\%. \\
+Router dan MCP (router, mcp) & 650 & 905 & 71,82\% & Failover HTTP 429, tracking 32k failover, dan klien MCP stdio. \\
+Subtotal Domain Inti (39 berkas) & 9.570 & 14.893 & 64,26\% & Logika domain inti di luar loop I/O terminal interaktif. \\
+Total Rust (src/, 60 berkas) & 9.622 & 22.294 & 43,16\% & Mencakup 7.401 baris renderer TUI, loop event TTY, dan wrapper CLI. \\
+Lontar Web Console (ESM) & 34 uji & 10 berkas & 82,47\% & i18n 97,94\%, storage 97,51\%, contextBudget 94,33\%, syncBundle 93,37\%. \\
+Lontar Android (JaCoCo) & 2.522 & 6.310 & 39,97\% & Instruction 41,15\%, Branch 27,16\%, Method 39,66\%, Class 32,51\%. \\
+\end{longtable}
+\endgroup
 
-Berdasarkan data pada Tabel~\ref{tab:coverage-summary}, modul logika domain dan basis data inti telah mencapai cakupan baris tinggi antara 73,86\% hingga 93,10\%, dan Lontar Web Console melampaui target 80\% dengan capaian keseluruhan sebesar 83,77\%. Sementara itu, rata-rata keseluruhan crate Rust tercatat pada angka 41,19\% karena sebanyak 6.963 baris pada submodul perenderan terminal langsung (src/tui/render/*), pengendali loop peristiwa papan ketik (src/tui/events.rs), serta pembungkus I/O antarmuka baris perintah (src/commands/*) beroperasi di atas sesi terminal interaktif (\textit{pseudo-TTY}), sejalan dengan temuan studi cakupan kode program asinkron bahwa lapisan antarmuka I/O memerlukan harness simulasi terpisah \cite{ganji2023coverage}. Untuk menjaga pemantauan cakupan kode secara berkelanjutan, alur kerja otomatis .github/workflows/coverage.yml telah dikonfigurasi guna menjalankan cargo-llvm-cov dan cargo-tarpaulin di lingkungan Linux pada setiap pembaruan repositori utama \cite{decan2022gha}.
+Berdasarkan data pada Tabel~\ref{tab:coverage-summary}, modul logika domain dan basis data inti telah mencapai cakupan baris tinggi antara 71,82\% hingga 95,73\% pada pengukuran instrumentasi baseline modularisasi \texttt{llvm-cov} 60 berkas (dengan \texttt{db.rs} mencapai 95,73\% dan subtotal domain inti 64,26\%), Lontar Web Console melampaui target 80\% dengan capaian keseluruhan 82,47\% pada 10 berkas ESM (termasuk \texttt{contextBudget.js} 94,33\% dan \texttt{archiveExtractors.js} 82,09\%), serta Android mencatat cakupan nyata \textbf{JaCoCo} baris 39,97\% dan instruksi 41,15\% sebelum penambahan 8 uji regresi ketangguhan terbaru yang meningkatkan total rangkaian menjadi 193 uji lulus 100\%. Sementara itu, audit keamanan dependensi terbaru menunjukkan \textbf{0 kerentanan} pada \texttt{cargo audit} (339 crate setelah upgrade \texttt{rusqlite~0.44.0}/\texttt{libsqlite3-sys~0.41.0}, \texttt{url~2.5.9}, dan \texttt{serde\_json~1.0.157}) serta \textbf{0 kerentanan} pada \texttt{npm audit -{}-omit=dev}. Jembatan lokal \texttt{lontar serve} juga telah diperketat dengan allowlist CORS, batas timeout baca socket 5 detik, dan perbandingan token \textit{constant-time}.

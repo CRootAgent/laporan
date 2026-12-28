@@ -132,25 +132,30 @@ media\_\allowbreak assets & C, R, D & Path gambar, audio, atau video, metadata m
 
 Di samping kapabilitas fungsional, ekosistem Lontar harus memenuhi enam parameter mutu non fungsional yang mencakup efisiensi memori, latensi inisialisasi, keamanan kredensial kriptografis, keselamatan eksekusi perkakas, portabilitas rilis lintas sistem operasi, serta keterujian kode. Spesifikasi target dan mekanisme pemenuhan tiap parameter non fungsional tersebut disajikan pada Tabel~\ref{tab:nonfungsional}.
 
-\begin{table}[!htbp]
-\centering
-\caption{Analisis Kebutuhan Non Fungsional Ekosistem Lontar}
-\label{tab:nonfungsional}
+\begingroup
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{L{1.15cm} L{3.2cm} Y}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{L{1.15cm} L{3.1cm} L{9.4cm}}
+\caption{Analisis Kebutuhan Non Fungsional Ekosistem Lontar} \label{tab:nonfungsional} \\
 \toprule
 \textbf{Kode} & \textbf{Aspek Mutu} & \textbf{Target dan Mekanisme Pemenuhan} \\
 \midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\normalsize Tabel \thetable\ Analisis Kebutuhan Non Fungsional Ekosistem Lontar (Lanjutan)} \\
+\toprule
+\textbf{Kode} & \textbf{Aspek Mutu} & \textbf{Target dan Mekanisme Pemenuhan} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
 NF-01 & Efisiensi Memori & Proses Lontar CLI harus mempertahankan konsumsi RAM kondisi siaga di bawah 20~MB melalui kompilasi kode mesin native Rust tanpa VM ataupun \textit{garbage collector}. \\
 NF-02 & Kecepatan Inisialisasi & Waktu mulai sejak eksekusi biner hingga siap menerima perintah di terminal berada di bawah 50~milidetik dengan inisialisasi modul secara malas (\textit{lazy initialization}). \\
 NF-03 & Keamanan Kredensial & Berkas config.toml di Unix dibatasi hak akses pemilik saja (0600); transfer lintas perangkat dilindungi PBKDF2-HMAC-SHA256 210.000 iterasi dan AES-256-GCM; klien Android memakai EncryptedSharedPreferences dan BiometricPrompt. \\
 NF-04 & Keselamatan Eksekusi & Manipulasi berkas dan perintah shell dikendalikan empat tingkat izin HITL, pratinjau \textit{unified diff}, penulisan atomik, serta isolasi pengujian sandbox pada direktori sementara. \\
 NF-05 & Portabilitas Rilis & Kompilasi otomatis via GitHub Actions menghasilkan biner mandiri untuk Linux x86\_64, macOS arm64, macOS x86\_64, dan Windows x86\_64, aplikasi web statis, serta berkas APK Android minimal SDK 26. \\
 NF-06 & Keterujian dan Coverage & Seluruh modul logika domain diverifikasi rangkaian pengujian unit dan integrasi otomatis pada tiga platform dengan pelaporan Code Coverage berbasis LLVM dan Node.js. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\end{longtable}
+\endgroup
 
 \subsection{Perancangan}
 
@@ -207,7 +212,7 @@ Pemetaan terinci seluruh kelompok subperintah CLI berbasis pustaka clap (16 subp
 \textbf{Kelompok Menu} & \textbf{Perintah / Pintasan} & \textbf{Fungsi Operasional Utama} \\
 \midrule
 \endfirsthead
-\multicolumn{3}{@{}l}{\normalsize Tabel \thetable\ Struktur Menu Subperintah CLI, Pintasan TUI, dan Navigasi Klien Lontar (Lanjutan)} \\
+\multicolumn{3}{@{}p{\textwidth}@{}}{\normalsize Tabel \thetable\ Struktur Menu Subperintah CLI, Pintasan TUI, dan Navigasi Klien Lontar (Lanjutan)} \\
 \toprule
 \textbf{Kelompok Menu} & \textbf{Perintah / Pintasan} & \textbf{Fungsi Operasional Utama} \\
 \midrule
@@ -242,7 +247,7 @@ Perancangan antarmuka terminal Lontar CLI mengadopsi pola tata letak modular ber
         % Main Chat Viewport
         \draw[fill=white] (0.2,1.65) rectangle (14.2,5.3);
         \node[anchor=west, align=left] at (0.4,4.65) {User > Jelaskan alur CRUD @db.rs dengan singkat};
-        \node[anchor=west, align=left] at (0.4,3.85) {Lontar [Build] > Menggunakan rusqlite 0.31 dengan PRAGMA foreign\_keys = ON dan CASCADE...};
+        \node[anchor=west, align=left] at (0.4,3.85) {Lontar [Build] > Menggunakan rusqlite 0.44 dengan PRAGMA foreign\_keys = ON dan FTS5...};
         % Diff Preview Box inside modal
         \draw[dashed, fill=yellow!10] (2.0,1.85) rectangle (13.9,3.25);
         \node[anchor=west] at (2.2,2.95) {[HITL Safety] write\_file: src/contoh.rs};
@@ -262,8 +267,8 @@ Perancangan antarmuka terminal Lontar CLI mengadopsi pola tata letak modular ber
 Selain antarmuka terminal CLI, perancangan antarmuka komponen pendamping lintas platform mencakup tiga aspek utama:
 \begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
     \item Antarmuka kartu kode QR sinkronisasi: Ketika pengguna menjalankan perintah lontar config export -{}-qr pada layar terminal berdimensi pendek atau menyertakan flag -{}-open, CLI membangun halaman HTML statis sementara yang memuat kode QR vektor SVG berukuran tepat 260$\times$260 piksel dengan zona tenang (\textit{quiet zone}) berkontras tinggi sehingga kamera ponsel mampu memindai muatan lontar1z. secara akurat dalam sekali bidik.
-    \item Antarmuka Lontar Web Console: Menyediakan tata letak dua kolom adaptif (daftar sesi di bilah kiri dan area percakapan kaya format KaTeX serta Mermaid di panel utama), indikator kompatibilitas CORS peramban agar pengguna memahami penyedia mana yang dapat diakses langsung dari peramban versus penyedia khusus CLI/Android, serta tombol Buat QR dan Salin pada modal pengaturan.
-    \item Antarmuka Lontar Android Client: Menerapkan pola \textit{import-only} yang bebas dari formulir penyuntingan kunci manual yang rawan salah ketik. Pengaturan dipusatkan pada dialog impor konfigurasi (pemindai QR berorientasi potret, pembacaan berkas .lontar, atau tempel teks terenkripsi), disertai layar kunci biometrik otomatis ketika aplikasi berpindah dari latar belakang ke latar depan.
+    \item Antarmuka Lontar Web Console: Mengadopsi sistem desain terpadu \textit{Naskah Lontar Siang} (terang baku) dan \textit{Jelaga Kemiri} (gelap) selaras dengan laman resmi (\texttt{DESIGN.md}), menggunakan tipografi terhosting mandiri (\texttt{Fraunces}, \texttt{Plus Jakarta Sans}, dan \texttt{IBM Plex Mono}), tata letak percakapan \textit{Lembar Naskah Editorial}, tata letak dua kolom adaptif berfitur KaTeX dan Mermaid, indikator kompatibilitas CORS peramban, serta tombol Buat QR dan Salin pada modal pengaturan.
+    \item Antarmuka Lontar Android Client: Menerapkan pola \textit{import-only} yang bebas dari formulir penyuntingan kunci manual yang rawan salah ketik, sekaligus menyelaraskan seluruh palet tema Siang/Malam, 8 berkas font OFL terbundel (\texttt{Fraunces}, \texttt{Plus Jakarta Sans}, \texttt{IBM Plex Mono}), lencana bilah lontar, dan kontras WCAG 2.2 AA (42/42 pasangan warna terverifikasi), dilengkapi pemindai QR berorientasi potret, layar kunci biometrik otomatis, serta simulator web pratinjau perangkat (\texttt{preview/index.html}).
 \end{enumerate}
 
 \subsubsection{Struktur Database}
@@ -281,14 +286,23 @@ Lontar CLI memanfaatkan mesin basis data relasional tersemat SQLite yang tersimp
             draw=black!80,
             thick,
             rounded corners=2pt,
-            text width=4.3cm,
+            text width=4.35cm,
             align=left,
             font=\fontsize{8}{9.8}\selectfont
         },
-        rel/.style={-{Stealth[length=2.2mm]}, thick}
+        standalone/.style={
+            entity,
+            rectangle split part fill={gray!15, white},
+            draw=black!60,
+            dashed
+        },
+        rel/.style={-{Stealth[length=2.3mm]}, thick, draw=black!85},
+        logrel/.style={-{Stealth[length=2.3mm]}, thick, dashed, draw=black!65},
+        lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, rounded corners=1pt}
     ]
-        \node[entity] (sessions) at (5.4, 4.6) {
-            \centering sessions
+        % Baris atas (pusat): entitas induk sessions
+        \node[entity] (sessions) at (6.0, 4.9) {
+            \centering\textbf{sessions}
             \nodepart{second}
             PK id : TEXT\\
             name : TEXT\\
@@ -297,8 +311,9 @@ Lontar CLI memanfaatkan mesin basis data relasional tersemat SQLite yang tersimp
             total\_tokens : INTEGER
         };
 
-        \node[entity] (documents) at (0, 0.7) {
-            \centering documents
+        % Baris tengah: tiga kolom terpisah rapi tanpa garis berpotongan
+        \node[entity] (documents) at (0.0, 0.9) {
+            \centering\textbf{documents}
             \nodepart{second}
             PK id : TEXT\\
             FK session\_id : TEXT\\
@@ -308,18 +323,8 @@ Lontar CLI memanfaatkan mesin basis data relasional tersemat SQLite yang tersimp
             created\_at : TEXT
         };
 
-        \node[entity] (chunks) at (0, -3.3) {
-            \centering document\_chunks
-            \nodepart{second}
-            PK id : INTEGER (AI)\\
-            FK document\_id : TEXT\\
-            chunk\_index : INTEGER\\
-            content : TEXT\\
-            token\_estimate : INTEGER
-        };
-
-        \node[entity] (media) at (5.4, -0.3) {
-            \centering media\_assets
+        \node[entity] (media) at (6.0, 0.9) {
+            \centering\textbf{media\_assets}
             \nodepart{second}
             PK id : TEXT\\
             FK session\_id : TEXT\\
@@ -328,19 +333,30 @@ Lontar CLI memanfaatkan mesin basis data relasional tersemat SQLite yang tersimp
             width, height, duration : NUM
         };
 
-        \node[entity] (testlogs) at (11.1, 0.7) {
-            \centering test\_logs
+        \node[entity] (testlogs) at (12.0, 0.9) {
+            \centering\textbf{test\_logs}
             \nodepart{second}
             PK id : INTEGER (AI)\\
-            session\_id : TEXT\\
+            session\_id : TEXT (ref.)\\
             test\_name, status : TEXT\\
             output : TEXT\\
             duration\_ms : INTEGER\\
             timestamp : TEXT
         };
 
-        \node[entity] (providers) at (11.1, 4.6) {
-            \centering providers
+        % Baris bawah: turunan documents di kiri, katalog mandiri providers di kanan
+        \node[entity] (chunks) at (0.0, -3.2) {
+            \centering\textbf{document\_chunks}
+            \nodepart{second}
+            PK id : INTEGER (AI)\\
+            FK document\_id : TEXT\\
+            chunk\_index : INTEGER\\
+            content : TEXT\\
+            token\_estimate : INTEGER
+        };
+
+        \node[standalone] (providers) at (12.0, -3.2) {
+            \centering\textbf{providers}
             \nodepart{second}
             PK id : TEXT\\
             name, display\_name : TEXT\\
@@ -348,17 +364,26 @@ Lontar CLI memanfaatkan mesin basis data relasional tersemat SQLite yang tersimp
             base\_url, default\_model : TEXT\\
             priority : INTEGER
         };
+        \node[font=\scriptsize\itshape, text=black!65, below=0.14cm of providers] {Tabel katalog mandiri (tanpa FK)};
 
-        \draw[rel] (sessions.west) -| node[above, near start, font=\scriptsize]{1:N CASCADE} (documents.north);
-        \draw[rel] (documents.south) -- node[right, font=\scriptsize]{1:N CASCADE} (chunks.north);
-        \draw[rel] (sessions.south) -- node[right, font=\scriptsize]{1:N CASCADE} (media.north);
-        \draw[rel, dashed] (sessions.south east) |- node[pos=0.18, right, font=\scriptsize]{Log Uji} (testlogs.west);
+        % Jalur ortogonal bersih dari sisi berbeda sessions (tanpa menyentuh node lain)
+        \draw[rel] (sessions.west) -| node[lbl, pos=0.28]{1:N CASCADE} (documents.north);
+        \draw[rel] (sessions.south) -- node[lbl, pos=0.50]{1:N CASCADE} (media.north);
+        \draw[logrel] (sessions.east) -| node[lbl, pos=0.28]{1:N ref.\ logis} (testlogs.north);
+        \draw[rel] (documents.south) -- node[lbl, pos=0.50]{1:N CASCADE} (chunks.north);
+
+        % Legenda relasi horizontal rapi di bawah seluruh kotak entitas (bebas tabrakan)
+        \draw[draw=black!30, fill=gray!5, rounded corners=2pt] (-2.2, -5.05) rectangle (14.2, -5.85);
+        \draw[rel] (-1.65, -5.45) -- (-0.45, -5.45);
+        \node[font=\scriptsize, anchor=west] at (-0.25, -5.45) {Kunci asing (FK) + ON DELETE CASCADE};
+        \draw[logrel] (6.35, -5.45) -- (7.55, -5.45);
+        \node[font=\scriptsize, anchor=west] at (7.75, -5.45) {Referensi logis session\_id (tanpa kendala FK)};
     \end{tikzpicture}}
     \caption{Entity Relationship Diagram (ERD) Skema Basis Data SQLite Lontar CLI}
     \label{fig:erd-lontar}
 \end{figure}
 
-Rincian spesifikasi kolom, tipe data, batasan integritas, serta peran operasional masing-masing dari enam tabel pada berkas src/db.rs dirangkum pada Tabel~\ref{tab:skema-db}. Sebagai pelengkap basis data relasional tersebut, riwayat pesan percakapan lengkap (termasuk panggilan perkakas, atribusi model, mode sesi, dan lampiran media) disimpan secara portabel dalam berkas JSON per sesi di direktori sesi lokal. Pada platform pendamping, Lontar Web Console menggunakan pembungkus penyimpanan localStorage berawalan croot\_ dengan dukungan pembersihan kedaluwarsa, sedangkan Lontar Android Client menyimpan kredensial pada EncryptedSharedPreferences yang terikat ke Android Keystore serta riwayat obrolan terenkripsi di penyimpanan internal perangkat.
+Rincian spesifikasi kolom, tipe data, batasan integritas, serta peran operasional masing-masing dari enam tabel inti pada berkas src/db.rs dirangkum pada Tabel~\ref{tab:skema-db}. Pada pembaruan skema versi 2 (\texttt{PRAGMA user\_version = 2}), basis data juga menyediakan tabel tambahan \texttt{messages} (FK ke \texttt{sessions(id) ON DELETE CASCADE}), \texttt{token\_usage\_logs} (referensi logis \texttt{session\_id} untuk rekap konsumsi token pada \texttt{lontar usage} dan \texttt{lontar serve}), serta tabel virtual \texttt{document\_chunks\_fts} berbasis SQLite FTS5 BM25 \cite{robertson2009bm25} untuk pencarian konteks leksikal cepat. Sebagai pelengkap, riwayat pesan percakapan lengkap (termasuk panggilan perkakas, atribusi model, mode sesi, dan lampiran media) tetap disinkronkan secara portabel dalam berkas JSON per sesi di direktori sesi lokal. Pada platform pendamping, Lontar Web Console menggunakan pembungkus IndexedDB dan cadangan localStorage berawalan croot\_, sedangkan Lontar Android Client menyimpan kredensial pada EncryptedSharedPreferences yang terikat ke Android Keystore serta riwayat obrolan melalui Room (\texttt{RoomSessionStorage}).
 
 \begingroup
 \setlength{\tabcolsep}{4pt}
@@ -390,7 +415,7 @@ media\_\allowbreak assets & id, session\_id, file\_path, media\_kind, mime\_type
 Perancangan logika dan algoritma inti ekosistem Lontar dibagi ke dalam enam mekanisme operasional utama yang saling melengkapi, masing-masing dilengkapi diagram alir formal untuk memetakan jalur eksekusi normal maupun penanganan kondisi galat.
 
 \paragraph{1. Algoritma Ingesti SHA-256, Normalisasi Teks, dan Chunking Bertumpuk}
-Ketika pengguna mengeksekusi perintah lontar context add pada sebuah berkas rujukan, fungsi DocumentEngine::ingest\_file memverifikasi bahwa jalur menunjuk ke berkas reguler yang dapat dibaca, kemudian menghitung sidik jari kriptografis SHA-256 penuh dari byte mentah berkas tersebut. Sistem selanjutnya memanggil db.find\_document\_by\_exact\_path berdasarkan pasangan session\_id dan jalur berkas lengkap agar berkas dengan nama serupa pada direktori berbeda tidak saling menimpa. Apabila dokumen telah tercatat dan nilai file\_hash identik, sistem langsung mengembalikan entitas tersimpan secara idempoten tanpa mengulang proses ekstraksi. Sebaliknya, apabila berkas baru atau isinya telah berubah, indeks lama dihapus lebih dulu sebelum ekstraksi teks dijalankan menggunakan parser lopdf berlabel [Halaman N] (dilengkapi fallback stream parser), ekstraktor XML berkas .docx terkompresi flate2, atau pembaca teks langsung untuk .md, .txt, dan kode sumber. Teks hasil ekstraksi dibersihkan dari karakter kontrol tak kasat mata oleh normalize\_extracted\_text lalu dipecah oleh chunk\_text mengikuti Persamaan~\eqref{eq:chunk-step} dan Persamaan~\eqref{eq:chunk-count} dengan ukuran potongan 800 kata dan tumpang tindih 100 kata. Pada fase pengambilan konteks, skor relevansi potongan dihitung melalui Persamaan~\eqref{eq:relevance-score}. Alur kerja algoritma ingesti ini disajikan pada Gambar~\ref{fig:flow-ingesti}.
+Ketika pengguna mengeksekusi perintah lontar context add pada sebuah berkas rujukan, fungsi DocumentEngine::ingest\_file memverifikasi bahwa jalur menunjuk ke berkas reguler yang dapat dibaca, kemudian menghitung sidik jari kriptografis SHA-256 sesuai standar FIPS PUB 180-4 \cite{fips1804} penuh dari byte mentah berkas tersebut. Sistem selanjutnya memanggil db.find\_document\_by\_exact\_path berdasarkan pasangan session\_id dan jalur berkas lengkap agar berkas dengan nama serupa pada direktori berbeda tidak saling menimpa. Apabila dokumen telah tercatat dan nilai file\_hash identik, sistem langsung mengembalikan entitas tersimpan secara idempoten tanpa mengulang proses ekstraksi. Sebaliknya, apabila berkas baru atau isinya telah berubah, indeks lama dihapus lebih dulu sebelum ekstraksi teks dijalankan menggunakan parser lopdf berlabel [Halaman N] (dilengkapi fallback stream parser), ekstraktor XML berkas .docx terkompresi flate2, atau pembaca teks langsung untuk .md, .txt, dan kode sumber. Teks hasil ekstraksi dibersihkan dari karakter kontrol tak kasat mata oleh normalize\_extracted\_text lalu dipecah oleh chunk\_text mengikuti Persamaan~\eqref{eq:chunk-step} dan Persamaan~\eqref{eq:chunk-count} dengan ukuran potongan 800 kata dan tumpang tindih 100 kata. Pada fase pengambilan konteks, skor relevansi potongan dihitung melalui Persamaan~\eqref{eq:relevance-score}. Alur kerja algoritma ingesti ini disajikan pada Gambar~\ref{fig:flow-ingesti}.
 
 \begin{figure}[!htbp]
     \centering
@@ -419,7 +444,7 @@ Ketika pengguna mengeksekusi perintah lontar context add pada sebuah berkas ruju
 \end{figure}
 
 \paragraph{2. Algoritma Perutean Multi-Model dan Failover Cerdas HTTP 429}
-Setiap permintaan inferensi yang disertai pesan riwayat dan lampiran media opsional diproses oleh LlmRouter::build\_candidate\_list untuk menyusun antrean kandidat penyedia yang sah. Urutan kandidat selalu memprioritaskan penyedia aktif pengguna terlebih dahulu, diikuti penyedia cadangan lain yang telah dikonfigurasi dan berstatus sehat. Apabila permintaan membawa lampiran gambar atau video, sistem menyaring kandidat hanya pada model yang mendukung modalitas terkait (\textit{vision} atau \textit{video}); pada Lontar Web Console, filter tambahan turut memeriksa matriks kompabilitas CORS peramban. Jika panggilan streaming HTTP ke adaptor OpenAI, Anthropic, atau Gemini gagal akibat batas kuota habis (HTTP 429), model tidak ditemukan (HTTP 404), atau kegagalan jaringan, HealthRegistry mengklasifikasikan galat ke dalam lima status kesehatan (Ready, QuotaExhausted, Unavailable, AuthError, NetworkError), lalu router secara otomatis mengalihkan permintaan ke kandidat sehat berikutnya sembari menyertakan objek FailoverInfo agar pengguna mengetahui pengalihan secara transparan. Alur logika perutean dan failover ini digambarkan pada Gambar~\ref{fig:flow-router}.
+Setiap permintaan inferensi yang disertai pesan riwayat dan lampiran media opsional diproses oleh LlmRouter::build\_candidates\_for\_messages untuk menyusun antrean kandidat penyedia yang sah. Urutan kandidat selalu memprioritaskan penyedia aktif pengguna terlebih dahulu, diikuti penyedia cadangan lain yang telah dikonfigurasi dan tidak sedang berada dalam masa \textit{cooldown}. Apabila permintaan membawa lampiran gambar atau video, sistem menyaring kandidat hanya pada model yang mendukung modalitas terkait (\textit{vision} atau \textit{video}); pada Lontar Web Console, filter tambahan turut memeriksa matriks kompatibilitas CORS peramban. Pengaliran HTTP/SSE dijaga oleh batas waktu TTFB (90 detik), idle tanpa progres token nyata (75 detik, kebal terhadap komentar keep-alive dan frame \texttt{delta} kosong), serta durasi maksimum aliran (240 detik). Jika panggilan gagal akibat galat sementara (HTTP 429 RPM/TPM atau 5xx), router melakukan 1x percobaan ulang berjeda \texttt{Retry-After} (atau 1,5 detik) sebelum beralih; untuk galat status eksak HTTP 402/404 atau kegagalan beruntun, HealthRegistry mencatat status kesehatan dan \textit{cooldown}, lalu router beralih secara non-sticky (mempertahankan penyedia utama untuk giliran berikutnya kecuali model 404/dihapus) dengan menyertakan kode HTTP dan pesan galat asli pada FailoverInfo serta opsi kendali penuh \texttt{/failover [on|off]}. Alur logika perutean dan failover ini digambarkan pada Gambar~\ref{fig:flow-router}.
 
 \begin{figure}[!htbp]
     \centering
@@ -510,7 +535,7 @@ Perintah sintesis dokumen belajar dan perencanaan perangkat lunak (study-guide, 
 Agar seluruh kredensial kunci API dan konfigurasi endpoint kustom dapat ditransfer secara aman lintas CLI Rust, Web Console JavaScript, dan Android Kotlin tanpa server tengah, modul sinkronisasi merancang dua profil kriptografi yang terikat pemisahan domain AAD sesuai Persamaan~\eqref{eq:pbkdf2-cost} dan Persamaan~\eqref{eq:aead-size}:
 \begin{enumerate}[leftmargin=0.8cm,itemsep=2pt]
     \item Profil teks standar (lontar1.<salt>.<iv>.<cipher>): Memuat muatan JSON lengkap SyncPayloadV1 setelah menyaring penyedia bawaan yang belum terisi kunci agar tidak menimpa bawaan perangkat penerima. Kunci enkripsi 256-bit diturunkan dari PIN pengguna (minimal 4 karakter) bersama garam acak 16-byte melalui 210.000 iterasi PBKDF2-HMAC-SHA256, lalu dienkripsi memakai AES-256-GCM dengan IV acak 12-byte dan AAD lontar-sync-v1.
-    \item Profil kode QR terkompresi (lontar1z.<salt>.<iv>.<cipher>): Meringkas struktur menjadi CompactSyncPayloadV1 dengan menyingkirkan daftar katalog model yang dapat disegarkan ulang, memampatkan byte JSON melalui kompresi mentah deflate-raw (flate2 di Rust, CompressionStream di WebCrypto, dan Deflater di Android), lalu mengenkripsi hasil kompresi dengan AAD lontar-sync-v1z sehingga dimensi matriks QR mengecil drastis dan mudah dipindai kamera ponsel.
+    \item Profil kode QR terkompresi (lontar1z.<salt>.<iv>.<cipher>): Meringkas struktur menjadi CompactSyncPayloadV1 dengan menyingkirkan daftar katalog model yang dapat disegarkan ulang, memampatkan byte JSON melalui kompresi mentah deflate-raw (flate2 di Rust, CompressionStream di WebCrypto, dan Deflater di Android), lalu mengenkripsi hasil kompresi dengan AAD lontar-sync-v1z sehingga dimensi matriks QR (standar ISO/IEC 18004:2024 \cite{iso18004}) mengecil drastis dan mudah dipindai kamera ponsel.
 \end{enumerate}
 Alur lengkap enkripsi, penyajian QR, verifikasi tag autentikasi, serta penggabungan konfigurasi lintas perangkat tersebut diperlihatkan pada Gambar~\ref{fig:flow-sync}.
 
