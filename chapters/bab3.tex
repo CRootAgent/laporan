@@ -28,6 +28,52 @@ Proses bisnis ekosistem Lontar dimulai dari tahap penyediaan kredensial penyedia
     \label{fig:proses-bisnis}
 \end{figure}
 
+Secara metodologis, penelitian ini berparadigma pragmatis dan mengikuti kerangka \textit{Design Science Research Methodology} (DSRM) enam aktivitas oleh Peffers dkk. \cite{peffers2007dsrm} serta prinsip evaluasi artefak sistem informasi Hevner dkk. \cite{hevner2004dsr}, dipadukan dengan protokol eksperimen komputasional terkontrol \cite{wohlin2012experimentation}. Enam tahap DSRM yang diterapkan pada ekosistem Lontar digambarkan pada Gambar~\ref{fig:dsrm-flow}, sedangkan keterlacakan antara RQ1--RQ4, metode, data/instrumen, teknik analisis, dan kriteria keberhasilan dikunci pada Tabel~\ref{tab:keterlacakan}.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=0.55cm and 0.65cm,
+        dsr/.style={draw, rounded corners=3pt, minimum width=3.55cm, minimum height=1.15cm, align=center, font=\scriptsize, fill=blue!6},
+        arr/.style={-{Stealth[length=2mm]}, thick}
+    ]
+        \node[dsr] (a1) {1. Identifikasi Masalah\\\& Motivasi\\(Biaya, RSS, 429, Fragmentasi)};
+        \node[dsr, right=of a1, fill=cyan!8] (a2) {2. Penetapan Tujuan Solusi\\($<$20 MB RAM, $<$50 ms,\\failover 429, QR \texttt{lontar1z.})};
+        \node[dsr, right=of a2, fill=teal!8] (a3) {3. Desain \& Pengembangan\\(CLI Rust, SQLite WAL FTS5,\\Web Console \& Android)};
+        \node[dsr, below=0.7cm of a3, fill=orange!10] (a4) {4. Demonstrasi\\(Uji interaktif, \texttt{lontar serve},\\QR sync lintas 3 perangkat)};
+        \node[dsr, left=of a4, fill=green!8] (a5) {5. Evaluasi\\(Exp 1--4, 203 uji, audit,\\baseline \textit{Code Coverage})};
+        \node[dsr, left=of a5, fill=gray!8] (a6) {6. Komunikasi\\(Laporan Proyek II, IEEE Access,\\rilis GitHub GPL-3.0)};
+
+        \draw[arr] (a1) -- (a2);
+        \draw[arr] (a2) -- (a3);
+        \draw[arr] (a3) -- (a4);
+        \draw[arr] (a4) -- (a5);
+        \draw[arr] (a5) -- (a6);
+        \draw[arr, dashed] (a5.north) -- ++(0,0.32) -| node[pos=0.25, above, font=\tiny]{iterasi perbaikan} ($(a3.south)-(0.65,0)$);
+    \end{tikzpicture}}
+    \caption{Alur Penelitian \textit{Design Science Research Methodology} (DSRM)}
+    \label{fig:dsrm-flow}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Matriks Keterlacakan Masalah, Tujuan, Metode, Data, dan Luaran}
+\label{tab:keterlacakan}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{L{0.75cm} L{2.25cm} L{3.40cm} L{3.05cm} Y}
+\toprule
+\textbf{RQ} & \textbf{Desain / Metode} & \textbf{Data / Instrumen} & \textbf{Analisis} & \textbf{Luaran / Kriteria} \\
+\midrule
+RQ1 & Eksperimen\newline komputasional & Biner Lontar v5.0,\newline Python~3.14, Node~24, \texttt{npx} & Statistik deskriptif\newline ($n=30$ \textit{startup}, $n=5$ RSS) & RSS $<$ 20~MB;\newline \textit{startup} $<$ 50~ms \\
+RQ2 & Eksperimen IR\newline terkontrol & 20 berkas nyata\newline (36.011 kata, 30 kueri) & P@1, R@4, MRR, latensi\newline ($W_c \in \{400..1000\}$) & R@4 optimal di \mbox{$W_c=800$};\newline FTS5 sub-ms \\
+RQ3 & Simulasi injeksi\newline galat lokal & Mock server HTTP\newline 429/404 dan 400 (32k) & TCR (\mbox{$n=40$}/laju);\newline pemulihan (\mbox{$n=20$}) & Failover 100\% di laju 50\%;\newline 32k pulih 20/20 \\
+RQ4 & Pengukuran skala\newline dan QA & Bundel 1--16 provider,\newline 3 suite uji, audit & Rasio kompresi QR,\newline \textit{pass rate}, \textit{coverage} & \texttt{lontar1z.} $<$ 2.953~B;\newline 203/203 lulus; \mbox{0~CVE} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{Analisis}
 
 Tahap analisis bertujuan memetakan secara terperinci seluruh kebutuhan perilaku yang harus diwujudkan oleh mesin inti Lontar CLI bersama komponen klien Web Console dan Android, mencakup analisis fungsi fungsional, pemetaan lengkap siklus operasi CRUD pada basis data lokal SQLite, serta analisis batasan mutu non fungsional yang menjadi parameter keberhasilan sistem.
@@ -36,10 +82,11 @@ Tahap analisis bertujuan memetakan secara terperinci seluruh kebutuhan perilaku 
 
 Analisis fungsi fungsional disusun berdasarkan identifikasi permasalahan pada Bab I dan pembagian lingkup kerja kolaboratif Modul A serta Modul B. Sebanyak 15 kelompok kebutuhan fungsional utama (F-01 hingga F-15) dipetakan beserta kapabilitas operasionalnya pada Tabel~\ref{tab:fungsional}.
 
+\clearpage
 \begingroup
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{L{1.15cm} L{3.05cm} L{9.45cm}}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{longtable}{L{0.95cm} L{3.15cm} L{9.65cm}}
 \caption{Analisis Kebutuhan Fungsi Fungsional Ekosistem Lontar} \label{tab:fungsional} \\
 \toprule
 \textbf{Kode} & \textbf{Nama Fungsi} & \textbf{Deskripsi Kapabilitas Sistem} \\
@@ -58,14 +105,14 @@ F-03 & Ingesti Dokumen dan Validasi Hash & Mengekstrak isi tekstual berkas .pdf 
 F-04 & Pemotongan dan Grounding Konteks & Memecah teks dokumen hasil ekstraksi menjadi potongan bertumpuk (\textit{overlapping chunks}) di SQLite serta menyisipkan kutipan paling relevan ke prompt inferensi, termasuk mekanisme fallback rujukan inline @doc dari basis data lokal. \\
 F-05 & Generator Artefak Belajar & Menyediakan perintah study-guide, prd, dan tasklist baik melalui subperintah CLI maupun perintah garis miring TUI untuk menghasilkan berkas fisik STUDY\_\allowbreak GUIDE.md, PRD.md, dan TASKLIST.md serta menyinkronkan checklist tugas. \\
 F-06 & Perutean Multi-LLM Gratis & Menghubungkan pengguna ke kolam awal tanpa kunci (lontar-free), delapan penyedia gratis bawaan (Groq, Gemini, OpenRouter, DeepSeek, GitHub Models, SambaNova, Mistral, Ollama), serta penyedia kustom kompatibel OpenAI, Anthropic, dan Gemini. \\
-F-07 & Failover Cerdas HTTP 429 & Mendeteksi galat batas laju permintaan (HTTP 429), model tidak tersedia (HTTP 404), maupun gangguan jaringan dan secara otomatis mengalihkan kueri ke penyedia cadangan sehat sambil mencatat status kesehatan endpoint di memori. \\
+F-07 & Failover Cerdas HTTP~429 & Mendeteksi galat batas laju permintaan (HTTP~429), model tidak tersedia (HTTP~404), maupun gangguan jaringan dan secara otomatis mengalihkan kueri ke penyedia cadangan sehat sambil mencatat status kesehatan endpoint di memori. \\
 F-08 & Perkakas Lokal dan Klien MCP & Menyediakan 14 perkakas bawaan (read\_file, write\_file, edit\_file, run\_command, list\_dir, grep\_search, find\_files, web\_search, web\_fetch, tiga utilitas media, repo\_outline, dan document\_search) serta klien Model Context Protocol (MCP) berbasis transportasi stdio. \\
 F-09 & Penulisan Atomik dan HITL & Melindungi berkas pengguna dengan penulisan ke berkas sementara seruangan sebelum pertukaran atomik, pratinjau \textit{unified diff} berwarna, titik pulih /undo, dan konfirmasi HITL lintas empat tingkat izin. \\
 F-10 & Dukungan Media Multimodal & Memeriksa metadata media, merender pratinjau gambar ANSI \textit{half-block} di terminal, mengekstrak bingkai dan audio video lewat ffmpeg, serta meneruskan lampiran gambar, audio, dan video ke model multimodal. \\
 F-11 & Pengujian dan Pencatatan Log & Menjalankan perintah lontar test atau /test di TUI untuk mengeksekusi rangkaian pengujian cargo test secara asinkron serta mencatat status kelulusan, keluaran konsol, dan durasi eksekusi ke basis data SQLite. \\
 F-12 & Diagnostik dan Cek Pembaruan & Mengaudit berkas konfigurasi, koneksi basis data, berkas instruksi LONTAR.md dan .lontarignore, ketersediaan ffmpeg, serta mengecek versi rilis GitHub terbaru lewat pengalihan HEAD bebas kuota REST API. \\
 F-13 & Sinkronisasi Terenkripsi QR & Mengekspor dan mengimpor paket kredensial API terenkripsi berformat lontar1. dan lontar1z. melalui kode QR terminal, kartu HTML/SVG 260 piksel, papan klip, atau berkas ekspor .lontar. \\
-F-14 & Konsol Web Modern & Menyajikan aplikasi React dan Vite di peramban dengan deteksi kompabilitas CORS per penyedia, perenderan KaTeX dan Mermaid, penyorotan sintaks kode, serta pembangkit kode QR kompresi langsung di peramban. \\
+F-14 & Konsol Web Modern & Menyajikan aplikasi React dan Vite di peramban dengan deteksi kompatibilitas CORS per penyedia, perenderan KaTeX dan Mermaid, penyorotan sintaks kode, serta pembangkit kode QR kompresi langsung di peramban. \\
 F-15 & Klien Android Import-Only & Menyajikan aplikasi Kotlin native dengan pemindai kode QR berorientasi potret, impor konfigurasi terenkripsi, penyimpanan Android Keystore, penguncian biometrik saat keluar latar depan, dan pencadangan riwayat sesi. \\
 \end{longtable}
 \endgroup
@@ -410,6 +457,123 @@ media\_\allowbreak assets & id, session\_id, file\_path, media\_kind, mime\_type
 \end{longtable}
 \endgroup
 
+Untuk melengkapi pemetaan penyimpanan lintas platform pada arsitektur \textit{local-first} tanpa server basis data terpusat, skema basis data SQLite Android (\texttt{LontarRoomDb} versi~2 yang terpisah dari penyimpanan kredensial \texttt{EncryptedSharedPreferences}) beserta skema penyimpanan \textit{Key-Value Object Store} pada Web Console (\texttt{IndexedDB} \texttt{lontar\_web\_store} dengan cadangan \texttt{localStorage}) diperlihatkan secara berdampingan pada Gambar~\ref{fig:erd-android-web}.
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        entity/.style={
+            rectangle split,
+            rectangle split parts=2,
+            rectangle split part fill={blue!12, white},
+            draw=black!80,
+            thick,
+            rounded corners=2pt,
+            text width=4.35cm,
+            align=left,
+            font=\fontsize{7.8}{9.4}\selectfont
+        },
+        secbox/.style={
+            entity,
+            rectangle split part fill={orange!14, white},
+            draw=black!75,
+            dashed
+        },
+        webbox/.style={
+            entity,
+            rectangle split part fill={teal!12, white},
+            draw=black!75,
+            text width=5.15cm
+        },
+        meta/.style={
+            entity,
+            rectangle split part fill={gray!15, white},
+            draw=black!65,
+            dashed,
+            text width=4.35cm
+        },
+        logrel/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=black!70},
+        lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, rounded corners=1pt}
+    ]
+        % Panel Kiri: Android Room v2 + Keystore
+        \draw[draw=black!35, fill=blue!2, rounded corners=4pt] (-0.35, -5.65) rectangle (10.75, 4.55);
+        \node[font=\footnotesize\bfseries, anchor=west] at (-0.1, 4.18) {Lontar Android Client (Room SQLite v2 + Keystore)};
+
+        \node[entity, text width=3.95cm] (csess) at (1.95, 2.35) {
+            \centering\textbf{chat\_sessions}
+            \nodepart{second}
+            PK id : TEXT\\
+            title, providerId : TEXT\\
+            isPinned : INTEGER\\
+            draftText : TEXT\\
+            updatedAt, position : INT
+        };
+
+        \node[entity, text width=4.45cm] (cmsg) at (8.25, 1.55) {
+            \centering\textbf{chat\_messages}
+            \nodepart{second}
+            PK rowKey : TEXT\\
+            messageId : TEXT\\
+            IDX sessionId : TEXT (ref.)\\
+            position, role : INT/TEXT\\
+            content, thinking : TEXT\\
+            model, usedProviderId : TEXT\\
+            prompt/comp/totalTokens : INT\\
+            durationMs, timestamp : INT\\
+            attachmentNamesJson/Ctx : TEXT
+        };
+
+        \node[meta, text width=3.95cm] (ameta) at (1.95, -1.05) {
+            \centering\textbf{app\_meta \& sessions\_snapshot}
+            \nodepart{second}
+            app\_meta: PK key, value\\
+            (active\_session\_id)\\
+            sessions\_snapshot: PK id,\\
+            sessionsJson (migrasi v1)
+        };
+
+        \node[secbox, text width=5.2cm] (keystore) at (5.2, -4.15) {
+            \centering\textbf{EncryptedSharedPreferences}
+            \nodepart{second}
+            Android Keystore (AES-256-SIV/GCM)\\
+            StoredLontarConfig (API keys, model,\\
+            reasoningEffort, temperature, failover)
+        };
+
+        \draw[logrel] (csess.east) -- node[lbl, align=center, above, yshift=3pt]{1:N\\ref. logis} (cmsg.west |- csess.east);
+
+        % Panel Kanan: Web Console IndexedDB KV
+        \draw[draw=black!35, fill=teal!3, rounded corners=4pt] (11.15, -5.65) rectangle (17.05, 4.55);
+        \node[font=\footnotesize\bfseries, anchor=west] at (11.4, 4.18) {Lontar Web Console (IndexedDB)};
+
+        \node[webbox] (wcfg) at (14.1, 1.85) {
+            \centering\textbf{KV Store: config (JSON)}
+            \nodepart{second}
+            DB: lontar\_web\_store (v1, store: kv)\\
+            Fallback: localStorage (croot\_*)\\
+            default\_provider, mode, language\\
+            providers\{\}, custom\_providers\{\}\\
+            reasoning\_effort, temperature\\
+            auto\_failover, orchestrator\_enabled
+        };
+
+        \node[webbox] (wsess) at (14.1, -2.35) {
+            \centering\textbf{KV Store: sessions (JSON Array)}
+            \nodepart{second}
+            sessions[]: \{ id, title, pinned,\\
+            mode, updatedAt, messages[] \}\\
+            messages[]: \{ role, content,\\
+            thinking, model, usage,\\
+            attachments[] (dokumen/media) \}
+        };
+
+        \node[font=\scriptsize\itshape, text=black!65, align=center] at (14.1, -5.15) {Serverless Key-Value / Document Store\\(tanpa tabel relasional SQL)};
+    \end{tikzpicture}}
+    \caption{Skema Basis Data Room SQLite v2 pada Lontar Android dan Penyimpanan Key-Value IndexedDB pada Lontar Web Console}
+    \label{fig:erd-android-web}
+\end{figure}
+
 \subsubsection{Logika Fungsi/Algoritma Fungsi}
 
 Perancangan logika dan algoritma inti ekosistem Lontar dibagi ke dalam enam mekanisme operasional utama yang saling melengkapi, masing-masing dilengkapi diagram alir formal untuk memetakan jalur eksekusi normal maupun penanganan kondisi galat.
@@ -592,3 +756,27 @@ Pada sisi lokal, perintah lontar test serta /test pada TUI meluncurkan eksekusi 
     \caption{Diagram Alir Pipeline Pengujian Otomatis, Code Coverage, dan Rilis Multi-OS}
     \label{fig:flow-cicd}
 \end{figure}
+
+\clearpage
+\subsubsection{Etika Penelitian, Privasi Data, dan Pelindungan Data Pribadi (UU PDP)}
+
+Rancang bangun ekosistem Lontar mengacu pada prinsip integritas akademik \cite{permendikbud39_2021,permendiktisaintek39_2025} serta prinsip minimisasi data dan keamanan pemrosesan pada Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) \cite{uu27_2022_pdp}. Karena Lontar beroperasi lokal-pertama tanpa server relai, pengguna tetap perlu memahami bahwa kueri ke penyedia API publik tunduk pada kebijakan privasi penyedia tujuan; mitigasi risiko etika dan privasi yang diterapkan disajikan pada Tabel~\ref{tab:risiko-etika}.
+
+\begin{table}[H]
+\centering
+\caption{Identifikasi Risiko Etika, Privasi Data, dan Mitigasi pada Ekosistem Lontar}
+\label{tab:risiko-etika}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{L{2.85cm} L{4.15cm} Y}
+\toprule
+\textbf{Risiko} & \textbf{Contoh Skenario} & \textbf{Mitigasi Sistem} \\
+\midrule
+Kebocoran kredensial API & Penyimpanan kunci teks polos atau pemindahan manual via chat & Izin berkas Unix \texttt{0600}, \texttt{EncryptedSharedPreferences} Android, dan paket QR PBKDF2/AES-256-GCM ber-PIN. \\
+Kebocoran berkas rahasia & Arsip \texttt{.zip} berisi \texttt{.env}, \texttt{*.pem}, atau \texttt{id\_rsa} terbaca ke prompt & Daftar blokir otomatis dan tolak \textit{path traversal} (\texttt{..}) pada ekstraktor arsip di CLI, Web, dan Android. \\
+Pengiriman PII ke AI publik & Dokumen berisi identitas pribadi terkirim tanpa sadar ke API pihak ketiga & Prinsip lokal-pertama tanpa server Lontar, opsi luring 100\% Ollama, dan pernyataan larangan unggah data rahasia. \\
+Pengumpulan telemetri tersembunyi & Pelacakan aktivitas atau cookie pihak ketiga tanpa persetujuan & Nol server pelacak, nol cookie analitik, dan seluruh log token/sesi hanya tersimpan lokal di perangkat pengguna. \\
+Integritas pengujian \& AI generatif & Fabrikasi metrik atau klaim rujukan tanpa verifikasi & Seluruh angka berasal dari skrip reprodusibel Q1, hasil uji nyata (203/203), serta audit sitasi dan transparansi penggunaan AI. \\
+\bottomrule
+\end{tabularx}
+\end{table}

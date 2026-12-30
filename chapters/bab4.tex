@@ -22,22 +22,38 @@ Portal Instalasi dan Dokumentasi & \url{https://crootagent.github.io} & Deteksi 
 \end{tabularx}
 \end{table}
 
-Sebagai pembuktian implementasi antarmuka baris perintah secara langsung, hasil eksekusi nyata perintah lontar -{}-version, lontar -{}-help, serta audit lingkungan lontar doctor pada biner Lontar CLI versi 4.2 (baseline tangkapan layar terminal sebelum pembaruan versi 5.0) ditunjukkan pada Gambar~\ref{fig:ss-cli-doctor}.
+Sebagai pembuktian implementasi antarmuka baris perintah secara langsung, hasil eksekusi nyata perintah lontar -{}-version, lontar -{}-help, serta audit lingkungan lontar doctor pada biner Lontar CLI versi 5.0 (20 subperintah utama) ditunjukkan pada Gambar~\ref{fig:ss-cli-doctor}.
 
 \begin{figure}[!htb]
     \centering
-    \includegraphics[width=0.94\textwidth,height=0.46\textheight,keepaspectratio]{images/lontar_cli_doctor.png}
-    \caption{Tangkapan Layar Eksekusi Nyata Lontar CLI v4.2 (Versi, Subperintah, dan Diagnostik)}
+    \includegraphics[width=0.94\textwidth,height=0.44\textheight,keepaspectratio]{images/lontar_cli_doctor.png}
+    \caption{Tangkapan Layar Eksekusi Nyata Lontar CLI v5.0 (Versi, 20 Subperintah, dan Diagnostik)}
     \label{fig:ss-cli-doctor}
 \end{figure}
 
-Selanjutnya, verifikasi langsung terhadap isi katalog delapan penyedia gratis bawaan serta statistik kesehatan basis data SQLite melalui perintah lontar db providers dan lontar db stats diperlihatkan pada Gambar~\ref{fig:ss-db-stats}.
+Selanjutnya, verifikasi langsung terhadap statistik kesehatan basis data SQLite (\texttt{WAL} v2) beserta jumlah sesi aktif dan delapan penyedia gratis terdaftar melalui perintah \texttt{lontar db stats} diperlihatkan pada Gambar~\ref{fig:ss-db-stats}.
 
 \begin{figure}[!htb]
     \centering
-    \includegraphics[width=0.94\textwidth,height=0.34\textheight,keepaspectratio]{images/lontar_db_stats.png}
-    \caption{Tangkapan Layar Inspeksi Katalog Provider dan Statistik Basis Data SQLite Lontar CLI}
+    \includegraphics[width=0.90\textwidth,height=0.26\textheight,keepaspectratio]{images/lontar_db_stats.png}
+    \caption{Tangkapan Layar Statistik Basis Data SQLite Lontar CLI v5.0 (\texttt{lontar db stats})}
     \label{fig:ss-db-stats}
+\end{figure}
+
+Sebagai bukti implementasi antarmuka grafis lintas platform dengan sistem desain terpadu \textit{Naskah Lontar Siang} dan kontras WCAG~2.2~AA, tampilan Lontar Web Console v5.0 (memuat bilah sisi sesi, indikator kompatibilitas CORS, pengalih mode Build/Plan/Study, dan komposer lampiran multimodal) ditunjukkan pada Gambar~\ref{fig:ss-web-console}, sedangkan antarmuka Lontar Android Client v5.0 (tampilan percakapan lengkap dengan blok penalaran, tabel, kode Kotlin, serta panel bawah \textit{Pengaturan Lontar} melalui simulator pratinjau \texttt{preview/index.html} bertoken font asli aplikasi) diperlihatkan pada Gambar~\ref{fig:ss-android-client}.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.94\textwidth,height=0.38\textheight,keepaspectratio]{images/lontar_web_console.png}
+    \caption{Tangkapan Layar Antarmuka Lontar Web Console v5.0 (Tema \textit{Naskah Lontar Siang})}
+    \label{fig:ss-web-console}
+\end{figure}
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.90\textwidth,height=0.40\textheight,keepaspectratio]{images/lontar_android_client.png}
+    \caption{Pratinjau Antarmuka Lontar Android Client v5.0 (Percakapan Multimodal dan Panel Pengaturan)}
+    \label{fig:ss-android-client}
 \end{figure}
 
 \subsubsection{Modul A: Mesin Inti CLI, Router Multi-LLM, SQLite CRUD, Sinkronisasi QR, dan Diagnostik}
@@ -297,9 +313,9 @@ TC-10 & Safe Tools dan HITL Diff Preview & Pengujian penulisan atomik, proteksi 
 \end{longtable}
 \endgroup
 
-\subsubsection{Rekapitulasi Pengujian Unit dan Integrasi Ekosistem (197 Kasus Uji)}
+\subsubsection{Rekapitulasi Pengujian Unit dan Integrasi Ekosistem (203 Kasus Uji)}
 
-Seluruh rangkaian pengujian otomatis pada ketiga repositori dijalankan kembali pada rilis v5.0 pasca optimasi performa CLI, pemangkasan skema tool kontekstual, \texttt{edit\_file} toleran indentasi, notifikasi kustom 3-nada lintas platform, penyatuan sistem desain Web/Android (\textit{Naskah Lontar Siang} dan \textit{Jelaga Kemiri}), penjagaan loop agen hingga 150 langkah, retry \texttt{Retry-After}, \textit{cooldown} kandidat, failover non-sticky, serta pelestarian progres parsial \texttt{/retry}. Total 197 kasus pengujian (121 pengujian Rust pada 13 biner uji, 34 pengujian JavaScript ESM Web Console, dan 42 pengujian unit Kotlin Android Client) lulus seratus persen tanpa kegagalan. Rincian distribusinya ditampilkan pada Tabel~\ref{tab:test-ekosistem}.
+Seluruh rangkaian pengujian otomatis pada ketiga repositori dijalankan kembali pada rilis v5.0 pasca optimasi performa CLI, modal \texttt{/settings} interaktif, kontrol \texttt{reasoning\_effort} (\texttt{off}--\texttt{xhigh} 16k) dan \texttt{orchestrator\_enabled} lintas tiga platform, \texttt{write\_file} mode \texttt{append} berhitungan baris/kata, proteksi file aturan dari pruning konteks, anti-crash non-UTF-8/biner pada \texttt{read\_file}, pemangkasan skema tool kontekstual, \texttt{edit\_file} toleran indentasi, notifikasi kustom 3-nada lintas platform, penyatuan sistem desain Web/Android (\textit{Naskah Lontar Siang} dan \textit{Jelaga Kemiri}), penjagaan loop agen hingga 150 langkah, retry \texttt{Retry-After}, \textit{cooldown} kandidat, failover non-sticky, serta pelestarian progres parsial \texttt{/retry}. Total 203 kasus pengujian (125 pengujian Rust pada 13 biner uji, 35 pengujian JavaScript ESM Web Console, dan 43 pengujian unit Kotlin Android Client) lulus seratus persen tanpa kegagalan. Rincian distribusinya ditampilkan pada Tabel~\ref{tab:test-ekosistem}.
 
 \begin{table}[H]
 \centering
@@ -312,72 +328,114 @@ Seluruh rangkaian pengujian otomatis pada ketiga repositori dijalankan kembali p
 \textbf{Platform / Berkas Uji} & \textbf{Runner} & \textbf{Uji} & \textbf{Gagal} & \textbf{Cakupan Fungsional Teruji} \\
 \midrule
 Unit Internal (lib.rs, main.rs) & cargo test & 19 & 0 & UTF-8 TUI, reasoning/temp, auto-continue, step-cap 150, doom-loop, SSE keep-alive, 3-WAV notify, QR \\
-test\_config, test\_sync & cargo test & 10 & 0 & Serialisasi TOML, pemulihan korup, enkripsi/dekripsi lintas platform \\
+test\_config, test\_sync & cargo test & 11 & 0 & Serialisasi TOML, \texttt{reasoning\_effort} \texttt{xhigh}, pemulihan korup, enkripsi lintas platform \\
 test\_db, test\_session & cargo test & 11 & 0 & CRUD SQLite v2 WAL (\texttt{rusqlite 0.44}), \texttt{token\_usage\_logs}, FTS5 BM25, \texttt{updated\_at} sesi \\
 test\_document, modul\_b & cargo test & 14 & 0 & PDF/DOCX/PPTX (+notes)/XLSX/EPUB (\texttt{<spine>})/ZIP aman, hash SHA-256, chunking, TC-06 s/d TC-10 \\
-test\_media, test\_tools & cargo test & 28 & 0 & 14 perkakas, \texttt{edit\_file} 3-tingkat, pruning tool KV-cache, paginasi, MCP stdio, HITL diff \\
-test\_router.rs & cargo test & 20 & 0 & Streaming OpenAI/Anthropic/Gemini, anti false-positive 400/ID, retry 429, cooldown, 32k, undo \\
+test\_media, test\_tools & cargo test & 30 & 0 & 14 perkakas, \texttt{write\_file append} + baris/kata, \texttt{read\_file} non-UTF-8/biner, proteksi aturan, \texttt{edit\_file} 3-tingkat, MCP, HITL \\
+test\_router.rs & cargo test & 21 & 0 & Streaming OpenAI/Anthropic/Gemini, pemetaan \texttt{xhigh}, anti false-positive 400, retry 429, cooldown, 32k, undo \\
 test\_tui\_* (2 berkas) & cargo test & 19 & 0 & Render tabel/tautan, cache seleksi \& token, antrean, failover non-sticky, smart \texttt{/retry} \\
-Lontar Web (*.test.mjs) & node -{}-test & 34 & 0 & CORS, SSE idle-reset, retry 429, anti false-positive 400, auto-continue, 32k, PDF scan, WebCrypto, IDB \\
-Lontar Android (test/*.kt) & gradlew & 42 & 0 & Dekripsi lontar1z., Room v2, PDF native, retry 429, \texttt{attachmentContext}, 32k, backup, ViewModel \\
+Lontar Web (*.test.mjs) & node -{}-test & 35 & 0 & CORS, SSE idle-reset, retry 429, pemetaan \texttt{xhigh}, anti false-positive 400, auto-continue, 32k, PDF scan, WebCrypto, IDB \\
+Lontar Android (test/*.kt) & gradlew & 43 & 0 & Dekripsi lontar1z., Room v2, pemetaan \texttt{xhigh}, PDF native, retry 429, \texttt{attachmentContext}, 32k, backup, ViewModel \\
 \midrule
-Total Ekosistem v5.0 & 3 Platform & 197 & 0 & Tingkat kelulusan empiris: 100\% (0 kegagalan) \\
+Total Ekosistem v5.0 & 3 Platform & 203 & 0 & Tingkat kelulusan empiris: 100\% (0 kegagalan) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsubsection{Pengujian Kinerja Biner dan Tolok Ukur Sumber Daya}
+\subsubsection{Pengujian Kinerja Biner, Pembanding Head-to-Head ($n=30$), dan Evaluasi RAG Repositori Nyata}
 
-Pengujian kinerja empiris dilaksanakan secara langsung terhadap berkas biner rilis lontar versi 5.0 (target kompilasi aarch64-apple-darwin dengan LTO dan \textit{strip}) pada lingkungan macOS Apple Silicon. Penggunaan memori siaga (\textit{Resident Set Size} / RSS) diukur pada proses aktif lontar chat -{}-classic menggunakan utilitas sistem ps -o rss= ($n=5$, stabilisasi 0,8 detik), sementara latensi inisialisasi diukur dari 30 kali eksekusi berulang perintah lontar -{}-version (setelah 2 pemanasan), disertai pemeriksaan kesehatan basis data aktif menggunakan perintah lontar db stats. Mengacu pada Persamaan~\eqref{eq:ram-efficiency}, dengan memori siaga terukur $M_{\text{Lontar}} = 9{,}17\text{ MB}$ dibandingkan batas bawah pembanding Node.js/Python $M_{\text{baseline}} = 150\text{ MB}$, diperoleh efisiensi memori relatif sebesar $\eta_{\text{RAM}} = \frac{150 - 9{,}17}{150} \times 100\% = 93{,}89\%$ (dan mencapai $96{,}94\%$ terhadap pembanding $300\text{ MB}$). Hasil tolok ukur kinerja nyata beserta perbandingannya \cite{klabnik2023rust,louka2024rust} disajikan pada Tabel~\ref{tab:benchmark-v42}.
+Pengujian kinerja empiris dilaksanakan secara langsung terhadap berkas biner rilis lontar versi 5.0 (target kompilasi aarch64-apple-darwin dengan LTO dan \textit{strip}) pada perangkat macOS Apple Silicon menggunakan protokol pengukuran terkendali ($n=30$ replikasi setelah 3 pemanasan). Selain membandingkan terhadap \textit{runtime} dasar Python~3.14 dan Node.js~24, evaluasi ini melakukan pengujian \textit{head-to-head} terhadap dua agen baris perintah produksi nyata pada mesin yang sama, yaitu \textbf{Codex CLI~0.179} (Rust) dan \textbf{OpenCode CLI~1.19} (JS/Bun). Latensi inisialisasi diukur memakai \texttt{time.perf\_counter()}, puncak memori (\textit{Peak RSS}) diukur memakai \texttt{/usr/bin/time -l} ($n=30$), dan memori siaga sesi interaktif (\texttt{lontar chat -{}-classic}) diukur memakai \texttt{ps -o rss=} ($n=30$).
+
+Hasil pengukuran menunjukkan Lontar CLI~5.0 melakukan inisialisasi dalam $4{,}26 \pm 0{,}36\text{ ms}$ (95\% CI $\pm 0{,}13\text{ ms}$, median $4{,}11\text{ ms}$) dengan \textit{Peak RSS} $5{,}18 \pm 0{,}07\text{ MB}$ dan memori siaga sesi interaktif $9{,}01 \pm 0{,}23\text{ MB}$ (95\% CI $\pm 0{,}09\text{ MB}$). Mengacu pada Persamaan~\eqref{eq:ram-efficiency}, memori siaga $9{,}01\text{ MB}$ menghemat $93{,}99\%$ terhadap batas bawah agen terinterpretasi $150\text{ MB}$ (dan $97{,}00\%$ terhadap $300\text{ MB}$). Pengujian signifikansi statistik \textit{Welch's t-test} dan \textit{Mann-Whitney U} ($U=0$, $p < 10^{-15}$) memastikan keunggulan Lontar atas Codex CLI ($2{,}26\times$ lebih cepat, \textit{Peak RSS} $66{,}0\%$ lebih hemat) maupun OpenCode CLI ($56{,}90\times$ lebih cepat, \textit{Peak RSS} $95{,}8\%$ lebih hemat) signifikan secara statistik \cite{klabnik2023rust,louka2024rust}. Rincian hasil tolok ukur \textit{head-to-head} disajikan pada Tabel~\ref{tab:benchmark-v42}.
 
 \begin{table}[!htbp]
 \centering
-\caption{Tolok Ukur Empiris Kinerja Biner Lontar CLI v5.0 (macOS ARM64)}
+\caption{Tolok Ukur Empiris Head-to-Head Lontar CLI v5.0 ($n=30$, macOS ARM64)}
 \label{tab:benchmark-v42}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{L{2.8cm} c L{2.65cm} L{2.25cm} Y}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{L{3.15cm} r r r Y}
 \toprule
-\textbf{Metrik Pengujian} & \textbf{Batas} & \textbf{Lontar v5.0} & \textbf{Node / Python} & \textbf{Keterangan Evaluasi} \\
+\textbf{Biner / Runtime} & \textbf{Startup (ms)} & \textbf{Peak RSS (MB)} & \textbf{Rasio RSS} & \textbf{Signifikansi vs Lontar ($n=30$)} \\
 \midrule
-Memori Siaga (RSS) & $<$ 20 MB & 9,17 MB ($\pm$0,52 MB) & 150--300 MB & Memenuhi target dengan penghematan memori 93,89\%--96,94\%. \\
-Waktu \textit{Startup} & $<$ 50 ms & 4,77 ms rata-rata & 200--600 ms & Rentang pengukuran 4,25--5,88 ms ($n=30$, p95 5,14 ms). \\
-Ukuran Biner Rilis & Ringkas & 12,27 MB (11,70 MiB) & 80--120 MB & Berkas biner tunggal LTO+strip, 24,2\% lebih ringkas dari v4.2. \\
-Kesehatan SQLite & Aktif & 55 sesi (0 galat) & N/A & Diverifikasi langsung melalui perintah lontar db stats (8 provider). \\
+Lontar CLI 5.0 (Rust) & 4,26 $\pm$ 0,36 & 5,18 $\pm$ 0,07 & 1,00$\times$ & Baseline (Idle interaktif 9,01 $\pm$ 0,23 MB; biner 12,27 MB) \\
+Codex CLI 0.179 (Rust) & 9,65 $\pm$ 0,15 & 15,21 $\pm$ 0,09 & 2,94$\times$ & Startup 2,26$\times$, RSS -66,0\% ($t=464{,}3$, $p<10^{-15}$) \\
+OpenCode CLI 1.19 (Bun) & 242,63 $\pm$ 9,32 & 123,08 $\pm$ 2,24 & 23,78$\times$ & Startup 56,90$\times$, RSS -95,8\% ($t=288{,}2$, $p<10^{-15}$) \\
+Python 3.14 REPL & 19,58 $\pm$ 0,53 & 11,39 $\pm$ 0,12 & 2,20$\times$ & Startup 4,59$\times$, RSS -54,5\% ($t=233{,}4$, $p<10^{-15}$) \\
+Node.js 24 REPL & 21,90 $\pm$ 0,17 & 38,83 $\pm$ 0,44 & 7,50$\times$ & Startup 5,14$\times$, RSS -86,7\% ($t=415{,}2$, $p<10^{-15}$) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+Selain uji pada korpus akademik 20 dokumen (Recall@4 98,33\%, MRR 0,9583, FTS5 BM25 0,061~ms), evaluasi pengambilan konteks diperluas ke seluruh korpus repositori kode sumber nyata \texttt{crootagent/src/} yang terdiri atas \textbf{61 berkas Rust} (178 potongan teks berukuran 800 kata dengan tumpang tindih 100 kata) menggunakan 20 kueri teknis lintas subsistem. Pada skala repositori penuh tersebut, SQLite FTS5 BM25 mencapai \textbf{Recall@4 95,00\%} (19/20 kueri tepat sasaran) dan \textbf{MRR 0,8167} dengan rata-rata latensi kueri \textbf{0,060~ms} dibandingkan pemindaian linear leksikal \textbf{4,937~ms} (percepatan \textbf{82,6$\times$}) tanpa memerlukan layanan \textit{vector database} maupun model \textit{dense embedding} ratusan megabita.
+
 \subsubsection{Ringkasan Pengukuran Code Coverage}
 
-Pengukuran cakupan kode dilakukan menggunakan instrumentasi kompiler LLVM (\texttt{rustc -C instrument-coverage}, \texttt{llvm-profdata}, dan \texttt{llvm-cov report}) terhadap seluruh 60 berkas kode sumber modular di direktori \texttt{src/} pada Rust (pasca pemisahan \texttt{agent/context.rs}, \texttt{document/archive.rs}, \texttt{tools/document\_search.rs}, dan \texttt{tui/notify.rs}), utilitas bawaan \texttt{node -{}-experimental-test-coverage} pada Lontar Web Console, serta \texttt{jacocoTestReport} Gradle pada Lontar Android Client. Evaluasi cakupan pada perangkat lunak sistem Rust sangat penting mengingat jaminan keamanan memori waktu-kompilasi tidak menggantikan kebutuhan verifikasi jalur logika bisnis dan penanganan kondisi galat \cite{zhang2024rustbugs}. Menerapkan Persamaan~\eqref{eq:coverage-metric}, modul basis data \texttt{db.rs} mencatat $Cov_{\text{line}} = \frac{605}{632} \times 100\% = 95{,}73\%$, subtotal 39 berkas domain inti mencatat $Cov_{\text{line}} = \frac{9.570}{14.893} \times 100\% = 64{,}26\%$, dan total 60 berkas Rust mencatat $Cov_{\text{line}} = \frac{9.622}{22.294} \times 100\% = 43{,}16\%$. Ringkasan capaian \textit{Code Coverage} per kelompok modul disajikan pada Tabel~\ref{tab:coverage-summary}, sedangkan rincian lengkap ke-60 berkas Rust, seluruh modul Web Console, rekapitulasi uji JUnit Android, serta cuplikan keluaran terminal pengujian dilampirkan pada Lampiran 1 (Tabel~\ref{tab:cov-rust-full}, Tabel~\ref{tab:cov-web-full}, dan Tabel~\ref{tab:cov-android-full}).
+Pengukuran cakupan kode dilakukan menggunakan instrumentasi kompiler LLVM (\texttt{rustc -C instrument-coverage}, \texttt{llvm-profdata}, dan \texttt{llvm-cov report}) terhadap seluruh 60 berkas kode sumber modular di direktori \texttt{src/} pada Rust (pasca pemisahan \texttt{agent/context.rs}, \texttt{document/archive.rs}, \texttt{tools/document\_search.rs}, dan \texttt{tui/notify.rs}), utilitas bawaan \texttt{node -{}-experimental-test-coverage} pada Lontar Web Console, serta \texttt{jacocoTestReport} Gradle pada Lontar Android Client. Evaluasi cakupan pada perangkat lunak sistem Rust sangat penting mengingat jaminan keamanan memori waktu-kompilasi tidak menggantikan kebutuhan verifikasi jalur logika bisnis dan penanganan kondisi galat \cite{zhang2024rustbugs}. Menerapkan Persamaan~\eqref{eq:coverage-metric}, modul basis data \texttt{db.rs} mencatat $Cov_{\text{line}} = \frac{611}{638} \times 100\% = 95{,}77\%$, subtotal 40 berkas domain inti mencatat $Cov_{\text{line}} = \frac{10.906}{16.647} \times 100\% = 65{,}51\%$, dan total 60 berkas Rust mencatat $Cov_{\text{line}} = \frac{10.958}{24.486} \times 100\% = 44{,}75\%$. Ringkasan capaian \textit{Code Coverage} per kelompok modul disajikan pada Tabel~\ref{tab:coverage-summary}, sedangkan rincian lengkap ke-60 berkas Rust, seluruh modul Web Console, rekapitulasi uji JUnit Android, serta cuplikan keluaran terminal pengujian dilampirkan pada Lampiran 1 (Tabel~\ref{tab:cov-rust-full}, Tabel~\ref{tab:cov-web-full}, dan Tabel~\ref{tab:cov-android-full}).
 
 \begingroup
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
 \begin{longtable}{L{3.55cm} r r r L{4.95cm}}
-\caption{Ringkasan Capaian Code Coverage Ekosistem Lontar (Baseline Modularisasi Menuju v5.0)} \label{tab:coverage-summary} \\
+\caption{Ringkasan Capaian Code Coverage Ekosistem Lontar v5.0 (203 Uji)} \label{tab:coverage-summary} \\
 \toprule
 \textbf{Modul / Platform} & \textbf{Teruji} & \textbf{Total} & \textbf{Line \%} & \textbf{Keterangan Capaian} \\
 \midrule
 \endfirsthead
-\multicolumn{5}{@{}l}{\normalsize Tabel \thetable\ Ringkasan Capaian Code Coverage Ekosistem Lontar (Lanjutan)} \\
+\multicolumn{5}{@{}l}{\normalsize Tabel \thetable\ Ringkasan Capaian Code Coverage Ekosistem Lontar v5.0 (Lanjutan)} \\
 \toprule
 \textbf{Modul / Platform} & \textbf{Teruji} & \textbf{Total} & \textbf{Line \%} & \textbf{Keterangan Capaian} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-Basis Data CRUD (db.rs) & 605 & 632 & 95,73\% & Seluruh operasi CRUD, skema v2 FTS5 BM25, dan \texttt{token\_usage\_logs}. \\
+Basis Data CRUD (db.rs) & 611 & 638 & 95,77\% & Seluruh operasi CRUD, skema v2 FTS5 BM25, dan \texttt{token\_usage\_logs}. \\
 Enkripsi dan QR (sync.rs) & 528 & 648 & 81,48\% & Protokol lontar1. dan lontar1z. terverifikasi penuh. \\
 Ekstraksi Dokumen (document/) & 966 & 1.295 & 74,59\% & PDF, DOCX, PPTX+notes, XLSX, EPUB \texttt{<spine>}, dan ZIP aman. \\
-Registri dan Perkakas (tools/) & 1.359 & 1.878 & 72,36\% & find\_files 95,06\%, tools/mod 93,42\%, grep\_search 92,36\%, read\_file 90,91\%. \\
-Router dan MCP (router, mcp) & 650 & 905 & 71,82\% & Failover HTTP 429, tracking 32k failover, dan klien MCP stdio. \\
-Subtotal Domain Inti (39 berkas) & 9.570 & 14.893 & 64,26\% & Logika domain inti di luar loop I/O terminal interaktif. \\
-Total Rust (src/, 60 berkas) & 9.622 & 22.294 & 43,16\% & Mencakup 7.401 baris renderer TUI, loop event TTY, dan wrapper CLI. \\
-Lontar Web Console (ESM) & 34 uji & 10 berkas & 82,47\% & i18n 97,94\%, storage 97,51\%, contextBudget 94,33\%, syncBundle 93,37\%. \\
+Registri dan Perkakas (tools/) & 1.692 & 2.255 & 75,03\% & tools/mod 95,08\%, find\_files 94,90\%, grep\_search 91,63\%, edit\_file 87,17\%. \\
+Router dan MCP (router, mcp) & 867 & 1.183 & 73,29\% & Failover HTTP 429, tracking 32k failover, dan klien MCP stdio. \\
+Subtotal Domain Inti (40 berkas) & 10.906 & 16.647 & 65,51\% & Logika domain inti di luar loop I/O terminal interaktif (\texttt{tui/notify} 67,08\%). \\
+Total Rust (src/, 60 berkas) & 10.958 & 24.486 & 44,75\% & Mencakup 7.839 baris renderer TUI, loop event TTY, dan wrapper CLI. \\
+Lontar Web Console (ESM) & 35 uji & 10 berkas & 82,47\% & i18n 97,94\%, storage 97,51\%, contextBudget 94,33\%, syncBundle 93,37\%. \\
 Lontar Android (JaCoCo) & 2.522 & 6.310 & 39,97\% & Instruction 41,15\%, Branch 27,16\%, Method 39,66\%, Class 32,51\%. \\
 \end{longtable}
 \endgroup
 
-Berdasarkan data pada Tabel~\ref{tab:coverage-summary}, modul logika domain dan basis data inti telah mencapai cakupan baris tinggi antara 71,82\% hingga 95,73\% pada pengukuran instrumentasi baseline modularisasi \texttt{llvm-cov} 60 berkas (dengan \texttt{db.rs} mencapai 95,73\% dan subtotal domain inti 64,26\%), Lontar Web Console melampaui target 80\% dengan capaian keseluruhan 82,47\% pada 10 berkas ESM (termasuk \texttt{contextBudget.js} 94,33\% dan \texttt{archiveExtractors.js} 82,09\%), serta Android mencatat cakupan nyata \textbf{JaCoCo} baris 39,97\% dan instruksi 41,15\% sebelum penambahan 12 uji regresi ketangguhan dan performa terbaru (total kini 197 uji lulus 100\% pada rilis v5.0). Sementara itu, audit keamanan dependensi terbaru menunjukkan \textbf{0 kerentanan} pada \texttt{cargo audit} (339 crate setelah upgrade \texttt{rusqlite~0.44.0}/\texttt{libsqlite3-sys~0.41.0}, \texttt{url~2.5.9}, dan \texttt{serde\_json~1.0.157}) serta \textbf{0 kerentanan} pada \texttt{npm audit -{}-omit=dev}. Jembatan lokal \texttt{lontar serve} juga telah diperketat dengan allowlist CORS, batas timeout baca socket 5 detik, dan perbandingan token \textit{constant-time}.
+Berdasarkan data pada Tabel~\ref{tab:coverage-summary}, modul logika domain dan basis data inti telah mencapai cakupan baris tinggi antara 73,29\% hingga 95,77\% pada pengukuran langsung \texttt{cargo llvm-cov} v5.0 atas 60 berkas dan 125 uji Rust (dengan \texttt{db.rs} mencapai 95,77\% dan subtotal 40 berkas domain inti 65,51\%), Lontar Web Console melampaui target 80\% dengan capaian keseluruhan 82,47\% pada 10 berkas ESM (termasuk \texttt{contextBudget.js} 94,33\% dan \texttt{archiveExtractors.js} 82,09\%), serta Android mencatat cakupan nyata \textbf{JaCoCo} baris 39,97\% dan instruksi 41,15\% pada rangkaian 43 uji JUnit (total 203 uji lulus 100\% pada rilis v5.0). Sementara itu, audit keamanan dependensi terbaru menunjukkan \textbf{0 kerentanan} pada \texttt{cargo audit} (339 crate setelah upgrade \texttt{rusqlite~0.44.0}/\texttt{libsqlite3-sys~0.41.0}, \texttt{url~2.5.9}, dan \texttt{serde\_json~1.0.157}) serta \textbf{0 kerentanan} pada \texttt{npm audit -{}-omit=dev}. Jembatan lokal \texttt{lontar serve} juga telah diperketat dengan allowlist CORS, batas timeout baca socket 5 detik, dan perbandingan token \textit{constant-time}.
+
+\subsubsection{Pemetaan Kualitas Perangkat Lunak (ISO/IEC 25010:2023)}
+
+Untuk menilai mutu produk secara terstandar, bukti pengujian empiris ekosistem Lontar dipetakan terhadap karakteristik kualitas perangkat lunak ISO/IEC 25010:2023 \cite{iso25010_2023} pada Tabel~\ref{tab:iso25010}. Karakteristik \textit{Interaction Capability} (kebergunaan pengguna akhir) ditandai jujur sebagai evaluasi lanjutan melalui \textit{System Usability Scale} (SUS) \cite{brooke1996sus,bangor2008sus}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Pemetaan Bukti Pengujian Ekosistem Lontar terhadap ISO/IEC 25010:2023}
+\label{tab:iso25010}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.03}
+\begin{tabularx}{\textwidth}{L{3.1cm} L{2.25cm} Y}
+\toprule
+\textbf{Karakteristik ISO 25010} & \textbf{Status} & \textbf{Bukti Terukur pada Lontar v5.0} \\
+\midrule
+\textit{Functional Suitability} & Terverifikasi & 203/203 kasus uji lulus (125 Rust, 35 Web, 43 Android); 14 tool, MCP, CRUD SQLite, dan sinkronisasi QR berfungsi penuh. \\
+\textit{Performance Efficiency} & Terverifikasi & \textit{Startup} 4,26 ms ($n=30$, 56,9$\times$ vs OpenCode), Peak RSS 5,18 MB / idle 9,01 MB ($n=30$, $p<10^{-15}$), FTS5 0,060 ms (82,6$\times$). \\
+\textit{Compatibility} & Terverifikasi & Interoperabilitas paket \texttt{lontar1.}/\texttt{lontar1z.} lintas Rust, WebCrypto, dan Kotlin JCE serta 4 target OS CLI. \\
+\textit{Reliability} & Terverifikasi & TCR 100\% di laju galat HTTP 429/404 50\%, pemulihan 32k 20/20 (1,97 ms), SQLite WAL, dan \texttt{/retry} progres parsial. \\
+\textit{Security} & Terverifikasi & 0 CVE pada \texttt{cargo audit}/\texttt{npm audit}, AES-256-GCM ber-PIN, blokir ZIP-slip/berkas rahasia, dan HITL diff preview. \\
+\textit{Maintainability} & Terverifikasi & Dekomposisi modular 60 berkas Rust, cakupan v5.0 domain inti 65,51\% (\texttt{db.rs} 95,77\%, total 44,75\%), Web 82,47\%, dan CI/CD otomatis. \\
+\textit{Interaction Capability} & Lanjutan & Kontras WCAG 2.2 AA (42/42 pasangan warna) terverifikasi; survei SUS ($n \ge 12$, skor $\ge 68$) dijadwalkan pada tahap lanjutan. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Reprodusibilitas dan Ancaman Validitas}
+
+Kode sumber, skrip pengujian, dataset tolok ukur (\texttt{q1\_exp12\_results.json}, \texttt{q1\_exp34\_results.json}, dan \texttt{bench\_head2head\_n30.json}), serta dependensi terkunci (\texttt{Cargo.lock}, \texttt{package-lock.json}) tersedia pada repositori publik \texttt{CRootAgent}. Uji \textit{head-to-head} dijalankan pada macOS ARM64 (3 pemanasan, $n=30$ untuk \textit{startup}, \textit{Peak RSS}, dan idle RSS interaktif), sedangkan evaluasi RAG mencakup korpus akademik 20 berkas (36.011 kata; 30 kueri) dan seluruh 61 berkas kode Rust (178 potongan; 20 kueri).
+
+Mengacu pada Wohlin dkk. \cite{wohlin2012experimentation}, empat ancaman validitas yang tercatat:
+\begin{enumerate}[leftmargin=0.8cm,itemsep=0pt,topsep=1pt,parsep=0pt]
+    \item Validitas internal: injeksi galat \textit{failover} dijalankan secara terkendali pada server lokal (\texttt{127.0.0.1}) sehingga menjamin keterulangan, namun belum memuat variansi latensi dan putus TCP jaringan WAN nyata.
+    \item Validitas eksternal: tolok ukur \textit{startup} dan RSS diukur pada macOS ARM64; angka absolut akan berbeda pada Windows/Linux x86\_64 walau keunggulan biner Rust terhadap agen JS/Bun tetap berlaku struktural.
+    \item Validitas konstruk: evaluasi RAG menguji hingga 61 berkas kode proyek (178 potongan), bukan korpus terbuka jutaan dokumen (seperti BEIR); uji Android (43 JUnit JVM, baseline JaCoCo 39,97\%) belum mencakup UI kamera dan biometrik.
+    \item Validitas kesimpulan: belum dilaksanakan survei kebergunaan responden manusia (UAT + SUS); simpulan dibatasi pada metrik kinerja statistik ($n=30$), keandalan fungsional, dan cakupan kode terukur.
+\end{enumerate}

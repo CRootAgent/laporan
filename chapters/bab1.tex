@@ -35,6 +35,8 @@ Lontar CLI v5.0 & Zero-cost first \& BYOK & Ya (SQLite SHA-256) & Ya (14 tools, 
 \end{tabularx}
 \end{table}
 
+Ditinjau dari taksonomi celah penelitian (\textit{research gap}), posisi kebaruan Lontar mencakup tiga jenis celah utama sekaligus: (1)~\textit{methodological gap}, yakni belum adanya arsitektur biner tunggal berbasis Rust yang menggabungkan \textit{Agent-Computer Interface}, perutean multi-model berbatas 32k, dan pengambilan dokumen FTS5 BM25 dalam satu loop deterministik; (2)~\textit{practical gap}, yakni solusi akademik terkait agen kode dan RAG masih jarang diterapkan tanpa server perantara untuk mahasiswa pada perangkat berspesifikasi terbatas; serta (3)~\textit{evidence gap}, yakni klaim efisiensi memori dan ketahanan \textit{failover} jarang dibuktikan melalui eksperimen terkontrol lintas tiga \textit{runtime} (Rust, JavaScript, dan Kotlin).
+
 \subsection{Identifikasi Masalah}
 
 Berdasarkan kajian terhadap lanskap perkakas asisten kecerdasan buatan untuk pembelajaran dan rekayasa perangkat lunak \cite{hou2024llm4se,yang2024sweagent}, teridentifikasi lima permasalahan pokok yang menjadi landasan perancangan ekosistem Lontar:
@@ -60,6 +62,26 @@ Pelaksanaan Proyek II dan rancang bangun ekosistem Lontar diarahkan untuk mencap
     \item Menghadirkan protokol sinkronisasi kredensial terenkripsi PBKDF2-HMAC-SHA256 (210.000 iterasi) dan AES-256-GCM dalam format lontar1. serta format QR terkompresi lontar1z. yang interoperabel antara Lontar CLI (Rust), Lontar Web Console (JavaScript WebCrypto), dan Lontar Android Client (Kotlin), lalu memverifikasi mutu keseluruhan sistem melalui pengujian otomatis, pipeline CI/CD GitHub Actions multi-OS \cite{decan2022gha}, dan pelaporan \textit{Code Coverage} berbasis instrumentasi LLVM serta Node.js.
 \end{enumerate}
 
+Untuk memastikan setiap permasalahan terjawab secara terukur, keselarasan antara empat pertanyaan penelitian (\textit{Research Questions} / RQ1--RQ4) dan tujuan operasional proyek dirangkum pada Tabel~\ref{tab:rq-tujuan}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Keselarasan Pertanyaan Penelitian (RQ) dan Tujuan Operasional Ekosistem Lontar}
+\label{tab:rq-tujuan}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{c L{6.4cm} Y}
+\toprule
+\textbf{Kode} & \textbf{Pertanyaan Penelitian (RQ)} & \textbf{Tujuan Operasional} \\
+\midrule
+RQ1 & Seberapa besar penghematan latensi \textit{startup} dan memori siaga (RSS) biner Rust Lontar dibandingkan \textit{runtime} terinterpretasi Python, Node.js, dan \texttt{npx}? & Mengukur dan membandingkan latensi inisialisasi ($n=30$) serta RSS siaga ($n=5$) biner rilis Lontar terhadap pembanding \textit{bare runtime}. \\
+RQ2 & Bagaimana pengaruh ukuran jendela potongan ($W_c \in \{400, 600, 800, 1000\}$) dan strategi pencarian (leksikal, FTS5 BM25, hibrida) terhadap Recall@4, MRR, dan latensi kueri? & Mengevaluasi kualitas serta latensi pengambilan dokumen SQLite FTS5 BM25 pada korpus teknis 20 berkas (36.011 kata, 30 kueri). \\
+RQ3 & Seberapa tinggi tingkat keberhasilan penyelesaian tugas (\textit{Task Completion Rate}) Smart Multi-LLM Router di bawah injeksi galat HTTP 429/404 serta stres batas konteks 32k? & Menguji dan membandingkan ketahanan \textit{failover} multi-penyedia (0\%--75\% galat) dan pemulihan otomatis \textit{overflow} 32k terhadap klien tunggal. \\
+RQ4 & Bagaimana skalabilitas kompresi kode QR terenkripsi \texttt{lontar1z.} untuk 1--16 penyedia serta tingkat mutu verifikasi (pengujian, keamanan, dan \textit{Code Coverage}) lintas tiga platform? & Mengukur penyusutan muatan QR terhadap batas v40-L, mengeksekusi 203 kasus uji, audit dependensi, serta pengukuran cakupan kode lintas platform. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{Lingkup Dokumentasi}
 
 Dokumentasi Laporan Proyek II ini membatasi ruang lingkup analisis kebutuhan, perancangan arsitektur, pembahasan implementasi kode sumber, pengujian unit dan integrasi, serta evaluasi \textit{Code Coverage} pada ekosistem Lontar versi 5.0. Pengembangan dikerjakan secara kolaboratif dengan pembagian beban kerja berimbang (50:50) ke dalam Modul A, Modul B, dan lapisan integrasi lintas platform. Rincian pembagian tanggung jawab dan luaran nyata tiap anggota tim disajikan pada Tabel~\ref{tab:pembagian-modul}.
@@ -82,7 +104,7 @@ Dokumentasi Laporan Proyek II ini membatasi ruang lingkup analisis kebutuhan, pe
 \endfoot
 Modul A & Ahmad Zakky Nurfauzan (NPM 714250028) & Arsitektur inti CLI Rust (cli.rs, main.rs, config.rs, session.rs), Smart Multi-LLM Router beserta retry sementara, cooldown, dan failover non-sticky (router.rs, provider/*), skema CRUD SQLite (db.rs), media multimodal dan klien MCP stdio (media.rs, mcp.rs), sinkronisasi kriptografi dan kode QR (sync.rs), diagnostik dan cek rilis bebas limit 403 (commands/\allowbreak doctor.rs), jembatan lokal \texttt{lontar serve}, otomasi CI/CD multi-OS dan coverage GitHub Actions, serta pengembangan dan penyatuan sistem desain Lontar Web Console dan Lontar Android Client. & TC-01 hingga TC-05, uji Web Console (34 uji), dan uji Android (42 uji). \\
 Modul B & Izat Ibrahimovic Irawan (NPM 714250024) & Jalur ingesti dan ekstraksi teks dokumen .pdf, .docx, .md, dan .txt dengan validasi SHA-256 dan pelabelan halaman (document.rs), algoritma overlapping chunking dan pengambilan konteks grounding, generator berkas STUDY\_\allowbreak GUIDE.md, PRD.md, dan TASKLIST.md (commands/\allowbreak synth.rs), penyempurnaan TUI bergaya OpenCode dengan lencana biaya (Free \textperiodcentered\ Rp0), autocomplete @doc berbasis SQLite, perintah /context remove dan /test, serta penulisan atomik WriteFileTool dan HITL diff preview. & TC-06 hingga TC-10 dan pengujian integrasi Modul B (test\_\allowbreak modul\_\allowbreak b\_\allowbreak izat.rs). \\
-Integrasi Ekosistem & Kolaborasi Modul A dan Modul B & Penyelarasan kunci asing sesi JSON lama ke SQLite (ensure\_\allowbreak session), pencocokan path penuh dokumen lintas direktori, sinkronisasi paket enkripsi lintas tiga runtime (Rust, WebCrypto, Kotlin JCE), jembatan lokal \texttt{lontar serve}, pelestarian progres parsial saat galat/interupsi, serta agregasi pelaporan 197 pengujian dan Code Coverage (LLVM, Node, JaCoCo). & 197 kasus uji lintas 3 platform (100\% lulus). \\
+Integrasi Ekosistem & Kolaborasi Modul A dan Modul B & Penyelarasan kunci asing sesi JSON lama ke SQLite (ensure\_\allowbreak session), pencocokan path penuh dokumen lintas direktori, sinkronisasi paket enkripsi lintas tiga runtime (Rust, WebCrypto, Kotlin JCE), jembatan lokal \texttt{lontar serve}, pelestarian progres parsial saat galat/interupsi, serta agregasi pelaporan 203 pengujian dan Code Coverage (LLVM, Node, JaCoCo). & 203 kasus uji lintas 3 platform (100\% lulus). \\
 \end{longtable}
 \endgroup
 

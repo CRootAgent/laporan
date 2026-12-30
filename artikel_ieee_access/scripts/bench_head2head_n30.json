@@ -1,0 +1,114 @@
+{
+  "n": 30,
+  "warmup": 3,
+  "cli_head_to_head": {
+    "Lontar CLI 5.0 (Rust)": {
+      "startup_ms": {
+        "n": 30,
+        "mean": 4.264,
+        "sd": 0.358,
+        "median": 4.112,
+        "p95": 5.147,
+        "ci95": 0.134
+      },
+      "peak_rss_mb": {
+        "n": 30,
+        "mean": 5.176,
+        "sd": 0.075,
+        "median": 5.172,
+        "p95": 5.297,
+        "ci95": 0.028
+      }
+    },
+    "Codex CLI 0.179 (Rust)": {
+      "startup_ms": {
+        "n": 30,
+        "mean": 9.651,
+        "sd": 0.15,
+        "median": 9.598,
+        "p95": 9.954,
+        "ci95": 0.056
+      },
+      "peak_rss_mb": {
+        "n": 30,
+        "mean": 15.209,
+        "sd": 0.092,
+        "median": 15.219,
+        "p95": 15.359,
+        "ci95": 0.034
+      }
+    },
+    "OpenCode CLI 1.19 (JS/Bun)": {
+      "startup_ms": {
+        "n": 30,
+        "mean": 242.635,
+        "sd": 9.325,
+        "median": 239.967,
+        "p95": 268.09,
+        "ci95": 3.482
+      },
+      "peak_rss_mb": {
+        "n": 30,
+        "mean": 123.085,
+        "sd": 2.24,
+        "median": 122.281,
+        "p95": 128.172,
+        "ci95": 0.836
+      }
+    },
+    "Python 3.14 REPL": {
+      "startup_ms": {
+        "n": 30,
+        "mean": 19.584,
+        "sd": 0.531,
+        "median": 19.43,
+        "p95": 20.711,
+        "ci95": 0.198
+      },
+      "peak_rss_mb": {
+        "n": 30,
+        "mean": 11.386,
+        "sd": 0.125,
+        "median": 11.438,
+        "p95": 11.531,
+        "ci95": 0.047
+      }
+    },
+    "Node.js 24 REPL": {
+      "startup_ms": {
+        "n": 30,
+        "mean": 21.898,
+        "sd": 0.168,
+        "median": 21.926,
+        "p95": 22.224,
+        "ci95": 0.063
+      },
+      "peak_rss_mb": {
+        "n": 30,
+        "mean": 38.829,
+        "sd": 0.438,
+        "median": 38.766,
+        "p95": 40.078,
+        "ci95": 0.163
+      }
+    }
+  },
+  "real_repo_rag": {
+    "files": 61,
+    "chunks": 178,
+    "queries": 20,
+    "hits_at_4": 19,
+    "recall_at_4_pct": 95.0,
+    "mrr": 0.8167,
+    "fts5_ms": 0.06,
+    "linear_ms": 4.937,
+    "speedup": 82.6
+  },
+  "lontar_interactive_idle_rss_n30": {
+    "n": 30,
+    "mean_mb": 9.01,
+    "sd_mb": 0.23,
+    "ci95_mb": 0.09,
+    "median_mb": 9.04
+  }
+}

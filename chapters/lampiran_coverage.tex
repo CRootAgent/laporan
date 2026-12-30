@@ -2,7 +2,7 @@ Lampiran ini menyajikan bukti lengkap hasil pengukuran \textit{Code Coverage} da
 
 \subsection*{A. Laporan Code Coverage Lengkap Lontar CLI (Rust -- 60 Berkas Sumber)}
 
-Pengukuran instrumentasi LLVM baseline modularisasi berikut merekam seluruh 60 berkas kode sumber modular di direktori \texttt{src/} pada rangkaian penuh 111 kasus uji Rust (yang kemudian diperluas menjadi 121 kasus uji lulus 100\% pada v5.0 pasca penambahan uji sintesis batas 150 langkah, pemutus \textit{doom-loop}, pemutus SSE keep-alive-only, retry 429 + anti false-positive HTTP 400, \textit{cooldown} kandidat, failover non-sticky, \texttt{/retry} pelestarian progres parsial, \texttt{edit\_file} tiga tingkat, pruning tool KV-cache, cache seleksi TUI, serta tiga berkas WAV notifikasi). Rincian capaian metrik \textit{region}, \textit{function}, dan \textit{line} untuk ke-60 berkas disajikan pada Tabel~\ref{tab:cov-rust-full}.
+Pengukuran instrumentasi langsung \texttt{cargo llvm-cov} (v0.9.4) pada rilis v5.0 merekam seluruh 60 berkas kode sumber modular di direktori \texttt{src/} atas rangkaian penuh 125 kasus uji Rust yang lulus 100\%. Rincian capaian metrik \textit{region}, \textit{function}, dan \textit{line} untuk ke-60 berkas disajikan pada Tabel~\ref{tab:cov-rust-full}.
 
 \begingroup
 \setlength{\tabcolsep}{4pt}
@@ -19,8 +19,8 @@ Pengukuran instrumentasi LLVM baseline modularisasi berikut merekam seluruh 60 b
 \endhead
 \bottomrule
 \endfoot
-agent/context.rs & 270 & 61,85\% & 23 & 73,91\% & 276 & 68,48\% \\
-agent/mod.rs & 1273 & 60,09\% & 93 & 54,84\% & 1133 & 60,72\% \\
+agent/context.rs & 310 & 64,84\% & 25 & 76,00\% & 315 & 72,38\% \\
+agent/mod.rs & 1669 & 63,15\% & 124 & 61,29\% & 1498 & 64,49\% \\
 cli.rs & 16 & 100,00\% & 1 & 100,00\% & 6 & 100,00\% \\
 commands/auth.rs & 281 & 0,00\% & 4 & 0,00\% & 159 & 0,00\% \\
 commands/config.rs & 276 & 0,00\% & 9 & 0,00\% & 199 & 0,00\% \\
@@ -33,8 +33,8 @@ commands/repl.rs & 494 & 0,00\% & 22 & 0,00\% & 355 & 0,00\% \\
 commands/session.rs & 114 & 0,00\% & 1 & 0,00\% & 69 & 0,00\% \\
 commands/skill.rs & 66 & 0,00\% & 2 & 0,00\% & 44 & 0,00\% \\
 commands/synth.rs & 156 & 0,00\% & 11 & 0,00\% & 78 & 0,00\% \\
-config.rs & 1158 & 62,52\% & 121 & 61,98\% & 1145 & 62,10\% \\
-db.rs & 666 & 76,73\% & 61 & 93,44\% & 632 & 95,73\% \\
+config.rs & 1169 & 63,13\% & 122 & 62,30\% & 1156 & 62,72\% \\
+db.rs & 666 & 76,73\% & 61 & 93,44\% & 638 & 95,77\% \\
 diff.rs & 86 & 67,44\% & 3 & 66,67\% & 74 & 68,92\% \\
 document/archive.rs & 985 & 73,81\% & 49 & 77,55\% & 785 & 72,36\% \\
 document/mod.rs & 612 & 71,73\% & 43 & 65,12\% & 510 & 78,04\% \\
@@ -42,52 +42,52 @@ i18n.rs & 660 & 15,76\% & 18 & 83,33\% & 554 & 15,16\% \\
 main.rs & 377 & 0,00\% & 18 & 0,00\% & 254 & 0,00\% \\
 mcp.rs & 345 & 69,57\% & 43 & 60,47\% & 305 & 76,07\% \\
 media.rs & 562 & 60,85\% & 55 & 72,73\% & 487 & 65,30\% \\
-provider/anthropic.rs & 386 & 36,53\% & 44 & 43,18\% & 359 & 38,16\% \\
-provider/gemini.rs & 500 & 58,40\% & 71 & 54,93\% & 473 & 64,69\% \\
-provider/mod.rs & 886 & 63,54\% & 111 & 55,86\% & 756 & 61,64\% \\
-provider/openai.rs & 431 & 60,09\% & 63 & 52,38\% & 392 & 65,31\% \\
-router.rs & 659 & 68,29\% & 50 & 68,00\% & 600 & 69,67\% \\
-session.rs & 360 & 56,94\% & 33 & 66,67\% & 310 & 64,84\% \\
+provider/anthropic.rs & 405 & 37,04\% & 43 & 44,19\% & 375 & 38,93\% \\
+provider/gemini.rs & 500 & 58,60\% & 70 & 55,71\% & 476 & 64,29\% \\
+provider/mod.rs & 1052 & 66,06\% & 127 & 59,84\% & 928 & 63,58\% \\
+provider/openai.rs & 435 & 62,07\% & 61 & 55,74\% & 401 & 66,33\% \\
+router.rs & 947 & 69,69\% & 75 & 69,33\% & 878 & 72,32\% \\
+session.rs & 360 & 57,22\% & 33 & 69,70\% & 310 & 65,16\% \\
 skills.rs & 433 & 60,97\% & 42 & 64,29\% & 404 & 66,34\% \\
 sync.rs & 685 & 76,64\% & 47 & 61,70\% & 648 & 81,48\% \\
 tools/document\_\allowbreak search.rs & 40 & 72,50\% & 11 & 27,27\% & 30 & 70,00\% \\
-tools/edit\_file.rs & 180 & 83,89\% & 30 & 66,67\% & 145 & 87,59\% \\
-tools/find\_files.rs & 100 & 96,00\% & 14 & 92,86\% & 81 & 95,06\% \\
-tools/grep\_search.rs & 171 & 91,81\% & 21 & 85,71\% & 144 & 92,36\% \\
+tools/edit\_file.rs & 373 & 83,11\% & 50 & 76,00\% & 304 & 87,17\% \\
+tools/find\_files.rs & 116 & 94,83\% & 15 & 93,33\% & 98 & 94,90\% \\
+tools/grep\_search.rs & 230 & 90,87\% & 25 & 88,00\% & 203 & 91,63\% \\
 tools/list\_dir.rs & 83 & 87,95\% & 12 & 83,33\% & 56 & 92,86\% \\
 tools/media.rs & 332 & 46,39\% & 91 & 19,78\% & 221 & 47,06\% \\
-tools/mod.rs & 167 & 92,81\% & 27 & 85,19\% & 152 & 93,42\% \\
-tools/read\_file.rs & 46 & 84,78\% & 14 & 78,57\% & 33 & 90,91\% \\
+tools/mod.rs & 195 & 94,87\% & 31 & 90,32\% & 183 & 95,08\% \\
+tools/read\_file.rs & 180 & 83,89\% & 18 & 72,22\% & 139 & 86,33\% \\
 tools/repo\_outline.rs & 188 & 60,11\% & 20 & 90,00\% & 163 & 66,87\% \\
 tools/run\_command.rs & 97 & 70,10\% & 18 & 72,22\% & 84 & 69,05\% \\
 tools/web\_examine.rs & 687 & 57,50\% & 102 & 51,96\% & 603 & 59,37\% \\
 tools/workspace\_\allowbreak ignore.rs & 154 & 93,51\% & 10 & 90,00\% & 127 & 92,91\% \\
-tools/write\_file.rs & 54 & 72,22\% & 15 & 60,00\% & 39 & 76,92\% \\
+tools/write\_file.rs & 62 & 72,58\% & 17 & 58,82\% & 44 & 77,27\% \\
 tui/clipboard.rs & 108 & 21,30\% & 11 & 45,45\% & 81 & 24,69\% \\
 tui/commands.rs & 41 & 68,29\% & 5 & 60,00\% & 42 & 66,67\% \\
-tui/events.rs & 3210 & 0,47\% & 42 & 2,38\% & 2881 & 0,52\% \\
-tui/guide.rs & 164 & 62,80\% & 8 & 50,00\% & 279 & 65,59\% \\
+tui/events.rs & 3471 & 0,43\% & 46 & 2,17\% & 3117 & 0,48\% \\
+tui/guide.rs & 180 & 68,89\% & 12 & 41,67\% & 310 & 67,42\% \\
 tui/markdown.rs & 1260 & 64,37\% & 43 & 81,40\% & 933 & 64,63\% \\
-tui/mod.rs & 22 & 77,27\% & 3 & 100,00\% & 20 & 75,00\% \\
+tui/mod.rs & 22 & 86,36\% & 3 & 100,00\% & 20 & 85,00\% \\
 tui/models.rs & 156 & 77,56\% & 11 & 72,73\% & 151 & 78,15\% \\
-tui/notify.rs & 89 & 0,00\% & 4 & 0,00\% & 82 & 0,00\% \\
-tui/render/active.rs & 507 & 0,00\% & 6 & 0,00\% & 427 & 0,00\% \\
+tui/notify.rs & 176 & 68,18\% & 12 & 41,67\% & 161 & 67,08\% \\
+tui/render/active.rs & 622 & 0,00\% & 14 & 0,00\% & 532 & 0,00\% \\
 tui/render/composer.rs & 338 & 0,00\% & 10 & 0,00\% & 244 & 0,00\% \\
 tui/render/home.rs & 345 & 0,00\% & 1 & 0,00\% & 210 & 0,00\% \\
 tui/render/media.rs & 189 & 0,00\% & 2 & 0,00\% & 125 & 0,00\% \\
-tui/render/mod.rs & 471 & 0,00\% & 16 & 0,00\% & 242 & 0,00\% \\
-tui/render/modals.rs & 1715 & 0,00\% & 21 & 0,00\% & 1153 & 0,00\% \\
-tui/state.rs & 1822 & 47,91\% & 146 & 42,47\% & 1660 & 49,04\% \\
-tui/tasks.rs & 354 & 0,00\% & 26 & 0,00\% & 372 & 0,00\% \\
+tui/render/mod.rs & 477 & 0,00\% & 16 & 0,00\% & 246 & 0,00\% \\
+tui/render/modals.rs & 1886 & 0,00\% & 27 & 0,00\% & 1317 & 0,00\% \\
+tui/state.rs & 2143 & 49,23\% & 177 & 48,02\% & 1946 & 50,51\% \\
+tui/tasks.rs & 361 & 0,00\% & 27 & 0,00\% & 383 & 0,00\% \\
 \midrule
-Subtotal Inti (39 berkas) & 16845 & 61,63\% & 1583 & 60,20\% & 14893 & 64,26\% \\
-Total src/ (60 berkas) & 26495 & 39,41\% & 1824 & 52,58\% & 22294 & 43,16\% \\
+Subtotal Inti (40 berkas) & 18720 & 62,93\% & 1736 & 61,92\% & 16647 & 65,51\% \\
+Total src/ (60 berkas) & 28841 & 41,05\% & 1992 & 54,27\% & 24486 & 44,75\% \\
 \end{longtable}
 \endgroup
 
 \subsection*{B. Laporan Code Coverage Lontar Web Console (Node.js Test Runner)}
 
-Pengujian unit pada Lontar Web Console dijalankan menggunakan perintah node -{}-experimental-test-coverage -{}-test tests/*.test.mjs yang mencatat cakupan baris baseline 82,47\% (cabang 62,37\%, fungsi 76,19\%) pada 10 berkas modul ESM dan kini mencakup 34 dari 34 kasus uji lulus 100\% (termasuk uji retry sementara 429 dan anti false-positive HTTP 400). Rincian per berkas modul JavaScript ESM disajikan pada Tabel~\ref{tab:cov-web-full}.
+Pengujian unit pada Lontar Web Console dijalankan menggunakan perintah node -{}-experimental-test-coverage -{}-test tests/*.test.mjs yang mencatat cakupan baris baseline 82,47\% (cabang 62,37\%, fungsi 76,19\%) pada 10 berkas modul ESM dan kini mencakup 35 dari 35 kasus uji lulus 100\% (termasuk uji retry sementara 429, anti false-positive HTTP 400, dan pemetaan \texttt{reasoning\_effort} \texttt{xhigh}). Rincian per berkas modul JavaScript ESM disajikan pada Tabel~\ref{tab:cov-web-full}.
 
 \begin{table}[!htbp]
 \centering
@@ -110,7 +110,7 @@ src/core/attachments.js & 68,18\% & 56,04\% & 60,00\% & Router lampiran, downsca
 src/core/idbStorage.js & 51,11\% & 50,00\% & 41,67\% & Penyimpanan IndexedDB sesi dan draf dengan fallback \texttt{localStorage} \\
 src/lib/croot.js & 39,31\% & 84,62\% & 45,45\% & Pembungkus penyimpanan lokal kompatibel CrootJS \\
 \midrule
-Total Web Console & 82,47\% & 62,37\% & 76,19\% & 34 dari 34 uji lulus (baseline coverage 82,47\%) \\
+Total Web Console & 82,47\% & 62,37\% & 76,19\% & 35 dari 35 uji lulus (baseline coverage 82,47\%) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -129,7 +129,7 @@ Rangkaian pengujian aplikasi seluler Lontar Android Client dieksekusi melalui pe
 \toprule
 \textbf{Kelas Pengujian Kotlin} & \textbf{Uji} & \textbf{Gagal} & \textbf{Status} & \textbf{Fokus Verifikasi} \\
 \midrule
-AgentRepositoryFeatureTest & 10 & 0 & Lulus & Failover HTTP, retry 429, anti false-positive 400, SSE, auto-continue, 32k budget, \texttt{attachmentContext} \\
+AgentRepositoryFeatureTest & 11 & 0 & Lulus & Failover HTTP, retry 429, pemetaan \texttt{xhigh}, anti false-positive 400, SSE, auto-continue, 32k budget, \texttt{attachmentContext} \\
 AgentViewModelTest & 8 & 0 & Lulus & Pengelolaan state sesi, antrean prompt, kunci biometrik, ganti model \\
 AttachmentExtractorTest & 5 & 0 & Lulus & PDF natif, DOCX/PPTX/XLSX (sel kosong)/EPUB, legacy DOC, pagar ZIP aman \\
 MarkdownBlockParserTest & 2 & 0 & Lulus & Penguraian blok kode dan format Markdown seluler \\
@@ -138,15 +138,15 @@ SecureConfigStoreTest & 1 & 0 & Lulus & Penyimpanan aman kunci penyedia berbasis
 SessionBackupCodecTest & 7 & 0 & Lulus & Ekspor/impor penuh seluruh metadata sesi/pesan (termasuk format Web) \\
 SyncBundleCodecTest & 7 & 0 & Lulus & Interoperabilitas vektor CLI lontar1. dan lontar1z. \\
 \midrule
-Total Uji Android & 42 & 0 & 100\% & JaCoCo baseline Line 39,97\%, Instruction 41,15\%, Branch 27,16\% \\
+Total Uji Android & 43 & 0 & 100\% & JaCoCo baseline Line 39,97\%, Instruction 41,15\%, Branch 27,16\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth,height=0.52\textheight,keepaspectratio]{images/lontar_code_coverage.png}
-\caption{Bukti Visual Pengujian Otomatis dan Code Coverage Baseline Lintas Tiga Platform Ekosistem Lontar}
+\includegraphics[width=0.94\textwidth,height=0.52\textheight,keepaspectratio]{images/lontar_code_coverage.png}
+\caption{Bukti Visual Pengujian Otomatis dan Code Coverage Langsung Lontar v5.0 Lintas Tiga Platform (203/203 Lulus)}
 \label{fig:bukti-coverage}
 \end{figure}
 
@@ -158,16 +158,16 @@ Untuk melengkapi bukti empiris yang dapat direproduksi kembali pada mesin pengem
 $ cargo test
 [1/13] unittests src/lib.rs: 17 passed; 0 failed
 [2/13] unittests src/main.rs: 2 passed; 0 failed
-[3/13] tests/test_config.rs: 8 passed; 0 failed
+[3/13] tests/test_config.rs: 9 passed; 0 failed
 [4/13] tests/test_db.rs: 7 passed; 0 failed
 [5/13] tests/test_document.rs: 9 passed; 0 failed
 [6/13] tests/test_media.rs: 12 passed; 0 failed
 [7/13] tests/test_modul_b_izat.rs: 5 passed; 0 failed
-[8/13] tests/test_router.rs: 20 passed; 0 failed
+[8/13] tests/test_router.rs: 21 passed; 0 failed
 [9/13] tests/test_session.rs: 4 passed; 0 failed
 [10/13] tests/test_sync.rs: 2 passed; 0 failed
-[11/13] tests/test_tools.rs: 16 passed; 0 failed
+[11/13] tests/test_tools.rs: 18 passed; 0 failed
 [12/13] tests/test_tui_markdown.rs: 4 passed; 0 failed
 [13/13] tests/test_tui_slash_and_scroll.rs: 15 passed; 0 failed
-Total Uji Rust CLI: 121 passed; 0 failed; 0 ignored
+Total Uji Rust CLI: 125 passed; 0 failed; 0 ignored
 \end{lstlisting}

@@ -120,7 +120,36 @@ Penjelasan rinci tiap variabel pada Persamaan~\eqref{eq:coverage-metric} dan Per
 
 Pada aspek distribusi perangkat lunak lintas sistem operasi, studi empiris Decan dkk. \cite{decan2022gha} terhadap puluhan ribu repositori perangkat lunak menunjukkan bahwa pemanfaatan alur kerja CI/CD GitHub Actions secara signifikan meningkatkan konsistensi verifikasi pengujian otomatis dan keterulangan proses rilis. Terakhir, dari perspektif keselamatan interaksi manusia dan kecerdasan buatan, Mosqueira-Rey dkk. \cite{mosqueira2023hitl} mengklasifikasikan pendekatan \textit{Human-in-the-Loop} (HITL) sebagai mekanisme krusial untuk menempatkan kendali persetujuan, transparansi audit, dan hak penolakan di tangan pengguna manusia. Prinsip HITL inilah yang diterapkan Lontar CLI pada setiap pemanggilan perkakas destruktif (write\_file, edit\_file, run\_command) melalui pratinjau \textit{unified diff} berwarna sebelum perubahan apa pun ditulis ke disk.
 
-Sebagai sintesis dari seluruh kajian pustaka pada bab ini, pemetaan hubungan antara tujuh domain teori dan penerapan arsitekturalnya pada ekosistem Lontar versi 5.0 disajikan pada Tabel~\ref{tab:pemetaan-teori}.
+Sebagai sintesis dari seluruh kajian pustaka pada bab ini, protokol penelusuran literatur mengikuti prinsip keterlacakan tinjauan sistematis \cite{kitchenham2007slr} melalui basis data IEEE Xplore, ACM Digital Library, ScienceDirect, ACL Anthology, arXiv, dan Google Scholar dengan empat rumpun kueri Boolean utama: (1)~\texttt{("LLM agent" OR "coding agent") AND ("ReAct" OR "MCP" OR "tool use")}, (2)~\texttt{("multi-LLM routing" OR "LLM cascade") AND ("cost" OR "failover")}, (3)~\texttt{("retrieval-augmented generation" OR "BM25") AND ("chunking" OR "SQLite")}, serta (4)~\texttt{("Rust" OR "memory safety") AND ("code coverage" OR "AEAD" OR "PBKDF2")}. Kriteria inklusi mensyaratkan publikasi jurnal, prosiding konferensi bereputasi, buku teks inti, atau standar resmi (NIST/IETF/ISO/regulasi nasional) yang relevan langsung terhadap RQ1--RQ4; kriteria eksklusi menyaring artikel blog non-telaah, duplikasi pracetak yang sudah terbit resmi, serta rujukan tanpa metode yang dapat diverifikasi. Ringkasan matriks perbandingan delapan studi empiris utama disajikan pada Tabel~\ref{tab:matriks-literatur}.
+
+\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{L{2.2cm} L{2.4cm} L{2.35cm} L{3.1cm} L{3.2cm}}
+\caption{Matriks Sintesis Literatur Utama yang Mendukung Posisi Penelitian Lontar} \label{tab:matriks-literatur} \\
+\toprule
+\textbf{Peneliti (Tahun)} & \textbf{Konteks / Data} & \textbf{Metode} & \textbf{Temuan Utama} & \textbf{Keterbatasan / Gap} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}p{\textwidth}@{}}{\normalsize Tabel \thetable\ Matriks Sintesis Literatur Utama (Lanjutan)} \\
+\toprule
+\textbf{Peneliti (Tahun)} & \textbf{Konteks / Data} & \textbf{Metode} & \textbf{Temuan Utama} & \textbf{Keterbatasan / Gap} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Hou dkk. (2024) \cite{hou2024llm4se} & Ratusan studi LLM untuk RPL & Tinjauan literatur sistematis & LLM efektif lintas fase RPL, namun memerlukan kendali verifikasi eksekusi. & Tidak mengusulkan arsitektur klien lokal bebas server. \\
+Yao dkk. (2023) \cite{yao2023react} & Tugas penalaran \& API web & Siklus ReAct (interleaving) & Sinergi penalaran dan observasi menurunkan halusinasi model. & Belum membahas izin destruktif HITL atau batas 32k. \\
+Yang dkk. (2024) \cite{yang2024sweagent} & Tolok ukur SWE-bench & Perancangan ACI terstruktur & Primitif baca/sunting terstruktur jauh mengungguli shell mentah. & Memerlukan biaya API berbayar tanpa router gratis. \\
+Chen dkk. (2024) \cite{chen2024frugalgpt} & Inferensi LLM komersial & Kaskade model hemat biaya & Perutean multi-model memangkas biaya inferensi secara signifikan. & Berorientasi cloud berbayar; tanpa failover HTTP 429/QR. \\
+Ong dkk. (2025) \cite{ong2025routellm} & Data preferensi kueri & Router terlatih dua model & Pengalihan kueri dinamis menjaga kualitas dengan latensi rendah. & Tidak menangani penyedia heterogen gratis \& konteks 32k. \\
+Qu dkk. (2025) \cite{qu2025chunking} & Korpus RAG beragam & Studi empiris \textit{chunking} & \textit{Fixed-size chunking} kompetitif dibanding semantik yang mahal. & Belum diukur pada SQLite FTS5 BM25 untuk kode lokal. \\
+Zhang dkk. (2024) \cite{zhang2024rustbugs} & Isu \& perbaikan program Rust & Studi empiris bug non-memori & \textit{Borrow checker} tidak mencegah galat logika dan status. & Menegaskan perlunya pengujian regresi otomatis lintas modul. \\
+Ganji dkk. (2023) \cite{ganji2023coverage} & Program asinkron & Kriteria \textit{Code Coverage} & Pengukuran cakupan asinkron perlu dipilah dari loop I/O interaktif. & Belum diterapkan pada ekosistem CLI/Web/Android terpadu. \\
+\end{longtable}
+\endgroup
+
+Pemetaan menyeluruh hubungan antara tujuh domain teori dan penerapan arsitekturalnya pada ekosistem Lontar versi 5.0 disajikan pada Tabel~\ref{tab:pemetaan-teori}.
 
 \begingroup
 \setlength{\tabcolsep}{4pt}
@@ -144,6 +173,6 @@ RAG, BM25, dan Pemotongan Dokumen & \cite{lewis2020rag,fan2024rag,robertson2009b
 Rekayasa Sistem Rust & \cite{klabnik2023rust,louka2024rust,evans2020rust,qin2020rust,zhang2024rustbugs} & Biner tunggal native bebas GC (9,17~MB RAM, 4,77~ms startup, LTO+strip) dengan runtime tokio, rustls, HTTP/2 pooling, dan pengujian logika ketat. \\
 Basis Data Tersemat dan Local-First & \cite{kleppmann2019localfirst,gaffney2022sqlite} & Skema relasional ACID di db.rs (v2 FTS5) dengan PRAGMA foreign\_keys = ON, ON DELETE CASCADE, ensure\_\allowbreak session, dan migrasi kolom. \\
 Kriptografi AEAD, KDF, dan QR & \cite{nist2025sp80063b4,nist2007sp80038d,rfc8018,fips1804,gueron2025dndk,rfc6750,iso18004} & Protokol sinkronisasi lontar1. dan lontar1z. (PBKDF2-HMAC-SHA256 210k iterasi + AES-256-GCM + AAD terpisah), Bearer token lokal, dan QR SVG. \\
-Testing, Coverage, CI/CD, dan HITL & \cite{mosqueira2023hitl,inozemtseva2014coverage,ivankovic2019coverage,ganji2023coverage,decan2022gha,wang2024testing} & 197 kasus uji lintas 3 platform, pengukuran llvm-cov, Node coverage, dan JaCoCo Android, audit \texttt{cargo audit}/\texttt{npm audit} (0 kerentanan), rilis CI/CD multi-OS, dan HITL diff preview. \\
+Testing, Coverage, CI/CD, dan HITL & \cite{mosqueira2023hitl,inozemtseva2014coverage,ivankovic2019coverage,ganji2023coverage,decan2022gha,wang2024testing} & 203 kasus uji lintas 3 platform, pengukuran llvm-cov, Node coverage, dan JaCoCo Android, audit \texttt{cargo audit}/\texttt{npm audit} (0 kerentanan), rilis CI/CD multi-OS, dan HITL diff preview. \\
 \end{longtable}
 \endgroup
