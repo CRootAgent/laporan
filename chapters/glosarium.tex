@@ -1,4 +1,4 @@
-Glosarium ini disusun mengikuti ketentuan Lampiran 3 Buku Pedoman Proyek II dengan memisahkan daftar istilah umum (non teknis) dan daftar istilah teknis yang dikelompokkan berdasarkan bahasa pemrograman, basis data, platform klien, serta infrastruktur otomatisasi yang diterapkan pada ekosistem Lontar versi 5.0.
+Glosarium ini disusun mengikuti ketentuan Lampiran 3 Buku Pedoman Proyek II dengan memisahkan daftar istilah umum (non teknis) dan daftar istilah teknis yang dikelompokkan berdasarkan bahasa pemrograman, basis data, platform klien, serta infrastruktur otomatisasi yang diterapkan pada ekosistem Lontar versi 5.1.
 
 \begingroup
 \setlength{\tabcolsep}{3.5pt}
@@ -10,18 +10,18 @@ Daftar istilah konseptual dan istilah umum rekayasa perangkat lunak yang digunak
 \begin{longtable}{c L{4.2cm} L{8.6cm}}
 \caption{Daftar Istilah Non Teknis pada Laporan Proyek II} \label{tab:glosarium-nonteknis} \\
 \toprule
-\textbf{No} & \textbf{Istilah} & \textbf{Keterangan} \\
+No & Istilah & Keterangan \\
 \midrule
 \endfirsthead
 \multicolumn{3}{@{}l}{\normalsize Tabel \thetable\ Daftar Istilah Non Teknis pada Laporan Proyek II (Lanjutan)} \\
 \toprule
-\textbf{No} & \textbf{Istilah} & \textbf{Keterangan} \\
+No & Istilah & Keterangan \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
 1 & Lontar & Nama ekosistem asisten kecerdasan buatan terpadu yang terinspirasi dari naskah daun lontar Nusantara sebagai media pelestarian pengetahuan dan rujukan belajar. \\
-2 & \textit{Agentic AI} & Sistem kecerdasan buatan otonom yang mampu menyusun rencana kerja, memanggil perkakas eksternal, dan mengamati umpan balik secara berulang. \\
+2 & \textit{Agentic AI} & Sistem kecerdasan buatan otonom yang mampu menyusun rencana kerja, memanggil alat bantu eksternal, dan mengamati umpan balik secara berulang. \\
 3 & BYOK & \textit{Bring Your Own Key}, model pemakaian perangkat lunak di mana pengguna menyediakan kunci API miliknya sendiri tanpa perantara langganan aplikasi. \\
 4 & \textit{Zero-Cost First} & Prinsip desain sistem yang memprioritaskan agregasi penyedia dan model AI bertingkat kuota gratis yang sah sebelum beralih ke layanan berbayar. \\
 5 & \textit{Human-in-the-Loop} (HITL) & Mekanisme pengawasan yang mewajibkan tinjauan dan persetujuan eksplisit manusia sebelum agen AI mengeksekusi tindakan yang mengubah berkas atau sistem. \\
@@ -44,38 +44,38 @@ Daftar istilah teknis, pustaka perangkat lunak, perintah basis data, dan primiti
 \begin{longtable}{c L{4.2cm} L{8.6cm}}
 \caption{Daftar Istilah Teknis Ekosistem Lontar Berdasarkan Bahasa dan Lingkup} \label{tab:glosarium-teknis} \\
 \toprule
-\textbf{No} & \textbf{Istilah} & \textbf{Keterangan} \\
+No & Istilah & Keterangan \\
 \midrule
 \endfirsthead
 \multicolumn{3}{@{}l}{\normalsize Tabel \thetable\ Daftar Istilah Teknis Ekosistem Lontar (Lanjutan)} \\
 \toprule
-\textbf{No} & \textbf{Istilah} & \textbf{Keterangan} \\
+No & Istilah & Keterangan \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-\multicolumn{3}{c}{\cellcolor{gray!12}\textbf{Rust (Lontar CLI Core Engine)}} \\
+\multicolumn{3}{c}{\cellcolor{gray!12}Rust (Lontar CLI Core Engine)} \\
 \midrule
 1 & Ownership dan Borrow Checker & Mekanisme pemeriksa kepemilikan memori waktu-kompilasi di Rust yang menjamin keamanan memori dan konkurensi tanpa \textit{garbage collector}. \\
-2 & tokio & Pustaka runtime asinkronus Rust untuk menjalankan I/O jaringan non-pemblokiran, tugas latar belakang (tokio::spawn), dan saluran komunikasi antar-utas. \\
+2 & tokio & Pustaka \textit{runtime} asinkronus Rust untuk menjalankan I/O jaringan non-pemblokiran, tugas latar belakang (tokio::spawn), dan saluran komunikasi antar-utas. \\
 3 & ratatui & Pustaka perender antarmuka terminal (TUI) berbasis Rust yang menggambar bingkai layar, panel modal, kotak input, dan tabel secara cepat. \\
 4 & clap & Pustaka pengurai argumen baris perintah Rust berbasis makro derive untuk memetakan 20 subperintah, opsi, serta flag global CLI. \\
-5 & fs::rename & Panggilan sistem berkas untuk menukar berkas sementara seruangan menjadi berkas tujuan secara atomik setelah isi lengkap selesai ditulis. \\
+5 & fs::rename & Panggilan sistem berkas untuk menukar berkas sementara di folder yang sama menjadi berkas tujuan secara atomik setelah isi lengkap selesai ditulis. \\
 6 & flate2 & Crate kompresi Rust untuk mengompresi dan mendekompresi aliran byte berformat deflate-raw pada muatan kode QR lontar1z. \\
 7 & lopdf & Pustaka Rust untuk membaca struktur objek internal dokumen PDF dan mengekstrak konten teks per halaman berlabel. \\
 8 & similar & Pustaka Rust untuk menghitung perbandingan selisih baris terstruktur (\textit{unified diff}) sebagai bahan pratinjau konfirmasi HITL. \\
-9 & cargo-llvm-cov & Perkakas instrumentasi kompiler LLVM pada ekosistem Cargo untuk mengukur persentase cakupan baris, fungsi, dan wilayah kode Rust. \\
+9 & cargo-llvm-cov & Alat bantu instrumentasi kompiler LLVM pada ekosistem Cargo untuk mengukur persentase cakupan baris, fungsi, dan wilayah kode Rust. \\
 \midrule
-\multicolumn{3}{c}{\cellcolor{gray!12}\textbf{SQLite dan Manajemen Data Lokal}} \\
+\multicolumn{3}{c}{\cellcolor{gray!12}SQLite dan Manajemen Data Lokal} \\
 \midrule
-10 & rusqlite & Antarmuka Rust berkinerja tinggi menuju mesin basis data relasional tersemat SQLite lengkap dengan bundel pustaka statis bawaan. \\
+10 & rusqlite & Antarmuka Rust berkinerja tinggi menuju mesin basis data relasional lokal SQLite lengkap dengan bundel pustaka statis bawaan. \\
 11 & PRAGMA foreign\_keys & Pengaturan koneksi SQLite untuk menegakkan kendala integritas kunci asing sehingga rekaman anak selalu merujuk pada entitas induk sah. \\
 12 & ON DELETE CASCADE & Aturan referensial SQL yang secara otomatis menghapus dokumen, potongan teks, atau aset media milik suatu sesi ketika sesi induknya dihapus. \\
 13 & INSERT OR IGNORE & Pernyataan SQL idempoten untuk menyisipkan baris tanpa galat duplikasi apabila kunci primer sudah tercatat di dalam tabel. \\
-14 & PRAGMA table\_info & Perintah inspeksi skema SQLite untuk memeriksa daftar kolom suatu tabel sebelum menjalankan migrasi penambahan kolom inkremental. \\
-15 & SHA-256 & Fungsi hash kriptografis 256-bit yang menghasilkan sidik jari unik 64 karakter heksadesimal guna mendeteksi perubahan isi berkas dokumen. \\
+14 & PRAGMA table\_info & Perintah inspeksi skema SQLite untuk memeriksa daftar kolom suatu tabel sebelum menjalankan migrasi penambahan kolom bertahap. \\
+15 & SHA-256 & Fungsi \textit{hash} kriptografis 256-bit yang menghasilkan sidik jari unik 64 karakter heksadesimal guna mendeteksi perubahan isi berkas dokumen. \\
 \midrule
-\multicolumn{3}{c}{\cellcolor{gray!12}\textbf{HTML, CSS, dan JavaScript (Lontar Web Console)}} \\
+\multicolumn{3}{c}{\cellcolor{gray!12}HTML, CSS, dan JavaScript (Lontar Web Console)} \\
 \midrule
 16 & WebCrypto SubtleCrypto & Antarmuka kriptografi asli peramban untuk menurunkan kunci PBKDF2-HMAC-SHA256 serta mengeksekusi enkripsi dan dekripsi AES-256-GCM. \\
 17 & CompressionStream & Web API standar peramban untuk memampatkan larik byte secara langsung menggunakan algoritma deflate-raw tanpa pustaka eksternal. \\
@@ -83,18 +83,18 @@ Daftar istilah teknis, pustaka perangkat lunak, perintah basis data, dan primiti
 19 & CORS & Kebijakan keamanan lintas asal peramban yang membatasi permintaan jaringan langsung ke domain tertentu seperti API DeepSeek atau HTTP lokal. \\
 20 & node -{}-test & Pelaksana pengujian unit bawaan Node.js yang mendukung pengukuran cakupan baris, cabang, dan fungsi melalui flag -{}-experimental-test-coverage. \\
 \midrule
-\multicolumn{3}{c}{\cellcolor{gray!12}\textbf{Kotlin dan Android Client}} \\
+\multicolumn{3}{c}{\cellcolor{gray!12}Kotlin dan Android Client} \\
 \midrule
 21 & EncryptedShared\allowbreak Preferences & Penyimpanan pasangan kunci-nilai terenkripsi dari AndroidX Security berbasis Android Keystore untuk melindungi kredensial API di ponsel. \\
 22 & BiometricPrompt & API keamanan sistem Android untuk memicu autentikasi sidik jari, wajah, atau kredensial layar saat pengguna kembali membuka aplikasi. \\
 23 & ZXing Android Embedded & Pustaka pemindai kode QR yang dikonfigurasi melalui PortraitCaptureActivity agar orientasi kamera selalu terkunci tegak potret. \\
 24 & PBKDF2With\allowbreak HmacSHA256 & Implementasi derivasi kunci berbasis kata sandi pada Java Cryptography Extension Android untuk mendekripsi paket lontar1. dan lontar1z. \\
 \midrule
-\multicolumn{3}{c}{\cellcolor{gray!12}\textbf{Protokol Agen, Kriptografi, dan CI/CD}} \\
+\multicolumn{3}{c}{\cellcolor{gray!12}Protokol Agen, Kriptografi, dan CI/CD} \\
 \midrule
-25 & MCP (Model Context Protocol) & Protokol standar terbuka berbasis pesan terstruktur stdio untuk menghubungkan agen AI dengan server perkakas eksternal secara dinamis. \\
+25 & MCP (Model Context Protocol) & Protokol standar terbuka berbasis pesan terstruktur \textit{stdio} untuk menghubungkan agen AI dengan server alat bantu eksternal secara dinamis. \\
 26 & AES-256-GCM & Algoritma enkripsi simetris terautentikasi (AEAD) 256-bit yang menjamin kerahasiaan data sekaligus integritas melalui tag autentikasi 128-bit dan AAD. \\
-27 & GitHub Actions & Layanan otomatisasi alur kerja CI/CD berbasis berkas YAML untuk menjalankan pengujian, pengukuran coverage, dan kompilasi biner multi-OS. \\
-28 & HTTP 429 & Kode status protokol HTTP (\textit{Too Many Requests}) yang menandakan batas kuota laju permintaan terlampaui dan memicu failover router Lontar. \\
+27 & GitHub Actions & Layanan otomatisasi alur kerja CI/CD berbasis berkas YAML untuk menjalankan pengujian, pengukuran \textit{coverage}, dan kompilasi biner multi-OS. \\
+28 & HTTP 429 & Kode status protokol HTTP (\textit{Too Many Requests}) yang menandakan batas kuota laju permintaan terlampaui dan memicu \textit{failover} \textit{router} Lontar. \\
 \end{longtable}
 \endgroup

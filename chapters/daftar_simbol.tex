@@ -14,12 +14,12 @@ Seluruh notasi grafis diagram alir (\textit{flowchart}) dan diagram relasi entit
 \renewcommand{\arraystretch}{1.25}
 \begin{longtable}{c l p{8.1cm}}
 \toprule
-\textbf{Simbol} & \textbf{Nama Simbol} & \textbf{Keterangan Fungsi dalam Sistem} \\
+Simbol & Nama Simbol & Keterangan Fungsi dalam Sistem \\
 \midrule
 \endfirsthead
 \multicolumn{3}{@{}l}{\normalsize Daftar Simbol (Lanjutan)} \\
 \toprule
-\textbf{Simbol} & \textbf{Nama Simbol} & \textbf{Keterangan Fungsi dalam Sistem} \\
+Simbol & Nama Simbol & Keterangan Fungsi dalam Sistem \\
 \midrule
 \endhead
 \bottomrule
@@ -29,10 +29,10 @@ Seluruh notasi grafis diagram alir (\textit{flowchart}) dan diagram relasi entit
 & Terminator & Menunjukkan titik awal dimulainya suatu alur proses atau titik berakhirnya eksekusi fungsi pada sistem. \\
 
 \tikz[baseline=-0.5ex]{\node[draw,rectangle,minimum width=1.6cm,minimum height=0.55cm,font=\scriptsize]{Proses};}
-& Process & Menyatakan langkah pengolahan data, penghitungan hash SHA-256, perutean API, enkripsi kriptografi, atau operasi CRUD. \\
+& Process & Menyatakan langkah pengolahan data, penghitungan \textit{hash} SHA-256, perutean API, enkripsi kriptografi, atau operasi CRUD. \\
 
 \tikz[baseline=-0.5ex]{\node[draw,diamond,aspect=2.2,minimum width=1.4cm,inner sep=1pt,font=\scriptsize]{Kondisi};}
-& Decision & Menyatakan titik percabangan logika biner (\textit{true/false}), seperti deteksi galat HTTP 429, kecocokan hash, atau persetujuan HITL. \\
+& Decision & Menyatakan titik percabangan logika biner (\textit{true/false}), seperti deteksi galat HTTP 429, kecocokan \textit{hash}, atau persetujuan HITL. \\
 
 \tikz[baseline=-0.5ex]{\node[draw,trapezium,trapezium left angle=70,trapezium right angle=110,minimum width=1.4cm,minimum height=0.5cm,font=\scriptsize]{I/O};}
 & Input / Output & Menyatakan masukan perintah pengguna, pembacaan berkas lokal, pembacaan kode QR, atau tampilan keluaran ke terminal. \\
@@ -44,7 +44,7 @@ Seluruh notasi grafis diagram alir (\textit{flowchart}) dan diagram relasi entit
 & Garis Alir & Menunjukkan arah urutan perpindahan kendali maupun aliran data antarblok proses pada diagram alir. \\
 
 \tikz[baseline=-0.5ex]{\draw[-{Stealth[length=2.2mm]},thick,dashed] (0,0) -- (1.4,0);}
-& Alur Opsional / Audit & Menunjukkan relasi logis non-kaskade atau aliran pencatatan audit pengujian secara asinkron. \\
+& Alur Opsional / Audit & Menunjukkan relasi logis non-berjenjang atau aliran pencatatan audit pengujian secara asinkron. \\
 
 \tikz[baseline=-0.5ex]{\node[draw,cylinder,shape border rotate=90,aspect=0.25,minimum width=1.2cm,minimum height=0.65cm,font=\scriptsize]{SQLite};}
 & Basis Data & Menyatakan media penyimpanan persisten basis data relasional SQLite maupun berkas konfigurasi lokal. \\

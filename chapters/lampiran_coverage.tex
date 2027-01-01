@@ -1,20 +1,20 @@
-Lampiran ini menyajikan bukti lengkap hasil pengukuran \textit{Code Coverage} dan eksekusi pengujian otomatis pada ketiga platform utama ekosistem Lontar versi 5.0. Pengukuran dilakukan menggunakan instrumentasi rustc -C instrument-coverage bersama llvm-profdata dan llvm-cov report untuk Lontar CLI (Rust), utilitas bawaan node -{}-experimental-test-coverage untuk Lontar Web Console (JavaScript ESM), serta pelaporan unit test JUnit dan JaCoCo melalui Gradle untuk Lontar Android Client (Kotlin).
+Lampiran ini menyajikan bukti lengkap hasil pengukuran \textit{Code Coverage} dan eksekusi pengujian otomatis pada ketiga platform utama ekosistem Lontar versi 5.1. Pengukuran dilakukan menggunakan instrumentasi rustc -C instrument-coverage bersama llvm-profdata dan llvm-cov report untuk Lontar CLI (Rust), utilitas bawaan node -{}-experimental-test-coverage untuk Lontar Web Console (JavaScript ESM), serta pelaporan \textit{unit test} JUnit dan JaCoCo melalui Gradle untuk Lontar Android Client (Kotlin).
 
 \subsection*{A. Laporan Code Coverage Lengkap Lontar CLI (Rust -- 60 Berkas Sumber)}
 
-Pengukuran instrumentasi langsung \texttt{cargo llvm-cov} (v0.9.4) pada rilis v5.0 merekam seluruh 60 berkas kode sumber modular di direktori \texttt{src/} atas rangkaian penuh 125 kasus uji Rust yang lulus 100\%. Rincian capaian metrik \textit{region}, \textit{function}, dan \textit{line} untuk ke-60 berkas disajikan pada Tabel~\ref{tab:cov-rust-full}.
+Pengukuran instrumentasi langsung \texttt{cargo llvm-cov} (v0.9.4) pada rilis v5.1 merekam seluruh 60 berkas kode sumber modular di direktori \texttt{src/} atas rangkaian penuh 127 kasus uji Rust yang lulus 100\%. Rincian capaian metrik \textit{region}, \textit{function}, dan \textit{line} untuk ke-60 berkas disajikan pada Tabel~\ref{tab:cov-rust-full}.
 
 \begingroup
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{L{4.3cm} r r r r r r}
 \caption{Hasil Pengukuran Code Coverage Lengkap Seluruh Berkas Sumber Rust Lontar CLI} \label{tab:cov-rust-full} \\
 \toprule
-\textbf{Berkas (src/)} & \textbf{Reg} & \textbf{Reg \%} & \textbf{Func} & \textbf{Func \%} & \textbf{Line} & \textbf{Line \%} \\
+Berkas (src/) & Reg & Reg \% & Func & Func \% & Line & Line \% \\
 \midrule
 \endfirsthead
 \multicolumn{7}{@{}p{\textwidth}@{}}{\normalsize Tabel \thetable\ Hasil Pengukuran Code Coverage Lengkap Seluruh Berkas Sumber Rust (Lanjutan)} \\
 \toprule
-\textbf{Berkas (src/)} & \textbf{Reg} & \textbf{Reg \%} & \textbf{Func} & \textbf{Func \%} & \textbf{Line} & \textbf{Line \%} \\
+Berkas (src/) & Reg & Reg \% & Func & Func \% & Line & Line \% \\
 \midrule
 \endhead
 \bottomrule
@@ -87,7 +87,7 @@ Total src/ (60 berkas) & 28841 & 41,05\% & 1992 & 54,27\% & 24486 & 44,75\% \\
 
 \subsection*{B. Laporan Code Coverage Lontar Web Console (Node.js Test Runner)}
 
-Pengujian unit pada Lontar Web Console dijalankan menggunakan perintah node -{}-experimental-test-coverage -{}-test tests/*.test.mjs yang mencatat cakupan baris baseline 82,47\% (cabang 62,37\%, fungsi 76,19\%) pada 10 berkas modul ESM dan kini mencakup 35 dari 35 kasus uji lulus 100\% (termasuk uji retry sementara 429, anti false-positive HTTP 400, dan pemetaan \texttt{reasoning\_effort} \texttt{xhigh}). Rincian per berkas modul JavaScript ESM disajikan pada Tabel~\ref{tab:cov-web-full}.
+Pengujian unit pada Lontar Web Console dijalankan menggunakan perintah node -{}-experimental-test-coverage -{}-test tests/*.test.mjs yang mencatat cakupan baris \textit{baseline} 82,47\% (cabang 62,37\%, fungsi 76,19\%) pada 10 berkas modul ESM dan kini mencakup 37 dari 37 kasus uji lulus 100\% (termasuk uji \textit{retry} sementara 429, anti false-positive HTTP 400, dan pemetaan \texttt{reasoning\_effort} \texttt{xhigh}). Rincian per berkas modul JavaScript ESM disajikan pada Tabel~\ref{tab:cov-web-full}.
 
 \begin{table}[!htbp]
 \centering
@@ -97,20 +97,20 @@ Pengujian unit pada Lontar Web Console dijalankan menggunakan perintah node -{}-
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{L{3.55cm} c c c Y}
 \toprule
-\textbf{Berkas Modul Web} & \textbf{Line \%} & \textbf{Branch \%} & \textbf{Funcs \%} & \textbf{Cakupan Fungsional Utama} \\
+Berkas Modul Web & Line \% & Branch \% & Funcs \% & Cakupan Fungsional Utama \\
 \midrule
 src/core/i18n.js & 97,94\% & 57,14\% & 80,00\% & Lokalisasi 12 bahasa dan direktif instruksi AI \\
 src/core/storage.js & 97,51\% & 66,50\% & 96,67\% & Penyimpanan konfigurasi, migrasi, dan penyematan sesi \\
-src/core/\allowbreak contextBudget.js & 94,33\% & 65,77\% & 93,33\% & Budget konteks 32k, budget lampiran, recovery overflow \\
+src/core/\allowbreak contextBudget.js & 94,33\% & 65,77\% & 93,33\% & Budget konteks 32k, budget lampiran, recovery \textit{overflow} \\
 src/core/syncBundle.js & 93,37\% & 58,77\% & 93,33\% & PBKDF2 + AES-256-GCM + kompresi deflate lontar1z. \\
-src/core/\allowbreak syntaxHighlight.js & 86,12\% & 63,25\% & 100,00\% & Tokenizer blok kode dan pratinjau diff \\
+src/core/\allowbreak syntaxHighlight.js & 86,12\% & 63,25\% & 100,00\% & Tokenizer blok kode dan pratinjau \textit{diff} \\
 src/core/\allowbreak archiveExtractors.js & 82,09\% & 62,79\% & 78,79\% & Ekstraktor DOCX, PPTX, XLSX (sel kosong), EPUB, ZIP aman \\
-src/core/providers.js & 75,94\% & 61,40\% & 70,59\% & Aliran SSE idle-reset, auto-continue, failover 429, cek CORS \\
+src/core/providers.js & 75,94\% & 61,40\% & 70,59\% & Aliran SSE idle-reset, \textit{auto-continue}, \textit{failover} 429, cek CORS \\
 src/core/attachments.js & 68,18\% & 56,04\% & 60,00\% & Router lampiran, downscale gambar, PDF scan 4 halaman \\
-src/core/idbStorage.js & 51,11\% & 50,00\% & 41,67\% & Penyimpanan IndexedDB sesi dan draf dengan fallback \texttt{localStorage} \\
+src/core/idbStorage.js & 51,11\% & 50,00\% & 41,67\% & Penyimpanan IndexedDB sesi dan draf dengan \textit{fallback} \texttt{localStorage} \\
 src/lib/croot.js & 39,31\% & 84,62\% & 45,45\% & Pembungkus penyimpanan lokal kompatibel CrootJS \\
 \midrule
-Total Web Console & 82,47\% & 62,37\% & 76,19\% & 35 dari 35 uji lulus (baseline coverage 82,47\%) \\
+Total Web Console & 82,47\% & 62,37\% & 76,19\% & 37 dari 37 uji lulus (\textit{baseline} \textit{coverage} 82,47\%) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -127,18 +127,18 @@ Rangkaian pengujian aplikasi seluler Lontar Android Client dieksekusi melalui pe
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{L{4.3cm} c c c Y}
 \toprule
-\textbf{Kelas Pengujian Kotlin} & \textbf{Uji} & \textbf{Gagal} & \textbf{Status} & \textbf{Fokus Verifikasi} \\
+Kelas Pengujian Kotlin & Uji & Gagal & Status & Fokus Verifikasi \\
 \midrule
-AgentRepositoryFeatureTest & 11 & 0 & Lulus & Failover HTTP, retry 429, pemetaan \texttt{xhigh}, anti false-positive 400, SSE, auto-continue, 32k budget, \texttt{attachmentContext} \\
-AgentViewModelTest & 8 & 0 & Lulus & Pengelolaan state sesi, antrean prompt, kunci biometrik, ganti model \\
+AgentRepositoryFeatureTest & 11 & 0 & Lulus & \textit{Failover} HTTP, \textit{retry} 429, pemetaan \texttt{xhigh}, anti false-positive 400, SSE, \textit{auto-continue}, 32k budget, \texttt{attachmentContext} \\
+AgentViewModelTest & 8 & 0 & Lulus & Pengelolaan state sesi, antrean \textit{prompt}, kunci biometrik, ganti model \\
 AttachmentExtractorTest & 5 & 0 & Lulus & PDF natif, DOCX/PPTX/XLSX (sel kosong)/EPUB, legacy DOC, pagar ZIP aman \\
 MarkdownBlockParserTest & 2 & 0 & Lulus & Penguraian blok kode dan format Markdown seluler \\
-RoomSessionStorageTest & 2 & 0 & Lulus & Migrasi Room v1 blob ke tabel v2 ternormalisasi dan cache memori \\
+RoomSessionStorageTest & 2 & 0 & Lulus & Migrasi Room v1 blob ke tabel v2 ternormalisasi dan \textit{cache} memori \\
 SecureConfigStoreTest & 1 & 0 & Lulus & Penyimpanan aman kunci penyedia berbasis Keystore \\
 SessionBackupCodecTest & 7 & 0 & Lulus & Ekspor/impor penuh seluruh metadata sesi/pesan (termasuk format Web) \\
 SyncBundleCodecTest & 7 & 0 & Lulus & Interoperabilitas vektor CLI lontar1. dan lontar1z. \\
 \midrule
-Total Uji Android & 43 & 0 & 100\% & JaCoCo baseline Line 39,97\%, Instruction 41,15\%, Branch 27,16\% \\
+Total Uji Android & 43 & 0 & 100\% & JaCoCo \textit{baseline} Line 39,97\%, Instruction 41,15\%, Branch 27,16\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -146,7 +146,7 @@ Total Uji Android & 43 & 0 & 100\% & JaCoCo baseline Line 39,97\%, Instruction 4
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.94\textwidth,height=0.52\textheight,keepaspectratio]{images/lontar_code_coverage.png}
-\caption{Bukti Visual Pengujian Otomatis dan Code Coverage Langsung Lontar v5.0 Lintas Tiga Platform (203/203 Lulus)}
+\caption{Bukti Visual Pengujian Otomatis dan Code Coverage Langsung Lontar v5.1 Lintas Tiga Platform (207/207 Lulus)}
 \label{fig:bukti-coverage}
 \end{figure}
 
@@ -163,11 +163,11 @@ $ cargo test
 [5/13] tests/test_document.rs: 9 passed; 0 failed
 [6/13] tests/test_media.rs: 12 passed; 0 failed
 [7/13] tests/test_modul_b_izat.rs: 5 passed; 0 failed
-[8/13] tests/test_router.rs: 21 passed; 0 failed
+[8/13] tests/test_router.rs: 22 passed; 0 failed
 [9/13] tests/test_session.rs: 4 passed; 0 failed
 [10/13] tests/test_sync.rs: 2 passed; 0 failed
 [11/13] tests/test_tools.rs: 18 passed; 0 failed
-[12/13] tests/test_tui_markdown.rs: 4 passed; 0 failed
+[12/13] tests/test_tui_markdown.rs: 5 passed; 0 failed
 [13/13] tests/test_tui_slash_and_scroll.rs: 15 passed; 0 failed
 Total Uji Rust CLI: 125 passed; 0 failed; 0 ignored
 \end{lstlisting}

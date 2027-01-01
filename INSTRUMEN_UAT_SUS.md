@@ -1,6 +1,6 @@
-# Instrumen Uji Penerimaan Pengguna (UAT) & System Usability Scale (SUS) — Lontar v5.0
+# Instrumen Uji Penerimaan Pengguna (UAT) & System Usability Scale (SUS) — Lontar v5.1
 
-Panduan singkat ini dirancang untuk pengujian kebergunaan (*task-based usability study*) ekosistem Lontar v5.0 terhadap minimal **10–15 responden** (mahasiswa/developer di luar tim pengembang). Kombinasi **UAT (Task Completion + Waktu)** dan **SUS (10 butir standar Brooke, 1996)** jauh lebih kuat secara metodologis dibanding kuesioner pendapat tanpa praktik langsung.
+Panduan singkat ini dirancang untuk pengujian kebergunaan (*task-based usability study*) ekosistem Lontar v5.1 terhadap minimal **10–15 responden** (mahasiswa/developer di luar tim pengembang). Kombinasi **UAT (Task Completion + Waktu)** dan **SUS (10 butir standar Brooke, 1996)** jauh lebih kuat secara metodologis dibanding kuesioner pendapat tanpa praktik langsung.
 
 ---
 

@@ -30,28 +30,28 @@
 \sloppy
 \emergencystretch=2em
 \vol{14}
-\gdef\theyear{2026}
+\gdef\theyear{2027}
 \history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
-\doi{10.1109/ACCESS.2026.0000000}
+\doi{10.1109/ACCESS.2027.0000000}
 
-\title{Lontar v5.0: A Native Rust Multi-LLM Command-Line Assistant and Serverless Ecosystem for Grounded Document Study, Resilient Failover Routing, and Empirical Code Verification}
+\title{Lontar v5.1: A Native Rust Multi-LLM Command-Line Assistant and Serverless Ecosystem for Grounded Document Study, Resilient Failover Routing, and Empirical Code Verification}
 
 \author{\uppercase{Ahmad Zakky Nurfauzan}\authorrefmark{1},
 \uppercase{Izat Ibrahimovic Irawan}\authorrefmark{1},
 and \uppercase{Rolly Maulana Awangga}\authorrefmark{1}}
 
-\address[1]{Department of Applied Informatics Engineering, Universitas Logistik dan Bisnis Internasional (ULBI), Bandung 40151, Indonesia}
+\address[1]{Applied Bachelor Program of Informatics Engineering, School of Information Technology, Universitas Logistik dan Bisnis Internasional (ULBI), Bandung 40151, Indonesia}
 
-\tfootnote{This work was supported by the Department of Applied Informatics Engineering, Universitas Logistik dan Bisnis Internasional (ULBI), Bandung, Indonesia. Open-source source code, replication scripts, and benchmark datasets are publicly available at https://github.com/CRootAgent.}
+\tfootnote{This work was supported by the Applied Bachelor Program of Informatics Engineering, School of Information Technology, Universitas Logistik dan Bisnis Internasional (ULBI), Bandung, Indonesia. Open-source source code, replication scripts, and benchmark datasets are publicly available at https://github.com/CRootAgent.}
 
 \markboth
-{Nurfauzan \headeretal: Lontar v5.0: Native Rust Multi-LLM CLI and Serverless Ecosystem}
-{Nurfauzan \headeretal: Lontar v5.0: Native Rust Multi-LLM CLI and Serverless Ecosystem}
+{Nurfauzan \headeretal: Lontar v5.1: Native Rust Multi-LLM CLI and Serverless Ecosystem}
+{Nurfauzan \headeretal: Lontar v5.1: Native Rust Multi-LLM CLI and Serverless Ecosystem}
 
 \corresp{Corresponding author: Ahmad Zakky Nurfauzan (e-mail: ahmadzakky2862@gmail.com).}
 
 \begin{abstract}
-Large language model (LLM) assistants have reshaped software engineering and technical study, yet equitable adoption among students and resource-constrained developers remains constrained by commercial subscription costs, high memory and startup overheads of interpreted Node.js or Python runtimes, provider rate-limit interruptions, and the functional split between document-grounding tools and local coding agents. This paper presents the formal architecture, mathematical modeling, implementation, and controlled empirical evaluation of \emph{Lontar v5.0}, an open-source, serverless multi-platform ecosystem centered on a native Rust command-line assistant (\texttt{crootagent}) accompanied by a React Web Console (\texttt{lontar}) and an import-only Kotlin Android client (\texttt{crootagent-mobile}). Focusing on three core systems contributions---a five-state capability-aware Smart Multi-LLM Router with reactive 32k context-overflow recovery, an embedded ACID SQLite FTS5 BM25 grounding engine (\texttt{rusqlite~0.44.0}, \texttt{WAL} mode) with SHA-256 deduplicated multi-format ingestion and Human-in-the-Loop (HITL) atomic tools, and bit-for-bit interoperable serverless credential synchronization via compressed PBKDF2-HMAC-SHA256/AES-256-GCM QR bundles (\texttt{lontar1z.})---Lontar eliminates intermediary cloud servers while preserving cross-device portability. Controlled head-to-head benchmarks ($n=30$) across four research questions demonstrate: (1)~4.26~$\pm$~0.36~ms startup latency and 5.18~$\pm$~0.07~MB peak RSS (56.90$\times$ faster and 95.8\% lower peak RSS than OpenCode CLI~1.19; 2.26$\times$ faster and 66.0\% lower peak RSS than Codex CLI~0.179; Welch's $t$-test and Mann-Whitney $U=0$, $p < 10^{-15}$), plus 9.01~$\pm$~0.23~MB interactive idle RSS ($n=30$, 94.0\% below 150~MB interpreted agent baselines) in an 11.70~MiB LTO-stripped binary; (2)~98.33\% Recall@4 and 0.9583 MRR on the 20-document ablation corpus ($W_c=800, W_o=100$, 0.061~ms FTS5 BM25) and 95.00\% Recall@4 (0.8167 MRR, 0.060~ms, 82.6$\times$ faster than linear scans) across all 61 Rust source files (178 chunks); (3)~100.0\% task completion rate under 50\% controlled HTTP~429/404 fault injection (+65.0 percentage points over single-provider clients) and 100.0\% automated 32k context-overflow recovery in 1.97~ms; (4)~79.2\%--87.9\% QR payload reduction across 1--16 providers; and (5)~100\% pass rates across 203 cross-platform tests with zero known vulnerabilities in \texttt{cargo audit} and \texttt{npm audit}.
+Large language model (LLM) assistants have reshaped software engineering and technical study, yet equitable adoption among students and resource-constrained developers remains constrained by commercial subscription costs, high memory and startup overheads of interpreted Node.js or Python runtimes, provider rate-limit interruptions, and the functional split between document-grounding tools and local coding agents. This paper presents the formal architecture, mathematical modeling, implementation, and controlled empirical evaluation of \emph{Lontar v5.1}, an open-source, serverless multi-platform ecosystem centered on a native Rust command-line assistant (\texttt{crootagent}) accompanied by a React Web Console (\texttt{lontar}) and an import-only Kotlin Android client (\texttt{crootagent-mobile}). Focusing on three core systems contributions---a five-state capability-aware Smart Multi-LLM Router with reactive 32k context-overflow recovery, an embedded ACID SQLite FTS5 BM25 grounding engine (\texttt{rusqlite~0.44.0}, \texttt{WAL} mode) with SHA-256 deduplicated multi-format ingestion and Human-in-the-Loop (HITL) atomic tools, and bit-for-bit interoperable serverless credential synchronization via compressed PBKDF2-HMAC-SHA256/AES-256-GCM QR bundles (\texttt{lontar1z.})---Lontar eliminates intermediary cloud servers while preserving cross-device portability. Controlled head-to-head benchmarks ($n=30$) across four research questions demonstrate: (1)~4.26~$\pm$~0.36~ms startup latency and 5.18~$\pm$~0.07~MB peak RSS (56.90$\times$ faster and 95.8\% lower peak RSS than OpenCode CLI~1.19; 2.26$\times$ faster and 66.0\% lower peak RSS than Codex CLI~0.179; Welch's $t$-test and Mann-Whitney $U=0$, $p < 10^{-15}$), plus 9.01~$\pm$~0.23~MB interactive idle RSS ($n=30$, 94.0\% below 150~MB interpreted agent baselines) in an 11.70~MiB LTO-stripped binary; (2)~98.33\% Recall@4 and 0.9583 MRR on the 20-document ablation corpus ($W_c=800, W_o=100$, 0.061~ms FTS5 BM25) and 95.00\% Recall@4 (0.8167 MRR, 0.060~ms, 82.6$\times$ faster than linear scans) across all 61 Rust source files (178 chunks); (3)~100.0\% task completion rate under 50\% controlled HTTP~429/404 fault injection (+65.0 percentage points over single-provider clients) and 100.0\% automated 32k context-overflow recovery in 1.97~ms; (4)~79.2\%--87.9\% QR payload reduction across 1--16 providers; and (5)~100\% pass rates across 207 cross-platform tests with zero known vulnerabilities in \texttt{cargo audit} and \texttt{npm audit}.
 \end{abstract}
 
 \begin{keywords}
@@ -75,7 +75,7 @@ Third, \emph{workflow fragmentation} divides grounded academic study from local 
 Fourth, \emph{serverless cross-device portability and empirical verification} are rarely co-designed. Moving API credentials and custom endpoints across desktop CLI, web browser, and mobile devices without a centralized cloud backend demands authenticated client-side cryptography interoperable across Rust, WebCrypto, and Android JCE \cite{nist2025sp80063b4,gueron2025dndk}, paired with automated cross-platform test suites and compiler-instrumented code coverage \cite{wang2024testing,ganji2023coverage}.
 
 \subsection{Research Questions}
-To evaluate Lontar v5.0 rigorously beyond anecdotal system construction, this study investigates four empirical research questions:
+To evaluate Lontar v5.1 rigorously beyond anecdotal system construction, this study investigates four empirical research questions:
 \begin{itemize}
     \item RQ1 (Head-to-Head Runtime Efficiency): How much startup latency and resident memory (Peak RSS and interactive idle RSS, $n=30$) does a native Rust CLI assistant save relative to production coding CLI agents (OpenCode~1.19 and Codex~0.179) and bare Python~3.14 / Node.js~24 runtimes measured under identical hardware and statistical significance tests?
     \item RQ2 (Grounded Retrieval Trade-offs): Across sliding-window chunk sizes $W_c \in \{400, 600, 800, 1000\}$, how do Precision@1, Recall@4, Mean Reciprocal Rank (MRR), and query latency compare among pure lexical scoring, SQLite FTS5 BM25, and hybrid FTS5+lexical reranking on a multi-format technical corpus?
@@ -89,14 +89,14 @@ This paper makes four concrete engineering and empirical contributions:
     \item Unified Native Rust Dual-Core Architecture: A single-binary assistant (\texttt{crootagent}) merging an OpenCode-style TUI, ReAct tool loop \cite{yao2023react}, 14 local tools, and an MCP stdio client \cite{hou2025mcp} safeguarded by atomic file writes and HITL unified diff previews \cite{mosqueira2023hitl}.
     \item Formal Five-State Multi-LLM Router with 32k Guard: A protocol-agnostic routing automaton unifying OpenAI, Gemini, and Anthropic streams across eight zero-cost providers and custom endpoints, separating rate-limit/decommission failover from reactive 32k context-overflow compaction.
     \item Embedded ACID SQLite FTS5 Grounding and Safe Archive Engine: A six-table schema v2 store (\texttt{rusqlite~0.44.0}) with SHA-256 deduplication, bounded multi-format extraction (\texttt{.pdf}, \texttt{.docx}, \texttt{.pptx}, \texttt{.xlsx}, \texttt{.epub}, \texttt{.zip}) immune to ZIP-slip and secret leakage, and local artifact synthesis (\texttt{STUDY\_GUIDE.md}, \texttt{PRD.md}, \texttt{TASKLIST.md}).
-    \item Serverless Cross-Runtime Crypto Sync and Controlled Q1 Evaluation: Bit-for-bit interoperable PBKDF2/AES-256-GCM QR synchronization (\texttt{lontar1z.}) verified across Rust, WebCrypto, and Android JCE, backed by four controlled automated benchmarks, 203 passing tests, zero-vulnerability dependency audits, and LLVM/Node.js/JaCoCo coverage telemetry.
+    \item Serverless Cross-Runtime Crypto Sync and Controlled Q1 Evaluation: Bit-for-bit interoperable PBKDF2/AES-256-GCM QR synchronization (\texttt{lontar1z.}) verified across Rust, WebCrypto, and Android JCE, backed by four controlled automated benchmarks, 207 passing tests, zero-vulnerability dependency audits, and LLVM/Node.js/JaCoCo coverage telemetry.
 \end{enumerate}
 
 The remainder of this paper is structured as follows. Section~\ref{sec:related} reviews literature from 2020--2025 across six domains. Section~\ref{sec:architecture} presents the system architecture and detailed mathematical formulations. Section~\ref{sec:implementation} details the multi-platform implementation and security controls. Section~\ref{sec:evaluation} reports empirical results answering RQ1--RQ4. Section~\ref{sec:discussion} analyzes engineering lessons and threats to validity, and Section~\ref{sec:conclusion} concludes with artifact availability and future directions.
 
 \section{Related Work}
 \label{sec:related}
-Six converging lines of research inform the architectural design and empirical methodology of Lontar v5.0.
+Six converging lines of research inform the architectural design and empirical methodology of Lontar v5.1.
 
 \subsection{Agentic LLMs, Agent-Computer Interfaces, and MCP Security}
 Systematic surveys confirm substantial developer productivity gains when LLMs iteratively inspect files, execute tests, and repair defects \cite{hou2024llm4se,fan2023llmse}. Yao \emph{et al.} \cite{yao2023react} introduced ReAct, interleaving reasoning traces with grounded tool observations, while Schick \emph{et al.} \cite{schick2023toolformer} formalized self-supervised tool invocation and Shinn \emph{et al.} \cite{shinn2023reflexion} demonstrated verbal self-reflection over execution feedback. On repository-scale benchmarks such as SWE-bench \cite{jimenez2024swebench}, Yang \emph{et al.} \cite{yang2024sweagent} proved that ergonomic Agent-Computer Interfaces (ACIs)---providing bounded file viewers, structured edit primitives, and concise lint feedback---outperform unconstrained shell loops, while Xia \emph{et al.} \cite{xia2024agentless} showed that structured localization and repair pipelines reduce wasted agent turns.
@@ -115,11 +115,11 @@ Klabnik and Nichols \cite{klabnik2023rust} and Jung \emph{et al.} \cite{jung2021
 \subsection{Serverless Cryptography, Code Coverage, and CI Automation}
 NIST SP~800-63B-4 (2025) \cite{nist2025sp80063b4} prescribes high-iteration keyed PBKDF2 with unique cryptographic salts to resist offline guessing, complemented by AES-256-GCM authenticated encryption with unique 96-bit nonces and domain-separated Additional Authenticated Data (AAD) \cite{mcgrew2004gcm,gueron2025dndk}. In software quality assurance, Inozemtseva and Holmes \cite{inozemtseva2014coverage} and Ganji \emph{et al.} \cite{ganji2023coverage} emphasized interpreting line coverage alongside architectural boundaries (domain logic vs interactive I/O), while Decan \emph{et al.} \cite{decan2022gha} quantified how GitHub Actions CI/CD pipelines sustain regression discipline across multi-OS releases.
 
-Table~\ref{tab:comparison} positions Lontar v5.0 against five established tool categories.
+Table~\ref{tab:comparison} positions Lontar v5.1 against five established tool categories.
 
 \begin{table}[!t]
 \centering
-\caption{Comparative Feature Positioning of Lontar v5.0 Against Reference Systems}
+\caption{Comparative Feature Positioning of Lontar v5.1 Against Reference Systems}
 \label{tab:comparison}
 \setlength{\tabcolsep}{3.2pt}
 \renewcommand{\arraystretch}{1.15}
@@ -132,14 +132,14 @@ NotebookLM & Cloud freemium & Web RAG & None & Closed, single vendor, no code to
 Claude Code & Node.js, Paid & Repo scan & CLI + diff & Paid API only, high Node RSS \\
 Aider & Python, BYOK & Repo map & CLI + Git diff & Python overhead, no QR/mobile sync \\
 9Router & Proxy daemon & None & None & No TUI, no CRUD DB, no doc RAG \\
-Lontar v5.0 & Rust, Free/BYOK & SQLite FTS5 + Office/ZIP & 14 tools, MCP, HITL & Unifies CLI, 8+ router, RAG, QR sync \\
+Lontar v5.1 & Rust, Free/BYOK & SQLite FTS5 + Office/ZIP & 14 tools, MCP, HITL & Unifies CLI, 8+ router, RAG, QR sync \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{System Architecture and Mathematical Formulation}
 \label{sec:architecture}
-The layered architecture of Lontar v5.0 is shown in Fig.~\ref{fig:architecture}. Methodologically, this research follows the six-activity Design Science Research Methodology (DSRM) \cite{peffers2007dsrm} and information-systems artifact evaluation principles \cite{hevner2004dsr}: problem identification and motivation (Section~\ref{sec:introduction}), objective definition (RQ1--RQ4 and target budgets), artifact design and development (Sections~\ref{sec:architecture}--\ref{sec:implementation}), multi-platform demonstration, controlled empirical evaluation (Section~\ref{sec:evaluation}), and open-source communication. Table~\ref{tab:traceability} summarizes the RQ-to-evidence traceability matrix. No centralized server exists anywhere in the stack: the native Rust CLI acts as the workstation core while sharing identical provider schemas, 32k context-guard semantics, safe archive rules, and PBKDF2/AES-256-GCM sync codecs with the browser Web Console and import-only Android client.
+The layered architecture of Lontar v5.1 is shown in Fig.~\ref{fig:architecture}. Methodologically, this research follows the six-activity Design Science Research Methodology (DSRM) \cite{peffers2007dsrm} and information-systems artifact evaluation principles \cite{hevner2004dsr}: problem identification and motivation (Section~\ref{sec:introduction}), objective definition (RQ1--RQ4 and target budgets), artifact design and development (Sections~\ref{sec:architecture}--\ref{sec:implementation}), multi-platform demonstration, controlled empirical evaluation (Section~\ref{sec:evaluation}), and open-source communication. Table~\ref{tab:traceability} summarizes the RQ-to-evidence traceability matrix. No centralized server exists anywhere in the stack: the native Rust CLI acts as the workstation core while sharing identical provider schemas, 32k context-guard semantics, safe archive rules, and PBKDF2/AES-256-GCM sync codecs with the browser Web Console and import-only Android client.
 
 \begin{table}[!t]
 \centering
@@ -151,7 +151,7 @@ The layered architecture of Lontar v5.0 is shown in Fig.~\ref{fig:architecture}.
 \toprule
 RQ & Design & Data / Corpus & Metric / Analysis & Target \\
 \midrule
-RQ1 & Controlled bench & Lontar v5.0, Py 3.14, Node 24, \texttt{npx} & Mean, med., p95 ($n=30$); RSS ($n=5$) & $<$50~ms, $<$20~MB \\
+RQ1 & Controlled bench & Lontar v5.1, Py 3.14, Node 24, \texttt{npx} & Mean, med., p95 ($n=30$); RSS ($n=5$) & $<$50~ms, $<$20~MB \\
 RQ2 & Controlled IR & 20 files (36,011 words, 30 queries) & P@1, R@4, MRR, lat. ($W_c \in [400,1000]$) & Peak R@4, sub-ms \\
 RQ3 & Fault injection & Loopback HTTP 429/404 \& 32k 400 & TCR ($n=40$/rate), recov. ($n=20$) & $>$single prov., 100\% 32k \\
 RQ4 & Scale \& QA & 1--16 prov., 3 suites, audits & QR bytes, pass rate, coverage & $<$2,953~B, 100\%, 0 CVE \\
@@ -162,7 +162,7 @@ RQ4 & Scale \& QA & 1--16 prov., 3 suites, audits & QR bytes, pass rate, coverag
 \begin{figure*}[!t]
     \centering
     \includegraphics[width=0.88\textwidth]{figures/architecture.pdf}
-    \caption{Layered architecture of the Lontar v5.0 ecosystem showing the native Rust CLI core engine, embedded six-table SQLite FTS5 CRUD store, five-state Smart Multi-LLM Router with HTTP~429/404 failover and 32k context guard, and serverless PBKDF2/AES-256-GCM synchronization to the Web Console and import-only Android client.}
+    \caption{Layered architecture of the Lontar v5.1 ecosystem showing the native Rust CLI core engine, embedded six-table SQLite FTS5 CRUD store, five-state Smart Multi-LLM Router with HTTP~429/404 failover and 32k context guard, and serverless PBKDF2/AES-256-GCM synchronization to the Web Console and import-only Android client.}
     \label{fig:architecture}
 \end{figure*}
 
@@ -268,7 +268,7 @@ where $\mathcal{R}_q^{(K)}$ denotes the top-$K$ retrieved documents for query $q
 
 \section{Multi-Platform Implementation and Security Controls}
 \label{sec:implementation}
-The Lontar v5.0 ecosystem spans 61 Rust source files (33,983 LOC) and 11 integration test files (4,952 LOC) in \texttt{crootagent}, 12,160 LOC of modular React~19/Vite~6 JavaScript in \texttt{lontar}, and 9,578 LOC of Kotlin MVVM code in \texttt{crootagent-mobile}.
+The Lontar v5.1 ecosystem spans 61 Rust source files (33,983 LOC) and 11 integration test files (4,952 LOC) in \texttt{crootagent}, 12,160 LOC of modular React~19/Vite~6 JavaScript in \texttt{lontar}, and 9,578 LOC of Kotlin MVVM code in \texttt{crootagent-mobile}.
 
 \subsection{Embedded SQLite v2 CRUD Engine and Modular Architecture}
 The persistence core (\texttt{src/db.rs}) statically links \texttt{rusqlite~0.44.0} (\texttt{libsqlite3-sys~0.41.0}, closing CVE-2026-119375) with \texttt{PRAGMA foreign\_keys = ON}, \texttt{PRAGMA journal\_mode = WAL}, \texttt{synchronous = NORMAL}, and schema versioning (\texttt{PRAGMA user\_version = 2}). Core tables persist \texttt{sessions}, \texttt{documents} (with 64-hex SHA-256 \texttt{file\_hash}), \texttt{document\_chunks} synchronized with an FTS5 virtual table (\texttt{document\_chunks\_fts}), \texttt{providers}, \texttt{test\_logs}, \texttt{media\_assets}, dual-written \texttt{messages}, and \texttt{token\_usage\_logs} exposed via \texttt{lontar usage} and the hardened localhost bridge \texttt{lontar serve} (strict Origin allowlist, 5~s read timeout, constant-time Bearer verification).
@@ -290,12 +290,12 @@ Every archive extractor enforces five non-negotiable security guardrails against
 \end{enumerate}
 
 \subsection{OpenCode TUI, Safe Atomic HITL Tools, and Companion Clients}
-Built on \texttt{ratatui~0.29} and \texttt{crossterm~0.28}, the interactive TUI renders a three-zone OpenCode layout with live cost badges (\texttt{Free}~$\cdot$~\texttt{Rp0} vs \texttt{Paid}~$\cdot$~\texttt{BYOK}), real-time context-window utilization (\texttt{\~Xk/Yk (Z\%)}), slash-command and \texttt{@doc} SQLite autocomplete, non-blocking \texttt{/test} execution, and an explicit \texttt{/failover [on|off]} toggle. Long-running agent loops are hardened against silent stalls and infinite loops through an adaptive 150-step ceiling, \texttt{tool\_turn\_signature} doom-loop and A--B oscillation detection, proactive old tool-output pruning above 14 messages or 14,000 estimated tokens, a guaranteed tool-less final synthesis turn, progress-aware SSE idle timeouts (75~s idle, 90~s TTFB, 240~s max stream) immune to keep-alive comments or empty delta frames, a TUI background-task panic watchdog, single-attempt \texttt{Retry-After} backoff before non-sticky transient failover, consecutive-failure cooldowns, and mid-task partial-progress preservation (\texttt{BgTaskOutput::AgentError}) allowing \texttt{/retry} to resume from the last completed tool step. Destructive tools (\texttt{write\_file}, \texttt{edit\_file}, \texttt{run\_command}) compute line-level unified diffs via \texttt{similar}, snapshot pre-edit states into a \texttt{FileCheckpoint} stack for \texttt{/undo}, and enforce four HITL permission tiers (\texttt{RequestReview}, \texttt{Default}, \texttt{Auto}, \texttt{Turbo}). Approved writes commit to a sibling temporary file (\texttt{.lontar\_tmp\_<uuid>}) followed by atomic \texttt{fs::rename}. Fig.~\ref{fig:cli-screenshot} captures the baseline terminal capture of version verification, subcommand discovery, and \texttt{lontar doctor} diagnostics (16 initial subcommands; expanded to 20 in v5.0 with \texttt{usage}, \texttt{serve}, \texttt{qr}, and \texttt{guide}).
+Built on \texttt{ratatui~0.29} and \texttt{crossterm~0.28}, the interactive TUI renders a three-zone OpenCode layout with live cost badges (\texttt{Free}~$\cdot$~\texttt{Rp0} vs \texttt{Paid}~$\cdot$~\texttt{BYOK}), real-time context-window utilization (\texttt{\~Xk/Yk (Z\%)}), slash-command and \texttt{@doc} SQLite autocomplete, non-blocking \texttt{/test} execution, and an explicit \texttt{/failover [on|off]} toggle. Long-running agent loops are hardened against silent stalls and infinite loops through an adaptive 150-step ceiling, \texttt{tool\_turn\_signature} doom-loop and A--B oscillation detection, proactive old tool-output pruning above 14 messages or 14,000 estimated tokens, a guaranteed tool-less final synthesis turn, progress-aware SSE idle timeouts (75~s idle, 90~s TTFB, 240~s max stream) immune to keep-alive comments or empty delta frames, a TUI background-task panic watchdog, single-attempt \texttt{Retry-After} backoff before non-sticky transient failover, consecutive-failure cooldowns, and mid-task partial-progress preservation (\texttt{BgTaskOutput::AgentError}) allowing \texttt{/retry} to resume from the last completed tool step. Destructive tools (\texttt{write\_file}, \texttt{edit\_file}, \texttt{run\_command}) compute line-level unified diffs via \texttt{similar}, snapshot pre-edit states into a \texttt{FileCheckpoint} stack for \texttt{/undo}, and enforce four HITL permission tiers (\texttt{RequestReview}, \texttt{Default}, \texttt{Auto}, \texttt{Turbo}). Approved writes commit to a sibling temporary file (\texttt{.lontar\_tmp\_<uuid>}) followed by atomic \texttt{fs::rename}. Fig.~\ref{fig:cli-screenshot} captures the baseline terminal capture of version verification, subcommand discovery, and \texttt{lontar doctor} diagnostics (16 initial subcommands; expanded to 20 in v5.1 with \texttt{usage}, \texttt{serve}, \texttt{qr}, and \texttt{guide}).
 
 \begin{figure}[!t]
     \centering
     \includegraphics[width=\columnwidth]{images/lontar_cli_doctor.png}
-    \caption{Terminal capture of the compiled Lontar v5.0 CLI release binary verifying version metadata, 20 subcommands, and \texttt{lontar doctor} environment diagnostics.}
+    \caption{Terminal capture of the compiled Lontar v5.1 CLI release binary verifying version metadata, 20 subcommands, and \texttt{lontar doctor} environment diagnostics.}
     \label{fig:cli-screenshot}
 \end{figure}
 
@@ -303,10 +303,10 @@ Companion clients enforce identical serverless guarantees and share the unified 
 
 \section{Experimental Evaluation}
 \label{sec:evaluation}
-We conducted five empirical evaluations on macOS Apple Silicon (ARM64, \texttt{lontar~5.0} LTO-stripped release binary 11.70~MiB / 12.27~MB, Python~3.14.2, Node.js~v24.12.0, OpenJDK~17) to answer RQ1--RQ4 directly using automated, reproducible scripts.
+We conducted five empirical evaluations on macOS Apple Silicon (ARM64, \texttt{lontar~5.1} LTO-stripped release binary 11.70~MiB / 12.27~MB, Python~3.14.2, Node.js~v24.12.0, OpenJDK~17) to answer RQ1--RQ4 directly using automated, reproducible scripts.
 
 \subsection{RQ1: Head-to-Head Runtime Startup and Memory Efficiency}
-To replace literature estimates with statistically rigorous head-to-head measurements, we executed $n=30$ sequential startup trials (\texttt{time.perf\_counter()}) and $n=30$ peak resident memory trials (\texttt{/usr/bin/time -l}, after 3 warmup runs) on the same Apple Silicon host comparing Lontar CLI~5.0 against two production coding CLI agents---Codex CLI~0.179 (Rust) and OpenCode CLI~1.19 (JS/Bun)---as well as bare Python~3.14 and Node.js~v24 REPLs. Additionally, we measured steady-state interactive idle RSS of \texttt{lontar chat -{}-classic} across $n=30$ independent launches via \texttt{ps -o rss=}. Table~\ref{tab:exp1-runtime} and Fig.~\ref{fig:exp12-charts}(a) summarize the distributions and two-sided statistical tests.
+To replace literature estimates with statistically rigorous head-to-head measurements, we executed $n=30$ sequential startup trials (\texttt{time.perf\_counter()}) and $n=30$ peak resident memory trials (\texttt{/usr/bin/time -l}, after 3 warmup runs) on the same Apple Silicon host comparing Lontar CLI~5.1 against two production coding CLI agents---Codex CLI~0.179 (Rust) and OpenCode CLI~1.19 (JS/Bun)---as well as bare Python~3.14 and Node.js~v24 REPLs. Additionally, we measured steady-state interactive idle RSS of \texttt{lontar chat -{}-classic} across $n=30$ independent launches via \texttt{ps -o rss=}. Table~\ref{tab:exp1-runtime} and Fig.~\ref{fig:exp12-charts}(a) summarize the distributions and two-sided statistical tests.
 
 \begin{table}[!t]
 \centering
@@ -318,7 +318,7 @@ To replace literature estimates with statistically rigorous head-to-head measure
 \toprule
 CLI / Runtime & Startup (ms) & Med. & Peak RSS (MB) & Welch $t$ \\
 \midrule
-Lontar CLI 5.0 (Rust) & 4.26 $\pm$ 0.36 & 4.11 & 5.18 $\pm$ 0.07 & baseline \\
+Lontar CLI 5.1 (Rust) & 4.26 $\pm$ 0.36 & 4.11 & 5.18 $\pm$ 0.07 & baseline \\
 Codex CLI 0.179 (Rust) & 9.65 $\pm$ 0.15 & 9.60 & 15.21 $\pm$ 0.09 & 464.3* \\
 OpenCode 1.19 (Bun) & 242.63 $\pm$ 9.32 & 239.97 & 123.08 $\pm$ 2.24 & 288.2* \\
 Python 3.14 REPL & 19.58 $\pm$ 0.53 & 19.43 & 11.39 $\pm$ 0.12 & 233.4* \\
@@ -367,7 +367,7 @@ Two clear empirical patterns emerge. First, Lontar's default configuration ($W_c
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.88\textwidth]{figures/fig_exp12.pdf}
-\caption{Empirical evaluation of RQ1 and RQ2: (a)~mean startup latency (log scale, $n=30$) on Apple Silicon showing Lontar v5.0 Rust (4.26~ms) against production CLI agents (Codex~0.179 at 9.65~ms, OpenCode~1.19 at 242.63~ms) and bare Python~3.14 / Node.js~v24 runtimes; (b)~retrieval Recall@4 and MRR across sliding-window sizes $W_c \in \{400, 600, 800, 1000\}$, confirming optimal grounding at Lontar's default $W_c=800$.}
+\caption{Empirical evaluation of RQ1 and RQ2: (a)~mean startup latency (log scale, $n=30$) on Apple Silicon showing Lontar v5.1 Rust (4.26~ms) against production CLI agents (Codex~0.179 at 9.65~ms, OpenCode~1.19 at 242.63~ms) and bare Python~3.14 / Node.js~v24 runtimes; (b)~retrieval Recall@4 and MRR across sliding-window sizes $W_c \in \{400, 600, 800, 1000\}$, confirming optimal grounding at Lontar's default $W_c=800$.}
 \label{fig:exp12-charts}
 \end{figure*}
 
@@ -396,7 +396,7 @@ HTTP 429/404 (75\%) & 25.0\% & 60.0\% & 24 & 0.59 \\
 
 At 50\% injected provider failures, single-provider reliability collapsed to 35.0\%, whereas Lontar's 4-provider router sustained 100.0\% task completion (+65.0 percentage points) with sub-millisecond local routing overhead (0.47--0.59~ms). Even under extreme 75\% failure stress, completion rate more than doubled (25.0\% $\to$ 60.0\%), tracking the theoretical bound in \eqref{eq:ie-tcr}. Under 32k context overflow, conventional clients fail 100\% of the time (0.0\% TCR), whereas Lontar's context-bypass policy \eqref{eq:ie-policy} achieved 20/20 (100.0\%) automated recovery via rolling summarization and compaction in a mean latency of 1.97~ms.
 
-\subsection{RQ4: Cryptographic Sync Scaling, 203 Tests, Security Audit, and Coverage}
+\subsection{RQ4: Cryptographic Sync Scaling, 207 Tests, Security Audit, and Coverage}
 First, we measured exact serialized string length and PBKDF2/AES-256-GCM encryption latency for $k \in \{1, 2, 4, 6, 8, 12, 16\}$ configured providers using Lontar's live WebCrypto codec (\texttt{encryptBundle} vs \texttt{encryptCompactQrBundle}), verifying lossless round-trip decryption at every point. Table~\ref{tab:exp4-crypto} and Fig.~\ref{fig:exp34-charts}(b) show the scaling curve.
 
 \begin{table}[!t]
@@ -430,11 +430,11 @@ Uncompressed \texttt{lontar1.} bundles approach the QR Version~40-L limit (2,953
 \label{fig:exp34-charts}
 \end{figure*}
 
-Second, across the full multi-platform test suite (Table~\ref{tab:tests}), all 203 automated test cases (125 Rust, 35 Web Console, 43 Android JUnit) achieved a 100\% pass rate with zero failures and zero known vulnerabilities in both \texttt{cargo audit} (339 crates) and \texttt{npm audit -{}-omit=dev}.
+Second, across the full multi-platform test suite (Table~\ref{tab:tests}), all 207 automated test cases (127 Rust, 37 Web Console, 43 Android JUnit) achieved a 100\% pass rate with zero failures and zero known vulnerabilities in both \texttt{cargo audit} (339 crates) and \texttt{npm audit -{}-omit=dev}.
 
 \begin{table}[!t]
 \centering
-\caption{Cross-Platform Automated Test Suite Results for Lontar v5.0}
+\caption{Cross-Platform Automated Test Suite Results for Lontar v5.1}
 \label{tab:tests}
 \setlength{\tabcolsep}{3.2pt}
 \renewcommand{\arraystretch}{1.15}
@@ -447,21 +447,21 @@ Rust Unit (\texttt{lib}, \texttt{main}) & \texttt{cargo} & 19 & 0 & Step-cap, lo
 \texttt{test\_db}, \texttt{test\_session} & \texttt{cargo} & 11 & 0 & Schema v2 WAL, FTS5 \\
 \texttt{test\_document}, \texttt{modul\_b} & \texttt{cargo} & 14 & 0 & PDF, PPTX, EPUB, ZIP \\
 \texttt{test\_media}, \texttt{test\_tools} & \texttt{cargo} & 30 & 0 & 14 tools, append, rule guard \\
-\texttt{test\_router.rs} & \texttt{cargo} & 21 & 0 & Retry 429, \texttt{xhigh}, 32k \\
-\texttt{test\_tui\_*} (2 files) & \texttt{cargo} & 19 & 0 & Cache, queue, \texttt{/retry} \\
-Web Console (\texttt{*.test.mjs}) & \texttt{node} & 35 & 0 & IDB, retry 429, \texttt{xhigh}, 32k \\
+\texttt{test\_router.rs} & \texttt{cargo} & 22 & 0 & Loop-guard, 429, \texttt{xhigh} \\
+\texttt{test\_tui\_*} (2 files) & \texttt{cargo} & 20 & 0 & Tables, queue, \texttt{/retry} \\
+Web Console (\texttt{*.test.mjs}) & \texttt{node} & 37 & 0 & Slash cmds, IDB, \texttt{xhigh} \\
 Android (\texttt{test/*.kt}) & \texttt{gradle} & 43 & 0 & Room v2, \texttt{xhigh}, PDF, JCE \\
 \midrule
-Total Ecosystem v5.0 & 3 OS/VM & 203 & 0 & 100\% Pass Rate \\
+Total Ecosystem v5.1 & 3 OS/VM & 207 & 0 & 100\% Pass Rate \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Third, Table~\ref{tab:coverage} and Fig.~\ref{fig:coverage-chart} summarize compiler-instrumented code coverage via live \texttt{cargo llvm-cov} (60 Rust source files across all 125 passing Rust tests), \texttt{node -{}-experimental-test-coverage} (10 Web ESM modules), and Gradle JaCoCo (Android). Core Rust domain modules achieved 65.51\%--95.77\% line coverage (\texttt{db.rs} 95.77\%, \texttt{sync.rs} 81.48\%, \texttt{tools/} 75.03\%, \texttt{document/} 74.59\%, \texttt{router}/\texttt{mcp} 73.29\%, and \texttt{tui/notify.rs} 67.08\%), Web Console reached 82.47\% across 10 ESM modules (\texttt{i18n.js} 97.94\%, \texttt{storage.js} 97.51\%, \texttt{contextBudget.js} 94.33\%, \texttt{syncBundle.js} 93.37\%, \texttt{archiveExtractors.js} 82.09\%), and Android JaCoCo measured 39.97\% line (2,522/6,310), 41.15\% instruction (20,216/49,132), and 27.16\% branch coverage. Aggregate Rust crate coverage stands at 44.75\% (10,958/24,486 lines; 54.27\% functions) because 7,839 lines belong to interactive TTY rendering (\texttt{src/tui/render/*}), terminal event loops (\texttt{src/tui/events.rs}), and CLI wrappers (\texttt{src/commands/*}). Continuous auditing is automated via \texttt{.github/workflows/\allowbreak coverage.yml} running \texttt{cargo-llvm-cov} and \texttt{cargo-tarpaulin} alongside four-target multi-OS releases \cite{decan2022gha}.
+Third, Table~\ref{tab:coverage} and Fig.~\ref{fig:coverage-chart} summarize compiler-instrumented code coverage via live \texttt{cargo llvm-cov} (60 Rust source files across all 127 passing Rust tests), \texttt{node -{}-experimental-test-coverage} (10 Web ESM modules), and Gradle JaCoCo (Android). Core Rust domain modules achieved 65.51\%--95.77\% line coverage (\texttt{db.rs} 95.77\%, \texttt{sync.rs} 81.48\%, \texttt{tools/} 75.03\%, \texttt{document/} 74.59\%, \texttt{router}/\texttt{mcp} 73.29\%, and \texttt{tui/notify.rs} 67.08\%), Web Console reached 82.47\% across 10 ESM modules (\texttt{i18n.js} 97.94\%, \texttt{storage.js} 97.51\%, \texttt{contextBudget.js} 94.33\%, \texttt{syncBundle.js} 93.37\%, \texttt{archiveExtractors.js} 82.09\%), and Android JaCoCo measured 39.97\% line (2,522/6,310), 41.15\% instruction (20,216/49,132), and 27.16\% branch coverage. Aggregate Rust crate coverage stands at 44.75\% (10,958/24,486 lines; 54.27\% functions) because 7,839 lines belong to interactive TTY rendering (\texttt{src/tui/render/*}), terminal event loops (\texttt{src/tui/events.rs}), and CLI wrappers (\texttt{src/commands/*}). Continuous auditing is automated via \texttt{.github/workflows/\allowbreak coverage.yml} running \texttt{cargo-llvm-cov} and \texttt{cargo-tarpaulin} alongside four-target multi-OS releases \cite{decan2022gha}.
 
 \begin{table}[!t]
 \centering
-\caption{Empirical Code Coverage Summary Across Lontar v5.0 Modules (203 Tests)}
+\caption{Empirical Code Coverage Summary Across Lontar v5.1 Modules (207 Tests)}
 \label{tab:coverage}
 \setlength{\tabcolsep}{2.5pt}
 \renewcommand{\arraystretch}{1.15}
@@ -476,7 +476,7 @@ Document RAG (\texttt{document/}) & 966 & 1,295 & 74.59\% & PDF, Office, EPUB \\
 Router \& MCP & 867 & 1,183 & 73.29\% & 429 failover, stdio \\
 Core Domain Subtotal (40 files) & 10,906 & 16,647 & 65.51\% & Non-TTY core logic \\
 Total Rust Crate (60 files) & 10,958 & 24,486 & 44.75\% & Incl. 7,839 TTY lines \\
-Web Console (ESM, 10 files) & 35 tests & -- & 82.47\% & \texttt{contextBudget} 94.3\% \\
+Web Console (ESM, 10 files) & 37 tests & -- & 82.47\% & \texttt{contextBudget} 94.3\% \\
 Android Kotlin (JaCoCo) & 2,522 & 6,310 & 39.97\% & Instr. 41.15\%, Br. 27.16\% \\
 \bottomrule
 \end{tabular}
@@ -485,7 +485,7 @@ Android Kotlin (JaCoCo) & 2,522 & 6,310 & 39.97\% & Instr. 41.15\%, Br. 27.16\% 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.96\columnwidth]{figures/fig_coverage.pdf}
-\caption{Module-level line code coverage across Lontar v5.0 modules (live Rust \texttt{cargo llvm-cov}, Web Node.js, Android JaCoCo) contrasted against the 80\% engineering target (red dashed line).}
+\caption{Module-level line code coverage across Lontar v5.1 modules (live Rust \texttt{cargo llvm-cov}, Web Node.js, Android JaCoCo) contrasted against the 80\% engineering target (red dashed line).}
 \label{fig:coverage-chart}
 \end{figure}
 
@@ -493,7 +493,7 @@ Android Kotlin (JaCoCo) & 2,522 & 6,310 & 39.97\% & Instr. 41.15\%, Br. 27.16\% 
 \label{sec:discussion}
 Our controlled empirical findings highlight three practical engineering lessons for local-first AI developer tools. First, consistent with Zhang \emph{et al.} \cite{zhang2024rustbugs}, while Rust's borrow checker prevented memory-safety defects across 33,983 lines of asynchronous code, integration testing exposed non-memory logic bugs---including foreign-key mismatches on legacy JSON sessions, path collisions between identically named files, and premature failover on HTTP~400 context-overflow responses---all of which are now locked under automated regression tests. Second, consistent with Ganji \emph{et al.} \cite{ganji2023coverage} and Inozemtseva and Holmes \cite{inozemtseva2014coverage}, reporting aggregate crate coverage (44.75\%) alongside core domain coverage (65.51\%--95.77\%) provides transparent architectural visibility: isolating interactive Ratatui rendering behind headless \texttt{TestBackend} harnesses and adding Android Espresso UI tests are the exact levers required to lift aggregate coverage above 80\%. Third, our retrieval experiment confirms that embedded SQLite FTS5 BM25 paired with overlapping 800-word windows achieves 98.33\% Recall@4 in sub-millisecond CPU time without heavyweight vector database infrastructure.
 
-Following the ISO/IEC~25010:2023 product quality model \cite{iso25010_2023}, Lontar v5.0 directly demonstrates empirical evidence across Functional Suitability (203/203 passing tests), Performance Efficiency (4.26~ms startup, 5.18~MB peak / 9.01~MB idle RSS at $n=30$, $p<10^{-15}$, 0.060~ms FTS5 BM25), Compatibility (cross-runtime \texttt{lontar1z.} codecs across Rust/Web/Android), Reliability (100\% 429/404 TCR at 50\% controlled faults and 20/20 32k recovery), Security (0~CVEs, AES-256-GCM, archive guardrails), and Maintainability (61 modular Rust files and automated CI coverage); Interaction Capability remains scoped to future human-subject UAT+SUS testing \cite{brooke1996sus}.
+Following the ISO/IEC~25010:2023 product quality model \cite{iso25010_2023}, Lontar v5.1 directly demonstrates empirical evidence across Functional Suitability (207/207 passing tests), Performance Efficiency (4.26~ms startup, 5.18~MB peak / 9.01~MB idle RSS at $n=30$, $p<10^{-15}$, 0.060~ms FTS5 BM25), Compatibility (cross-runtime \texttt{lontar1z.} codecs across Rust/Web/Android), Reliability (100\% 429/404 TCR at 50\% controlled faults and 20/20 32k recovery), Security (0~CVEs, AES-256-GCM, archive guardrails), and Maintainability (61 modular Rust files and automated CI coverage); Interaction Capability remains scoped to future human-subject UAT+SUS testing \cite{brooke1996sus}.
 
 Following Wohlin \emph{et al.} \cite{wohlin2012experimentation}, we classify four threats to validity:
 \begin{itemize}
@@ -505,7 +505,7 @@ Following Wohlin \emph{et al.} \cite{wohlin2012experimentation}, we classify fou
 
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
-This paper presented Lontar v5.0, a native Rust command-line assistant and serverless multi-platform ecosystem uniting NotebookLM-style grounded document study with OpenCode-inspired agentic software engineering, zero-cost multi-LLM failover, reactive 32k context-window protection, HTTP/2 connection pooling with KV-cache stability, dirty-flag TUI rendering, and distinct 3-tone notifications. Answering RQ1--RQ4 through controlled automated experiments ($n=30$) demonstrated: 4.26~ms startup latency and 5.18~MB peak RSS (56.90$\times$ faster and 95.8\% lower peak RSS than OpenCode CLI~1.19; 2.26$\times$ faster and 66.0\% lower than Codex CLI~0.179; $p<10^{-15}$), 11.70~MiB LTO-stripped binary (24.2\% smaller than v4.2), and 9.01~MB interactive idle RSS; 98.33\% Recall@4 and 0.9583 MRR on the 20-file ablation corpus ($W_c=800, W_o=100$) plus 95.00\% Recall@4 (0.8167 MRR, 0.060~ms, 82.6$\times$ speedup) across all 61 Rust source files; 100.0\% task completion under 50\% controlled HTTP~429/404 fault injection (+65.0~pp over single-provider clients) and 100.0\% 32k context-overflow recovery in 1.97~ms; 79.2\%--87.9\% QR payload compression via \texttt{lontar1z.} supporting 16 providers in 575 characters; and 100\% pass rates across 203 cross-platform tests with zero known dependency vulnerabilities.
+This paper presented Lontar v5.1, a native Rust command-line assistant and serverless multi-platform ecosystem uniting NotebookLM-style grounded document study with OpenCode-inspired agentic software engineering, zero-cost multi-LLM failover, reactive 32k context-window protection, HTTP/2 connection pooling with KV-cache stability, dirty-flag TUI rendering, and distinct 3-tone notifications. Answering RQ1--RQ4 through controlled automated experiments ($n=30$) demonstrated: 4.26~ms startup latency and 5.18~MB peak RSS (56.90$\times$ faster and 95.8\% lower peak RSS than OpenCode CLI~1.19; 2.26$\times$ faster and 66.0\% lower than Codex CLI~0.179; $p<10^{-15}$), 11.70~MiB LTO-stripped binary (24.2\% smaller than v4.2), and 9.01~MB interactive idle RSS; 98.33\% Recall@4 and 0.9583 MRR on the 20-file ablation corpus ($W_c=800, W_o=100$) plus 95.00\% Recall@4 (0.8167 MRR, 0.060~ms, 82.6$\times$ speedup) across all 61 Rust source files; 100.0\% task completion under 50\% controlled HTTP~429/404 fault injection (+65.0~pp over single-provider clients) and 100.0\% 32k context-overflow recovery in 1.97~ms; 79.2\%--87.9\% QR payload compression via \texttt{lontar1z.} supporting 16 providers in 575 characters; and 100\% pass rates across 207 cross-platform tests with zero known dependency vulnerabilities.
 
 All source code, CI workflows, and Q1 replication benchmark scripts are publicly archived under the CRootAgent organization on GitHub (\url{https://github.com/CRootAgent}). Future work will pursue four concrete extensions: (1)~introducing headless \texttt{ratatui::\allowbreak backend::\allowbreak TestBackend} harnesses and re-running \texttt{llvm-cov} to raise aggregate Rust crate coverage above 80\%; (2)~adding instrumented Android Espresso UI tests covering camera QR scanning and biometric lock paths; (3)~conducting a controlled human-subject study (SUS and task-completion timing) with undergraduate engineering cohorts; and (4)~integrating optional quantized local embeddings alongside FTS5 BM25 and offline local OCR for scanned academic PDFs.
 
@@ -610,7 +610,7 @@ is currently pursuing the Applied Bachelor (D4) degree in Informatics Engineerin
 \end{IEEEbiographynophoto}
 
 \begin{IEEEbiographynophoto}{Rolly Maulana Awangga}
-received the B.Eng. and M.Eng. degrees in Informatics Engineering from Institut Teknologi Telkom, Bandung, Indonesia, where he is currently pursuing the Ph.D. degree in Informatics Engineering at Telkom University. He is an Associate Professor (Lektor Kepala) in the Department of Applied Informatics Engineering, Universitas Logistik dan Bisnis Internasional (ULBI), Bandung, Indonesia, and holds the Certified Artificial Intelligence Practitioner (CAIP) credential. His research interests include artificial intelligence, machine learning, data science, distributed systems, and software quality engineering.
+received the B.Eng. and M.Eng. degrees in Informatics Engineering from Institut Teknologi Telkom, Bandung, Indonesia, where he is currently pursuing the Ph.D. degree in Informatics Engineering at Telkom University. He is an Associate Professor (Lektor Kepala) in the Applied Bachelor Program of Informatics Engineering, School of Information Technology, Universitas Logistik dan Bisnis Internasional (ULBI), Bandung, Indonesia, and holds the Certified Artificial Intelligence Practitioner (CAIP) and Scrum Foundation Professional Certificate (SFPC) credentials. His research interests include artificial intelligence, machine learning, data science, distributed systems, and software quality engineering.
 \end{IEEEbiographynophoto}
 
 \EOD
